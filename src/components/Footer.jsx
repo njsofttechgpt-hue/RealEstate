@@ -1,0 +1,2 @@
+// Converted from purchased Velzon HTML. Original markup, IDs, classes, assets.
+export default function Footer(){return (<footer className={"footer"}>{"\n"}<div className={"container-fluid"}>{"\n"}<div className={"row"}>{"\n"}<div className={"col-sm-6"}>{"\n"}{" © Sacchidanand.\r\n                        "}</div>{"\n"}<div className={"col-sm-6"}>{"\n"}<div className={"text-sm-end d-none d-sm-block"}>{"\r\n                                Sacchidanand Admin\r\n                            "}</div>{"\n"}</div>{"\n"}</div>{"\n"}</div>{"\n"}</footer>);}

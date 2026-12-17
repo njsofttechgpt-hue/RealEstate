@@ -1,0 +1,9 @@
+.sacchi-searchable-select{position:relative;min-width:0}
+.sacchi-searchable-select-trigger{display:flex;width:100%;align-items:center;text-align:left;white-space:nowrap;overflow:hidden;background-color:var(--vz-secondary-bg,#fff);min-height:31px}
+.sacchi-searchable-select-trigger>span{overflow:hidden;text-overflow:ellipsis}
+.sacchi-searchable-select-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1080;background:var(--vz-card-bg,#fff);border:1px solid var(--vz-border-color,#ddd);border-radius:4px;padding:7px}
+.sacchi-searchable-select-menu .form-control{margin-bottom:6px;background:var(--vz-body-bg,#fff)}
+.sacchi-searchable-select-options{max-height:214px;overflow:auto;overscroll-behavior:contain}
+.sacchi-searchable-select-option{display:block;width:100%;border:0;background:transparent;text-align:left;padding:7px 8px;color:var(--vz-body-color,#405189);font-size:12px;line-height:1.4;border-radius:3px;cursor:pointer}
+.sacchi-searchable-select-option:hover,.sacchi-searchable-select-option.selected{background:var(--vz-primary-bg-subtle,#e9ebf5);color:var(--vz-primary,#405189)}
+@media (max-width:767px){.sacchi-searchable-select-options{max-height:180px}}

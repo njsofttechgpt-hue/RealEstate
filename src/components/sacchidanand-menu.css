@@ -1,0 +1,155 @@
+/* VR03: React-controlled Sacchidanand menus; Velzon base theme remains untouched. */
+.vr03-sacchi-menu .vr03-nav-item { position: relative; }
+.vr03-sacchi-menu .vr03-nav-item .menu-link { cursor: pointer; }
+.vr03-sacchi-menu .vr03-submenu:not(.show) { display: none !important; }
+.vr03-sacchi-menu .vr03-submenu.show { display: block !important; }
+.vr03-sacchi-menu .nav-link > span { min-width: 0; }
+[data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav { flex-wrap: nowrap; align-items: stretch; }
+[data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item { flex: 0 0 auto; }
+[data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .nav-link { white-space: nowrap; }
+[data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .vr03-submenu { position: absolute; top: 100%; left: 0; z-index: 1080; min-width: 205px; background: var(--vz-secondary-bg, #fff); border-radius: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+[data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown { min-width: 230px !important; max-height: min(70vh, 580px); overflow-y: auto; overscroll-behavior: contain; }
+[data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown .nav-link { white-space: normal; padding: 9px 15px; line-height: 1.35; }
+[data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown .vr03-overflow-item > .menu-link { display: flex; align-items: center; justify-content: space-between; }
+[data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown .vr03-nested-submenu { position: static !important; box-shadow: none !important; border: 0 !important; min-width: 0 !important; background: transparent; margin: 0 0 6px; }
+[data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown .vr03-nested-submenu .nav-link { padding-left: 27px; font-size: 12px; }
+.vr03-sacchi-menu .vr03-overflow-arrow { margin-left: 12px; }
+[data-layout="vertical"] .vr03-sacchi-menu #navbar-nav { display: flex; flex-direction: column; }
+[data-layout="vertical"] .vr03-sacchi-menu #navbar-nav > .nav-item { width: 100%; }
+[data-layout="vertical"] .vr03-sacchi-menu .vr03-submenu { position: static; width: 100%; box-shadow: none; background: transparent; }
+[data-layout="vertical"] .vr03-sacchi-menu .vr03-submenu .nav-link { white-space: normal; }
+@media (max-width: 1023.98px) {
+  .vr03-sacchi-menu .vr03-submenu, [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .vr03-submenu { position: static; box-shadow: none; width: 100%; min-width: 0; }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav { display: flex; flex-direction: column; align-items: stretch; }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item { width: 100%; }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown { max-height: none; overflow-y: visible; }
+}
+
+.vr03-sacchi-menu .vr03-parent-caret { margin-left: auto; font-size: 15px; opacity: .65; transition: transform .15s ease; }
+.vr03-sacchi-menu [aria-expanded="true"] > .vr03-parent-caret { transform: rotate(180deg); }
+[data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .menu-link .vr03-parent-caret { display: inline-block; margin-left: 5px; }
+
+/* VR04: Compact Sacchidanand horizontal navigation.
+   The purchased Velzon skin/font and API-driven menu IDs/order remain unchanged.
+   Original Velzon uses 24px horizontal link padding; the longer Sacchidanand
+   labels need tighter spacing to match the original compact MVC menu. */
+@media (min-width: 1024px) {
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav {
+    min-height: 42px;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link,
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-more > .menu-link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 11px !important;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .menu-link > i:not(.vr03-parent-caret) {
+    font-size: 15px;
+    line-height: 1;
+    margin: 0 2px 0 0;
+    width: auto;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .menu-link > span {
+    font-size: inherit;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .menu-link > .vr03-parent-caret {
+    font-size: 13px;
+    margin-left: 1px;
+    opacity: .7;
+    line-height: 1;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .vr03-submenu {
+    min-width: 185px;
+    font-size: 12px;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav .vr03-submenu .nav-link {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    padding: 7px 12px;
+    min-height: 29px;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav .vr03-submenu .nav-sm {
+    padding: 5px 0;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown {
+    min-width: 215px !important;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown .vr03-nested-submenu .nav-link {
+    font-size: 11.5px !important;
+    padding: 6px 12px 6px 25px !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link,
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-more > .menu-link {
+    font-size: 11.5px;
+    padding: 0 7px !important;
+    gap: 3px;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .menu-link > i:not(.vr03-parent-caret) { font-size: 13px; }
+}
+
+/* VR05: Velzon-style two-panel More dropdown. Flyouts never expand the list.
+   On a right-edge menu they open to the left so they remain inside the viewport. */
+@media (min-width: 1024px) {
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-more > .vr05-more-dropdown {
+    max-height: none !important;
+    overflow: visible !important;
+    min-width: 222px !important;
+    width: 222px;
+    z-index: 1085;
+    padding: 5px 0;
+    border: 1px solid var(--vz-border-color, #e9ebec);
+    border-radius: 5px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.11);
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item { position: relative; }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown > .nav {
+    padding: 0; margin: 0; overflow: visible; width: 100%;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav .vr05-more-dropdown .vr03-overflow-item > .menu-link {
+    display: flex; align-items: center; gap: 9px; justify-content: flex-start;
+    min-height: 34px; padding: 7px 13px !important;
+    font-size: 12px; font-weight: 400; line-height: 1.3; white-space: normal;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .menu-link > i:not(.vr03-parent-caret) {
+    flex: 0 0 16px; width: 16px; margin: 0; font-size: 15px; line-height: 1;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .menu-link > span { flex: 1 1 auto; }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .menu-link > .vr03-parent-caret {
+    margin-left: auto; transform: none !important; font-size: 15px; opacity: .8; flex: 0 0 auto;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .menu-link:hover,
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .menu-link.active {
+    color: var(--vz-primary, #405189); background: var(--vz-light, #f3f6f9);
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .vr03-nested-submenu {
+    position: absolute !important; top: -5px; left: calc(100% - 1px) !important; right: auto !important;
+    display: none; min-width: 232px !important; width: max-content; max-width: 275px;
+    z-index: 1090; margin: 0; padding: 5px 0; background: var(--vz-secondary-bg,#fff);
+    border: 1px solid var(--vz-border-color, #e9ebec) !important; border-radius: 5px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.12) !important;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown .vr03-overflow-item > .vr03-nested-submenu.show { display: block !important; }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr05-more-dropdown.vr05-flyout-left .vr03-overflow-item > .vr03-nested-submenu {
+    left: auto !important; right: calc(100% - 1px) !important;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav .vr05-more-dropdown .vr03-nested-submenu .nav-link {
+    padding: 8px 15px !important; line-height: 1.3; font-size: 12px !important;
+    white-space: normal;
+  }
+}

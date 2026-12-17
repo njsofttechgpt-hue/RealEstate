@@ -1,0 +1,137 @@
+{
+  "info": {
+    "_postman_id": "e25d78c3-70d6-4f0c-a3f0-21ac4129c4b1",
+    "name": "Sacchidanand VR07 - ReactWebAPI JWT Login and Companies",
+    "description": "Test the new JWT-only ReactWebAPI endpoints. Run AppLogin first, then Get User Companies Details. Select Company is currently UI/localStorage only; no server change-company endpoint was provided. Credentials and JWT values are left empty.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - AppLogin (JWT)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "mpwd",
+              "value": "{{mpwd}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{base_url}}/ReactWebAPI/AppLogin",
+        "description": "POST form-urlencoded username + mpwd. The action returns JWT and menuList, without setting an MVC login cookie."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('AppLogin returns HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test('JWT returned', () => pm.expect(data.token).to.be.a('string').and.not.empty);",
+              "pm.test('User and menuList returned', () => { pm.expect(data.uname).to.be.a('string'); pm.expect(data.menuList).to.be.an('array'); });",
+              "if (pm.response.code === 200 && typeof data.token === 'string') {",
+              "  pm.collectionVariables.set('jwt_token', data.token);",
+              "  pm.collectionVariables.set('logged_in_user', data.uname || '');",
+              "  console.log('JWT saved in jwt_token for the next request.');",
+              "} else pm.collectionVariables.unset('jwt_token');"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "02 - Get User Companies Details (Bearer)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ReactWebAPI/getUserCompaniesDetails",
+        "description": "Authenticated using JWT from step 01. Successful response is JsonMsg.SuccessResponse with Data containing a JSON-serialized array. Fields: CPCODE, NAME, FULL_NAME."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Companies request returns HTTP 200', () => pm.response.to.have.status(200));",
+              "const payload = pm.response.json();",
+              "pm.test('ResponseCode is 101', () => pm.expect(Number(payload.ResponseCode ?? payload.responseCode)).to.equal(101));",
+              "let rows = payload.Data ?? payload.data ?? [];",
+              "if (typeof rows === 'string') { try { rows = JSON.parse(rows); } catch(e) { rows = []; } }",
+              "pm.test('Company Data is a JSON array', () => pm.expect(rows).to.be.an('array'));",
+              "pm.test('Company columns', () => { if (rows.length) { pm.expect(rows[0]).to.have.property('CPCODE'); pm.expect(rows[0]).to.have.property('NAME'); pm.expect(rows[0]).to.have.property('FULL_NAME'); } });",
+              "console.log('Companies received:', rows.length);",
+              "// Select a CPCODE inside React. This request only reads companies; it does not change company on the server."
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://idcard.njsofttech.in",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mpwd",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "logged_in_user",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

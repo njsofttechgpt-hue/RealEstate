@@ -1,0 +1,352 @@
+[
+  {
+    "id": 4,
+    "name": "Dashboards",
+    "slug": "sacchidanand-dashboard",
+    "mvcUrl": "/Admin/Dashboard",
+    "icon": "ri-dashboard-fill"
+  },
+  {
+    "id": 20,
+    "name": "Project Details",
+    "slug": "projectdetails",
+    "mvcUrl": "/Admin/AddUpdateProject",
+    "icon": "ri-building-2-line"
+  },
+  {
+    "id": 18,
+    "name": "Plot Details",
+    "slug": "plotdetails",
+    "mvcUrl": "/Admin/AddUpdatePlot",
+    "icon": "ri-bookmark-fill"
+  },
+  {
+    "id": 51,
+    "name": "Company Bank Master",
+    "slug": "companybankmaster",
+    "mvcUrl": "/Admin/AddUpdateCompanyBank",
+    "icon": "ri-bookmark-fill"
+  },
+  {
+    "id": 61,
+    "name": "Plot Hold Control Panel",
+    "slug": "plotholdcontrolpanel",
+    "mvcUrl": "/Report/PlotTempBookDetails",
+    "icon": "ri-folder-shield-2-fill"
+  },
+  {
+    "id": 13,
+    "name": "Create Executive",
+    "slug": "createexecutive",
+    "mvcUrl": "/Admin/CreateMember",
+    "icon": "ri-open-arm-fill"
+  },
+  {
+    "id": 17,
+    "name": "Executive Details",
+    "slug": "executivedetails",
+    "mvcUrl": "/Admin/RegistrationReport",
+    "icon": "ri-folder-shield-2-fill"
+  },
+  {
+    "id": 56,
+    "name": "Top Leader Details",
+    "slug": "topleaderdetails",
+    "mvcUrl": "/Admin/RegistrationReport/TopLeader",
+    "icon": "ri-folder-shield-2-fill"
+  },
+  {
+    "id": 47,
+    "name": "Exective Replace Chain",
+    "slug": "exectivereplacechain",
+    "mvcUrl": "/Admin/ReplaceChain",
+    "icon": "ri-find-replace-fill"
+  },
+  {
+    "id": 22,
+    "name": "Token Order",
+    "slug": "tokenorder",
+    "mvcUrl": "/Admin/TokenOrder",
+    "icon": "ri-hand-coin-fill"
+  },
+  {
+    "id": 21,
+    "name": "Token Details",
+    "slug": "tokendetails",
+    "mvcUrl": "/Report/TokenOrderDetails",
+    "icon": "ri-hand-coin-line"
+  },
+  {
+    "id": 38,
+    "name": "Group Details",
+    "slug": "groupdetails",
+    "mvcUrl": "/Admin/AddUpdateGroup",
+    "icon": "ri-file-upload-fill"
+  },
+  {
+    "id": 14,
+    "name": "Customer Creation",
+    "slug": "customercreation",
+    "mvcUrl": "/Admin/SaleOrder",
+    "icon": "ri-user-add-fill"
+  },
+  {
+    "id": 19,
+    "name": "Plot Order Details",
+    "slug": "plotorderdetails",
+    "mvcUrl": "/Report/SaleOrderDetails",
+    "icon": "ri-bookmark-3-fill"
+  },
+  {
+    "id": 15,
+    "name": "Customer Details",
+    "slug": "customerdetails",
+    "mvcUrl": "/Report/CustomerDetails",
+    "icon": "ri-folder-user-fill"
+  },
+  {
+    "id": 16,
+    "name": "Customer Entry Modify",
+    "slug": "customerentrymodify",
+    "mvcUrl": "/Report/AggrementExecutiveEntry",
+    "icon": "ri-refresh-fill"
+  },
+  {
+    "id": 37,
+    "name": "Agreement Upload Details",
+    "slug": "agreementuploaddetails",
+    "mvcUrl": "/Report/AgreementUploadReport",
+    "icon": "ri-file-upload-fill"
+  },
+  {
+    "id": 46,
+    "name": "Upload Document",
+    "slug": "uploaddocument",
+    "mvcUrl": "/Admin/AddDocument",
+    "icon": "ri-folder-upload-fill"
+  },
+  {
+    "id": 53,
+    "name": "Booking Payment Status",
+    "slug": "bookingpaymentstatus",
+    "mvcUrl": "/Report/BookingPaymentStatus",
+    "icon": "ri-folder-shield-2-fill"
+  },
+  {
+    "id": 12,
+    "name": "Transaction",
+    "slug": "transaction",
+    "mvcUrl": "/Admin/TransactionEntry",
+    "icon": "ri-arrow-up-down-fill"
+  },
+  {
+    "id": 54,
+    "name": "Customer Statement",
+    "slug": "customerstatement",
+    "mvcUrl": "/Admin/ProjectCustomerStatement",
+    "icon": "ri-file-copy-fill"
+  },
+  {
+    "id": 55,
+    "name": "Follow Up Details",
+    "slug": "followupdetails",
+    "mvcUrl": "/Admin/FollowUpCustomerDetails",
+    "icon": "ri-file-copy-fill"
+  },
+  {
+    "id": 3,
+    "name": "Daily Collection Register",
+    "slug": "dailycollectionregister",
+    "mvcUrl": "/Report/CollectionStatement",
+    "icon": "ri-wallet-2-fill"
+  },
+  {
+    "id": 10,
+    "name": "Sale Agent Commission",
+    "slug": "saleagentcommission",
+    "mvcUrl": "/Report/ExectivePaymentDetails",
+    "icon": "ri-user-6-fill"
+  },
+  {
+    "id": 25,
+    "name": "Sale Agent Commission 2",
+    "slug": "saleagentcommission2",
+    "mvcUrl": "/Report/ExeccuteCustomerPlotDetails",
+    "icon": "ri-handbag-fill"
+  },
+  {
+    "id": 5,
+    "name": "Exective Commission",
+    "slug": "exectivecommission",
+    "mvcUrl": "/Report/ExeccuteCommission",
+    "icon": "ri-handbag-fill"
+  },
+  {
+    "id": 62,
+    "name": "Executive Advance Details",
+    "slug": "executiveadvancedetails",
+    "mvcUrl": "/Report/AdvanceReport/Executive",
+    "icon": "ri-folder-shield-2-fill"
+  },
+  {
+    "id": 58,
+    "name": "Leader Customer Statement",
+    "slug": "leadercustomerstatement",
+    "mvcUrl": "/Report/LeaderStatement",
+    "icon": "ri-find-replace-fill"
+  },
+  {
+    "id": 59,
+    "name": "Leader Commission All",
+    "slug": "leadercommissionall",
+    "mvcUrl": "/Report/LeaderCustomerPlotDetails",
+    "icon": "ri-find-replace-fill"
+  },
+  {
+    "id": 60,
+    "name": "All Leader Commission",
+    "slug": "allleadercommission",
+    "mvcUrl": "/Report/LeaderCommission",
+    "icon": "ri-find-replace-fill"
+  },
+  {
+    "id": 29,
+    "name": "Sale Franchise Commission",
+    "slug": "salefranchisecommission",
+    "mvcUrl": "/Report/FranchisePaymentDetails",
+    "icon": "ri-bubble-chart-line"
+  },
+  {
+    "id": 30,
+    "name": "Sale Franchise Commission 2",
+    "slug": "salefranchisecommission2",
+    "mvcUrl": "/Report/FranchiseCustomerPlotDetails",
+    "icon": "ri-bar-chart-grouped-line"
+  },
+  {
+    "id": 31,
+    "name": "Franchise Commission",
+    "slug": "franchisecommission",
+    "mvcUrl": "/Report/FranchiseCommission",
+    "icon": "ri-line-chart-line"
+  },
+  {
+    "id": 32,
+    "name": "Franchise Customer Details",
+    "slug": "franchisecustomerdetails",
+    "mvcUrl": "/Report/FranchiseCustomerDetails",
+    "icon": "ri-donut-chart-fill"
+  },
+  {
+    "id": 33,
+    "name": "Franchise Master",
+    "slug": "franchisemaster",
+    "mvcUrl": "/Admin/AddUpdateFranchise",
+    "icon": "ri-briefcase-2-fill"
+  },
+  {
+    "id": 48,
+    "name": "Customer Due Summary",
+    "slug": "customerduesummary",
+    "mvcUrl": "/Report/CustomerDueSummary",
+    "icon": "ri-map-pin-user-fill"
+  },
+  {
+    "id": 49,
+    "name": "Last Month Due",
+    "slug": "lastmonthdue",
+    "mvcUrl": "/Report/LastMonthDueSummary",
+    "icon": "ri-map-pin-user-fill"
+  },
+  {
+    "id": 36,
+    "name": "EMI Paid/Unpaid Details",
+    "slug": "emipaidunpaiddetails",
+    "mvcUrl": "/Report/NoEMIPaidCustomerDetails",
+    "icon": "ri-tape-line"
+  },
+  {
+    "id": 52,
+    "name": "Followup Details",
+    "slug": "followupdetails52",
+    "mvcUrl": "/Report/FollowUpReport",
+    "icon": "ri-building-2-line"
+  },
+  {
+    "id": 63,
+    "name": "Send SMS/Whatsaap",
+    "slug": "sendsmswhatsaap",
+    "mvcUrl": "/Notification/SendSmsWhatsApp",
+    "icon": "ri-bell-fill"
+  },
+  {
+    "id": 41,
+    "name": "Send Notification/SMS",
+    "slug": "sendnotificationsms",
+    "mvcUrl": "/Notification/SendNotification",
+    "icon": "ri-bell-fill"
+  },
+  {
+    "id": 42,
+    "name": "Notification List",
+    "slug": "notificationlist",
+    "mvcUrl": "/Notification/NotificationList",
+    "icon": "ri-bell-fill"
+  },
+  {
+    "id": 44,
+    "name": "Create Event",
+    "slug": "createevent",
+    "mvcUrl": "/Form/CreateEvent",
+    "icon": "ri-calendar-line"
+  },
+  {
+    "id": 45,
+    "name": "Event Users List",
+    "slug": "eventuserslist",
+    "mvcUrl": "/Form/EventRegisterDetails",
+    "icon": "ri-shield-user-line"
+  },
+  {
+    "id": 50,
+    "name": "Booking Details",
+    "slug": "bookingdetails",
+    "mvcUrl": "/Form/BookingDetails",
+    "icon": "ri-bookmark-3-line"
+  },
+  {
+    "id": 39,
+    "name": "Create Enquiry",
+    "slug": "createenquiry",
+    "mvcUrl": "/Form/CreateMember",
+    "icon": "ri-ball-pen-line"
+  },
+  {
+    "id": 35,
+    "name": "Add User",
+    "slug": "adduser",
+    "mvcUrl": "/Admin/AddUpdateMenu",
+    "icon": "ri-user-received-line"
+  },
+  {
+    "id": 26,
+    "name": "Upload Banner",
+    "slug": "uploadbanner",
+    "mvcUrl": "/Popup/PopupImgUpload",
+    "icon": "ri-file-upload-fill"
+  },
+  {
+    "id": 23,
+    "name": "Change Password",
+    "slug": "changepassword",
+    "mvcUrl": "/Login/ChangePass",
+    "icon": "ri-lock-fill"
+  },
+  {
+    "id": 24,
+    "name": "Logout",
+    "slug": "logout",
+    "mvcUrl": "/Login/Logout",
+    "icon": "ri-logout-circle-r-fill"
+  }
+]

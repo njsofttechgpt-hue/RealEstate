@@ -1,0 +1,22 @@
+.sacchi-project-page .sacchi-project-company{display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid var(--vz-border-color,#e9ebec);border-radius:6px;background:var(--vz-card-bg,#fff)}
+.sacchi-project-company>i{color:var(--vz-primary,#405189)}
+.sacchi-project-company strong,.sacchi-project-company small{display:block}
+.sacchi-project-company strong{font-size:13px;font-weight:600}
+.sacchi-project-page .project-panel{overflow:hidden;margin-bottom:12px}
+.sacchi-project-page .project-panel .card-header{min-height:52px}
+.sacchi-project-page .project-panel .card-body{padding:16px}
+.sacchi-project-page .form-label{font-size:12px;font-weight:500;margin-bottom:5px}
+.sacchi-project-page .form-control-sm,.sacchi-project-page .form-select-sm{min-height:33px;font-size:12px}
+.sacchi-project-page .form-text{font-size:10px}
+.sacchi-project-page .project-image-preview{display:flex;align-items:center;gap:12px;background:var(--vz-light,#f3f6f9);padding:8px 10px;border-radius:6px;border:1px dashed var(--vz-border-color,#dbe2e9)}
+.sacchi-project-page .project-image-preview img{width:75px;height:57px;object-fit:cover;border-radius:4px;background:#fff}
+.sacchi-project-page .project-image-preview span{font-size:11px;color:var(--vz-secondary-color,#878a99);overflow-wrap:anywhere}
+.sacchi-project-page .project-page-size{width:68px;min-width:68px}
+.sacchi-project-page .project-search{width:215px;max-width:100%}
+.sacchi-project-page .project-table-wrap{border:1px solid var(--vz-border-color,#e9ebec);border-radius:4px;overflow-x:auto;max-width:100%}
+.sacchi-project-page .project-table{font-size:11.5px;white-space:nowrap;width:max-content;min-width:100%}
+.sacchi-project-page .project-table th{background:var(--vz-light,#f3f6f9);font-weight:600;color:var(--vz-heading-color,#495057);padding:9px 10px}
+.sacchi-project-page .project-table td{padding:8px 10px;white-space:normal;min-width:60px;max-width:180px}
+.sacchi-project-page .project-table .project-sort{border:0;background:transparent;font:inherit;font-weight:inherit;color:inherit;padding:0;white-space:nowrap;text-align:left}
+.sacchi-project-page .project-table .project-sort:hover{color:var(--vz-primary,#405189)}
+@media(max-width:575px){.sacchi-project-page .project-panel .card-body{padding:12px}.sacchi-project-page .project-search{width:100%}.sacchi-project-page .sacchi-project-company{flex-wrap:wrap}.sacchi-project-page .sacchi-project-company .btn{margin-left:auto}}

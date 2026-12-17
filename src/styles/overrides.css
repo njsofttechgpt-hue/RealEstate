@@ -1,0 +1,27 @@
+/* The purchased Velzon CSS is retained; only React mobile navigation is adjusted. */
+@media (max-width: 1023.98px) {
+  body.react-nav-open .app-menu.navbar-menu { display: block !important; height: auto !important; max-height: calc(100vh - 70px); overflow-y: auto; }
+  body.react-nav-open .app-menu .navbar-nav { display: block; }
+  body.react-nav-open .vertical-overlay { display: block; }
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* VR01: show all original sidebar items in vertical mode; only horizontal mode uses More. */
+[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav { display: flex; flex-direction: column; flex-wrap: nowrap; }
+[data-layout="vertical"] .app-menu.navbar-menu .nav-item { width: 100%; }
+[data-layout="vertical"] .app-menu.navbar-menu #scrollbar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+[data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .menu-title { display: block; }
+[data-layout="horizontal"] .app-menu.navbar-menu .navbar-nav > .nav-item > .nav-link { white-space: nowrap; }
+[data-layout="horizontal"] .app-menu.navbar-menu .navbar-nav > .nav-item { flex-shrink: 0; }
+#theme-settings-offcanvas input[name="data-layout"]:disabled + label { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 1023.98px) {
+  [data-layout="vertical"] body.react-nav-open .app-menu.navbar-menu { display: block !important; margin-left: 0 !important; }
+  [data-layout="vertical"] body.react-nav-open .vertical-overlay { display: block !important; }
+  [data-layout="horizontal"] body.react-nav-open .app-menu.navbar-menu { display: block !important; }
+}
+
+/* Sacchidanand branding in both Velzon layout types. */
+.navbar-brand-box .logo-lg img, .horizontal-logo .logo-lg img { max-width: 190px; width: auto; max-height: 48px; object-fit: contain; }
+.navbar-brand-box .logo-sm img, .horizontal-logo .logo-sm img { max-width: 40px; width: auto; max-height: 34px; object-fit: contain; }
+.topbar-user .header-profile-user { flex-shrink: 0; }
+@media (max-width: 575px) { .navbar-brand-box .logo-lg img, .horizontal-logo .logo-lg img { max-width: 142px; max-height: 40px; } }

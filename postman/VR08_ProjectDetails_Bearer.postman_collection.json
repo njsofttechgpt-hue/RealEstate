@@ -1,0 +1,340 @@
+{
+  "info": {
+    "name": "VR08 Sacchidanand Project Details - JWT APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "VR08 Project Details endpoints; paste server-side actions before testing. Replace placeholder project list DAL mode with the original ReportController mode before deployment."
+  },
+  "item": [
+    {
+      "name": "01 - Login (JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ReactWebAPI/AppLogin",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ReactWebAPI",
+            "AppLogin"
+          ]
+        },
+        "description": "Bearer JWT required. The React project uses VITE_URL + this path.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "mpwd",
+              "value": "{{mpwd}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login status 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "if (r.token) pm.collectionVariables.set(\"jwt_token\", r.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Project page setup/permission",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ReactWebAPI/GetProjectPageData?cpCode={{cpCode}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ReactWebAPI",
+            "GetProjectPageData"
+          ],
+          "query": [
+            {
+              "key": "cpCode",
+              "value": "{{cpCode}}"
+            }
+          ]
+        },
+        "description": "Bearer JWT required. The React project uses VITE_URL + this path.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Project list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ReactWebAPI/GetProjectDetails?cpCode={{cpCode}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ReactWebAPI",
+            "GetProjectDetails"
+          ],
+          "query": [
+            {
+              "key": "cpCode",
+              "value": "{{cpCode}}"
+            }
+          ]
+        },
+        "description": "Bearer JWT required. The React project uses VITE_URL + this path.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Project edit details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ReactWebAPI/GetProjectBySrno?cpCode={{cpCode}}&srno={{srno}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ReactWebAPI",
+            "GetProjectBySrno"
+          ],
+          "query": [
+            {
+              "key": "cpCode",
+              "value": "{{cpCode}}"
+            },
+            {
+              "key": "srno",
+              "value": "{{srno}}"
+            }
+          ]
+        },
+        "description": "Bearer JWT required. The React project uses VITE_URL + this path.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Save project with image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ReactWebAPI/SaveProject",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ReactWebAPI",
+            "SaveProject"
+          ]
+        },
+        "description": "Bearer JWT required. The React project uses VITE_URL + this path.",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "SRNO",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "CPCODE",
+              "value": "{{cpCode}}",
+              "type": "text"
+            },
+            {
+              "key": "BRANCH_CODE",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "PROJECT_CODE",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "NAME",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "MAUJA",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "KHASARA",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "TALUKA",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "DISTRICT",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "PHN",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "PLOTS_QTY",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "BV",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "RERA_NO",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "CP_ACCOUNT_CODE",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "TEMP_TYPE",
+              "value": "Current",
+              "type": "text"
+            },
+            {
+              "key": "REMARK",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "txtimage1",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "img1",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://idcard.njsofttech.in"
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "mpwd",
+      "value": ""
+    },
+    {
+      "key": "jwt_token",
+      "value": ""
+    },
+    {
+      "key": "cpCode",
+      "value": ""
+    },
+    {
+      "key": "srno",
+      "value": "1"
+    }
+  ]
+}

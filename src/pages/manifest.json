@@ -1,0 +1,2123 @@
+{
+  "advance-ui-animation": {
+    "title": "Animation | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/aos/aos.css"
+    ],
+    "js": [
+      "/assets/libs/aos/aos.js",
+      "/assets/libs/prismjs/prism.js",
+      "/assets/js/pages/animation-aos.init.js"
+    ]
+  },
+  "advance-ui-highlight": {
+    "title": "Highlight | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "advance-ui-nestable": {
+    "title": "Nestable List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/sortablejs/Sortable.min.js",
+      "/assets/js/pages/nestable.init.js"
+    ]
+  },
+  "advance-ui-ratings": {
+    "title": "Ratings | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/rater-js/index.js",
+      "/assets/js/pages/rating.init.js"
+    ]
+  },
+  "advance-ui-scrollbar": {
+    "title": "Scrollbar | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "advance-ui-scrollspy": {
+    "title": "ScrollSpy | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "advance-ui-sweetalerts": {
+    "title": "Sweet Alerts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/sweetalert2/sweetalert2.min.js",
+      "/assets/js/pages/sweetalerts.init.js"
+    ]
+  },
+  "advance-ui-swiper": {
+    "title": "Swiper Slider | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css",
+      "/assets/libs/glightbox/css/glightbox.min.css"
+    ],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/glightbox/js/glightbox.min.js",
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/swiper.init.js"
+    ]
+  },
+  "advance-ui-tour": {
+    "title": "Tour | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/shepherd.js/css/shepherd.css"
+    ],
+    "js": [
+      "/assets/libs/shepherd.js/js/shepherd.min.js",
+      "/assets/js/pages/tour.init.js"
+    ]
+  },
+  "apps-api-key": {
+    "title": "API Key | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js",
+      "/assets/js/pages/api-key.init.js"
+    ]
+  },
+  "apps-calendar-month-grid": {
+    "title": "Month Grid Calendar | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/fullcalendar/index.global.min.js",
+      "/assets/js/pages/calendar-month-grid.init.js"
+    ]
+  },
+  "apps-calendar": {
+    "title": "Calendar | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/fullcalendar/index.global.min.js",
+      "/assets/js/pages/calendar.init.js"
+    ]
+  },
+  "apps-chat": {
+    "title": "Chat | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/glightbox/css/glightbox.min.css"
+    ],
+    "js": [
+      "/assets/libs/glightbox/js/glightbox.min.js",
+      "/assets/libs/fg-emoji-picker/fgEmojiPicker.js",
+      "/assets/js/pages/chat.init.js"
+    ]
+  },
+  "apps-crm-companies": {
+    "title": "Companies | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js",
+      "/assets/js/pages/crm-companies.init.js"
+    ]
+  },
+  "apps-crm-contacts": {
+    "title": "Contacts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/crm-contact.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-crm-deals": {
+    "title": "Deals | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/cleave.js/cleave.min.js",
+      "/assets/js/pages/crm-deals.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-crm-leads": {
+    "title": "Leads | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js",
+      "/assets/js/pages/crm-leads.init.js"
+    ]
+  },
+  "apps-crypto-buy-sell": {
+    "title": "Buy & Sell | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/crypto-buy-sell.init.js"
+    ]
+  },
+  "apps-crypto-ico": {
+    "title": "ICO List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-crypto-kyc": {
+    "title": "KYC Application | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/dropzone/dropzone-min.js",
+      "/assets/js/pages/crypto-kyc.init.js"
+    ]
+  },
+  "apps-crypto-orders": {
+    "title": "Orders | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/crypto-orders.init.js"
+    ]
+  },
+  "apps-crypto-transactions": {
+    "title": "Transactions | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/crypto-transactions.init.js"
+    ]
+  },
+  "apps-crypto-wallet": {
+    "title": "My Wallet | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/crypto-wallet.init.js"
+    ]
+  },
+  "apps-ecommerce-add-product": {
+    "title": "Create Product | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/dropzone/dropzone.css"
+    ],
+    "js": [
+      "/assets/libs/%40ckeditor/ckeditor5-build-classic/build/ckeditor.js",
+      "/assets/libs/dropzone/dropzone-min.js",
+      "/assets/js/pages/ecommerce-product-create.init.js"
+    ]
+  },
+  "apps-ecommerce-cart": {
+    "title": "Shopping Cart | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/form-input-spin.init.js",
+      "/assets/js/pages/ecommerce-cart.init.js"
+    ]
+  },
+  "apps-ecommerce-checkout": {
+    "title": "Checkout | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/ecommerce-product-checkout.init.js"
+    ]
+  },
+  "apps-ecommerce-customers": {
+    "title": "Customers | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/ecommerce-customer-list.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-ecommerce-order-details": {
+    "title": "Order Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-ecommerce-orders": {
+    "title": "Orders | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/ecommerce-order.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-ecommerce-product-details": {
+    "title": "Product Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/ecommerce-product-details.init.js"
+    ]
+  },
+  "apps-ecommerce-products": {
+    "title": "Products | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/nouislider/nouislider.min.css",
+      "/assets/libs/gridjs/theme/mermaid.min.css"
+    ],
+    "js": [
+      "/assets/libs/nouislider/nouislider.min.js",
+      "/assets/libs/wnumb/wNumb.min.js",
+      "/assets/libs/gridjs/gridjs.umd.js",
+      "/assets/js/pages/ecommerce-product-list.init.js"
+    ]
+  },
+  "apps-ecommerce-seller-details": {
+    "title": "Seller Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/gridjs/theme/mermaid.min.css",
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/gridjs/gridjs.umd.js",
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/seller-details.init.js"
+    ]
+  },
+  "apps-ecommerce-sellers": {
+    "title": "Sellers | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/sellers.init.js"
+    ]
+  },
+  "apps-email-basic": {
+    "title": "Basic Action | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-email-ecommerce": {
+    "title": "Invoice Action | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-file-manager": {
+    "title": "File Manager | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/file-manager.init.js"
+    ]
+  },
+  "apps-invoices-create": {
+    "title": "Create Invoice | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/dropzone/dropzone.css",
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/dropzone/dropzone-min.js",
+      "/assets/libs/cleave.js/cleave.min.js",
+      "/assets/js/pages/invoicecreate.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-invoices-details": {
+    "title": "Invoice Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/invoicedetails.js"
+    ]
+  },
+  "apps-invoices-list": {
+    "title": "Invoice List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/invoiceslist.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-job-application": {
+    "title": "Application | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/job-application.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-job-candidate-grid": {
+    "title": "Candidate Grid View | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/job-candidate-grid.init.js"
+    ]
+  },
+  "apps-job-candidate-lists": {
+    "title": "Candidate Lists View | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/job-candidate-lists.init.js"
+    ]
+  },
+  "apps-job-categories": {
+    "title": "Job Categories | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-job-companies-lists": {
+    "title": "Companies List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/job-companies-lists.init.js"
+    ]
+  },
+  "apps-job-details": {
+    "title": "Job Overview | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-job-grid-lists": {
+    "title": "Job Grid Lists | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/job-grid-list.init.js"
+    ]
+  },
+  "apps-job-lists": {
+    "title": "Job Lists | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/job-list.init.js"
+    ]
+  },
+  "apps-job-new": {
+    "title": "New Job | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-job-statistics": {
+    "title": "Statistics | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/job-statistics.init.js"
+    ]
+  },
+  "apps-mailbox": {
+    "title": "Mailbox | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/%40ckeditor/ckeditor5-build-classic/build/ckeditor.js",
+      "/assets/js/pages/mailbox.init.js"
+    ]
+  },
+  "apps-nft-auction": {
+    "title": "Live Auction | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apps-nft-auction.init.js"
+    ]
+  },
+  "apps-nft-collections": {
+    "title": "Collections | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-nft-create": {
+    "title": "Create NFT | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/filepond/filepond.min.css",
+      "/assets/libs/filepond-plugin-image-preview/filepond-plugin-image-preview.min.css"
+    ],
+    "js": [
+      "/assets/libs/filepond/filepond.min.js",
+      "/assets/libs/filepond-plugin-image-preview/filepond-plugin-image-preview.min.js",
+      "/assets/libs/filepond-plugin-file-validate-size/filepond-plugin-file-validate-size.min.js",
+      "/assets/libs/filepond-plugin-image-exif-orientation/filepond-plugin-image-exif-orientation.min.js",
+      "/assets/libs/filepond-plugin-file-encode/filepond-plugin-file-encode.min.js",
+      "/assets/js/pages/apps-nft-create.init.js"
+    ]
+  },
+  "apps-nft-creators": {
+    "title": "Creators | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-nft-explore": {
+    "title": "Explore Now | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/nouislider/nouislider.min.css"
+    ],
+    "js": [
+      "/assets/libs/nouislider/nouislider.min.js",
+      "/assets/libs/wnumb/wNumb.min.js",
+      "/assets/js/pages/apps-nft-explore.init.js"
+    ]
+  },
+  "apps-nft-item-details": {
+    "title": "Item Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apps-nft-item-details.init.js"
+    ]
+  },
+  "apps-nft-marketplace": {
+    "title": "Marketplace | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-nft-ranking": {
+    "title": "Ranking | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/apps-nft-ranking.init.js"
+    ]
+  },
+  "apps-nft-wallet": {
+    "title": "Wallet Connect | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-projects-create": {
+    "title": "Create Project | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/dropzone/dropzone.css"
+    ],
+    "js": [
+      "/assets/libs/%40ckeditor/ckeditor5-build-classic/build/ckeditor.js",
+      "/assets/libs/dropzone/dropzone-min.js",
+      "/assets/js/pages/project-create.init.js"
+    ]
+  },
+  "apps-projects-list": {
+    "title": "Project List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/project-list.init.js"
+    ]
+  },
+  "apps-projects-overview": {
+    "title": "Project Overview | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/project-overview.init.js"
+    ]
+  },
+  "apps-tasks-details": {
+    "title": "Task Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "apps-tasks-kanban": {
+    "title": "Kanban Board | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/dragula/dragula.min.css"
+    ],
+    "js": [
+      "/assets/libs/dragula/dragula.min.js",
+      "/assets/libs/dom-autoscroller/dom-autoscroller.min.js",
+      "/assets/js/pages/tasks-kanban.init.js"
+    ]
+  },
+  "apps-tasks-list-view": {
+    "title": "Tasks List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/tasks-list.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-tickets-details": {
+    "title": "Ticket Details | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/ticketdetail.init.js"
+    ]
+  },
+  "apps-tickets-list": {
+    "title": "Tickets List | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/ticketlist.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "apps-todo": {
+    "title": "To Do Lists | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/dragula/dragula.min.css"
+    ],
+    "js": [
+      "/assets/libs/dragula/dragula.min.js",
+      "/assets/libs/dom-autoscroller/dom-autoscroller.min.js",
+      "/assets/js/pages/todo.init.js"
+    ]
+  },
+  "auth-404-alt": {
+    "title": "404 Error alt | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-404-basic": {
+    "title": "404 Error Basic | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js"
+    ]
+  },
+  "auth-404-cover": {
+    "title": "404 Error Cover | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-500": {
+    "title": "500 Error | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-lockscreen-basic": {
+    "title": "Lock Screen | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js"
+    ]
+  },
+  "auth-lockscreen-cover": {
+    "title": "Lock Screen | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-logout-basic": {
+    "title": "Log Out | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js"
+    ]
+  },
+  "auth-logout-cover": {
+    "title": "Log Out | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-offline": {
+    "title": "Offline Page | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-pass-change-basic": {
+    "title": "Create New Password | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js",
+      "/assets/js/pages/passowrd-create.init.js"
+    ]
+  },
+  "auth-pass-change-cover": {
+    "title": "Create New Password | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/js/pages/passowrd-create.init.js"
+    ]
+  },
+  "auth-pass-reset-basic": {
+    "title": "Reset Password | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js"
+    ]
+  },
+  "auth-pass-reset-cover": {
+    "title": "Reset Password | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-signin-basic": {
+    "title": "Sign In | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js",
+      "/assets/js/pages/password-addon.init.js"
+    ]
+  },
+  "auth-signin-cover": {
+    "title": "Sign In | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/js/pages/password-addon.init.js"
+    ]
+  },
+  "auth-signup-basic": {
+    "title": "Sign Up | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js",
+      "/assets/js/pages/form-validation.init.js",
+      "/assets/js/pages/passowrd-create.init.js"
+    ]
+  },
+  "auth-signup-cover": {
+    "title": "Sign Up | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/js/pages/form-validation.init.js",
+      "/assets/js/pages/passowrd-create.init.js"
+    ]
+  },
+  "auth-success-msg-basic": {
+    "title": "Success Message | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js",
+      "/assets/js/pages/password-addon.init.js"
+    ]
+  },
+  "auth-success-msg-cover": {
+    "title": "Success Message | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": []
+  },
+  "auth-twostep-basic": {
+    "title": "Two Step Verification | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js",
+      "/assets/js/pages/two-step-verification.init.js"
+    ]
+  },
+  "auth-twostep-cover": {
+    "title": "Two Step Verification | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/js/pages/two-step-verification.init.js"
+    ]
+  },
+  "charts-apex-area": {
+    "title": "Apex Area Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/third-party/img.themesbrand.com/velzon/apexchart-js/stock-prices.js",
+      "/third-party/img.themesbrand.com/velzon/apexchart-js/github-data.js",
+      "/third-party/img.themesbrand.com/velzon/apexchart-js/irregular-data-series.js",
+      "/assets/libs/moment/moment.js",
+      "/assets/js/pages/apexcharts-area.init.js"
+    ]
+  },
+  "charts-apex-bar": {
+    "title": "Apex Bar Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-bar.init.js"
+    ]
+  },
+  "charts-apex-boxplot": {
+    "title": "Apex Boxplot Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-boxplot.init.js"
+    ]
+  },
+  "charts-apex-bubble": {
+    "title": "Apex Bubble Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-bubble.init.js"
+    ]
+  },
+  "charts-apex-candlestick": {
+    "title": "Apex Candlestick Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/third-party/apexcharts.com/samples/assets/ohlc.js",
+      "/third-party/img.themesbrand.com/velzon/apexchart-js/dayjs.min.js",
+      "/assets/js/pages/apexcharts-candlestick.init.js"
+    ]
+  },
+  "charts-apex-column": {
+    "title": "Apex Column Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/third-party/cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.0/dayjs.min.js",
+      "/third-party/cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.0/plugin/quarterOfYear.min.js",
+      "/assets/js/pages/apexcharts-column.init.js"
+    ]
+  },
+  "charts-apex-funnel": {
+    "title": "Apex Funnel Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-funnel.init.js"
+    ]
+  },
+  "charts-apex-heatmap": {
+    "title": "Apex Heatmap Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-heatmap.init.js"
+    ]
+  },
+  "charts-apex-line": {
+    "title": "Apex Line Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/third-party/img.themesbrand.com/velzon/apexchart-js/stock-prices.js",
+      "/assets/js/pages/apexcharts-line.init.js"
+    ]
+  },
+  "charts-apex-mixed": {
+    "title": "Mixed Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-mixed.init.js"
+    ]
+  },
+  "charts-apex-pie": {
+    "title": "Apex Pie Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-pie.init.js"
+    ]
+  },
+  "charts-apex-polar": {
+    "title": "Apex Polararea Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-polararea.init.js"
+    ]
+  },
+  "charts-apex-radar": {
+    "title": "Apex Radar Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-radar.init.js"
+    ]
+  },
+  "charts-apex-radialbar": {
+    "title": "Apex Radialbar Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-radialbar.init.js"
+    ]
+  },
+  "charts-apex-range-area": {
+    "title": "Apex Range Area Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/third-party/apexcharts.com/samples/assets/ohlc.js",
+      "/third-party/img.themesbrand.com/velzon/apexchart-js/dayjs.min.js",
+      "/assets/js/pages/apexcharts-range-area.init.js"
+    ]
+  },
+  "charts-apex-scatter": {
+    "title": "Apex Scatter Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-scatter.init.js"
+    ]
+  },
+  "charts-apex-slope": {
+    "title": "Apex Slope Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-slope.init.js"
+    ]
+  },
+  "charts-apex-timeline": {
+    "title": "Apex Timeline Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/moment/min/moment.min.js",
+      "/assets/js/pages/apexcharts-timeline.init.js"
+    ]
+  },
+  "charts-apex-treemap": {
+    "title": "Apex Treemap Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/apexcharts-treemap.init.js"
+    ]
+  },
+  "charts-chartjs": {
+    "title": "Chartjs | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/chart.js/chart.umd.js",
+      "/assets/js/pages/chartjs.init.js"
+    ]
+  },
+  "charts-echarts": {
+    "title": "E Charts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/echarts/echarts.min.js",
+      "/assets/js/pages/echarts.init.js"
+    ]
+  },
+  "dashboard-analytics": {
+    "title": "Analytics | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-analytics.init.js"
+    ]
+  },
+  "dashboard-blog": {
+    "title": "Blog | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-blog.init.js"
+    ]
+  },
+  "dashboard-crm": {
+    "title": "CRM | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-crm.init.js"
+    ]
+  },
+  "dashboard-crypto": {
+    "title": "Crypto Dashboard | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/dashboard-crypto.init.js"
+    ]
+  },
+  "dashboard-job": {
+    "title": "Job Dashboard | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/gridjs/theme/mermaid.min.css"
+    ],
+    "js": [
+      "/assets/libs/gridjs/gridjs.umd.js",
+      "/assets/js/pages/dashboard-job.init.js"
+    ]
+  },
+  "dashboard-nft": {
+    "title": "NFT Dashboard | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/coming-soon.init.js",
+      "/assets/js/pages/dashboard-nft.init.js"
+    ]
+  },
+  "dashboard-projects": {
+    "title": "Projects | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-projects.init.js"
+    ]
+  },
+  "forms-advanced": {
+    "title": "Form Advanced | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/multi.js/multi.min.css",
+      "/assets/libs/%40tarekraafat/autocomplete.js/css/autoComplete.css"
+    ],
+    "js": [
+      "/assets/libs/multi.js/multi.min.js",
+      "/assets/libs/%40tarekraafat/autocomplete.js/autoComplete.min.js",
+      "/assets/js/pages/form-advanced.init.js",
+      "/assets/js/pages/form-input-spin.init.js",
+      "/assets/js/pages/flag-input.init.js"
+    ]
+  },
+  "forms-checkboxs-radios": {
+    "title": "Checkboxs & Radios | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "forms-editors": {
+    "title": "Editors | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/quill/quill.core.css",
+      "/assets/libs/quill/quill.bubble.css",
+      "/assets/libs/quill/quill.snow.css"
+    ],
+    "js": [
+      "/assets/libs/%40ckeditor/ckeditor5-build-classic/build/ckeditor.js",
+      "/assets/libs/quill/quill.min.js",
+      "/assets/js/pages/form-editor.init.js"
+    ]
+  },
+  "forms-elements": {
+    "title": "Basic Elements | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "forms-file-uploads": {
+    "title": "File Upload | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/dropzone/dropzone.css",
+      "/assets/libs/filepond/filepond.min.css",
+      "/assets/libs/filepond-plugin-image-preview/filepond-plugin-image-preview.min.css"
+    ],
+    "js": [
+      "/assets/libs/dropzone/dropzone-min.js",
+      "/assets/libs/filepond/filepond.min.js",
+      "/assets/libs/filepond-plugin-image-preview/filepond-plugin-image-preview.min.js",
+      "/assets/libs/filepond-plugin-file-validate-size/filepond-plugin-file-validate-size.min.js",
+      "/assets/libs/filepond-plugin-image-exif-orientation/filepond-plugin-image-exif-orientation.min.js",
+      "/assets/libs/filepond-plugin-file-encode/filepond-plugin-file-encode.min.js",
+      "/assets/js/pages/form-file-upload.init.js"
+    ]
+  },
+  "forms-layouts": {
+    "title": "Form layout | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "forms-masks": {
+    "title": "Input Masks | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/cleave.js/cleave.min.js",
+      "/assets/js/pages/form-masks.init.js"
+    ]
+  },
+  "forms-pickers": {
+    "title": "Pickers | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/%40simonwep/pickr/themes/classic.min.css",
+      "/assets/libs/%40simonwep/pickr/themes/monolith.min.css",
+      "/assets/libs/%40simonwep/pickr/themes/nano.min.css"
+    ],
+    "js": [
+      "/assets/libs/%40simonwep/pickr/pickr.min.js",
+      "/assets/js/pages/form-pickers.init.js"
+    ]
+  },
+  "forms-range-sliders": {
+    "title": "Range Slider | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/nouislider/nouislider.min.css"
+    ],
+    "js": [
+      "/assets/libs/nouislider/nouislider.min.js",
+      "/assets/libs/wnumb/wNumb.min.js",
+      "/assets/js/pages/range-sliders.init.js"
+    ]
+  },
+  "forms-select": {
+    "title": "Form Select | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "forms-select2": {
+    "title": "Select2 | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/third-party/code.jquery.com/jquery-3.6.0.min.js",
+      "/assets/js/pages/select2.init.js"
+    ]
+  },
+  "forms-validation": {
+    "title": "Basic Elements | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/js/pages/form-validation.init.js"
+    ]
+  },
+  "forms-wizard": {
+    "title": "Wizard | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/form-wizard.init.js"
+    ]
+  },
+  "icons-boxicons": {
+    "title": "Boxicons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "icons-crypto": {
+    "title": "Crypto Icons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "icons-feather": {
+    "title": "Feather Icons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "icons-lineawesome": {
+    "title": "Line Awesome Icons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "icons-materialdesign": {
+    "title": "Material Design Icons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/materialdesign.list.js"
+    ]
+  },
+  "icons-remix": {
+    "title": "Remix Icons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/remix-icons-listing.js"
+    ]
+  },
+  "index": {
+    "title": "Dashboard | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/dashboard-ecommerce.init.js"
+    ]
+  },
+  "job-landing": {
+    "title": "Job Landing | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/job-lading.init.js"
+    ]
+  },
+  "landing": {
+    "title": "Landing | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/landing.init.js"
+    ]
+  },
+  "layouts-detached": {
+    "title": "Detached Layout | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-crm.init.js"
+    ]
+  },
+  "layouts-horizontal": {
+    "title": "Horizontal Layout | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-analytics.init.js"
+    ]
+  },
+  "layouts-two-column": {
+    "title": "Two Column Layout | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/dashboard-projects.init.js"
+    ]
+  },
+  "layouts-vertical-hovered": {
+    "title": "Vertical Hovered Layout | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/dashboard-crypto.init.js"
+    ]
+  },
+  "maps-google": {
+    "title": "Google Maps | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/gmaps/gmaps.min.js",
+      "/assets/js/pages/gmaps.init.js"
+    ]
+  },
+  "maps-leaflet": {
+    "title": "Leaflet Maps | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/leaflet/leaflet.css"
+    ],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/leaflet/leaflet.js",
+      "/assets/js/pages/leaflet-us-states.js",
+      "/assets/js/pages/leaflet-map.init.js"
+    ]
+  },
+  "maps-vector": {
+    "title": "Vector Maps | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/js/maps/us-merc-en.js",
+      "/assets/js/maps/spain.js",
+      "/assets/js/maps/russia.js",
+      "/assets/js/maps/canada.js",
+      "/assets/js/pages/vector-maps.init.js"
+    ]
+  },
+  "nft-landing": {
+    "title": "Landing | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/nft-landing.init.js"
+    ]
+  },
+  "pages-blog-grid": {
+    "title": "Grid View | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-blog-list": {
+    "title": "List View | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-blog-overview": {
+    "title": "Overview | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-coming-soon": {
+    "title": "Coming Soon | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js",
+      "/assets/js/pages/coming-soon.init.js"
+    ]
+  },
+  "pages-faqs": {
+    "title": "FAQs | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-gallery": {
+    "title": "Gallery | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/glightbox/css/glightbox.min.css"
+    ],
+    "js": [
+      "/assets/libs/glightbox/js/glightbox.min.js",
+      "/assets/libs/isotope-layout/isotope.pkgd.min.js",
+      "/assets/js/pages/gallery.init.js"
+    ]
+  },
+  "pages-maintenance": {
+    "title": "Maintenance | Velzon - Admin & Dashboard Template",
+    "special": true,
+    "css": [],
+    "js": [
+      "/assets/libs/particles.js/particles.js",
+      "/assets/js/pages/particles.app.js"
+    ]
+  },
+  "pages-pricing": {
+    "title": "Pricing | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/pricing.init.js"
+    ]
+  },
+  "pages-privacy-policy": {
+    "title": "Privacy Policy | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-profile-settings": {
+    "title": "Profile Settings | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/profile-setting.init.js"
+    ]
+  },
+  "pages-profile": {
+    "title": "Profile | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/profile.init.js"
+    ]
+  },
+  "pages-search-results": {
+    "title": "Search Results | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css",
+      "/assets/libs/glightbox/css/glightbox.min.css"
+    ],
+    "js": [
+      "/assets/libs/glightbox/js/glightbox.min.js",
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/search-result.init.js"
+    ]
+  },
+  "pages-sitemap": {
+    "title": "Sitemap | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-starter": {
+    "title": "Starter | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-team": {
+    "title": "Team | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/js/pages/team.init.js"
+    ]
+  },
+  "pages-term-conditions": {
+    "title": "Term & Conditions | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "pages-timeline": {
+    "title": "Timeline | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/timeline.init.js"
+    ]
+  },
+  "tables-basic": {
+    "title": "Basic Tables | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "tables-datatables": {
+    "title": "Datatables | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/third-party/cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css",
+      "/third-party/cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css",
+      "/third-party/cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css"
+    ],
+    "js": [
+      "/third-party/code.jquery.com/jquery-3.6.0.min.js",
+      "/third-party/cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js",
+      "/third-party/cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js",
+      "/third-party/cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js",
+      "/third-party/cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js",
+      "/third-party/cdn.datatables.net/buttons/2.2.2/js/buttons.print.min.js",
+      "/third-party/cdn.datatables.net/buttons/2.2.2/js/buttons.html5.min.js",
+      "/third-party/cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js",
+      "/third-party/cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js",
+      "/third-party/cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js",
+      "/assets/js/pages/datatables.init.js"
+    ]
+  },
+  "tables-gridjs": {
+    "title": "Grid Js | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/gridjs/theme/mermaid.min.css"
+    ],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/gridjs/gridjs.umd.js",
+      "/assets/js/pages/gridjs.init.js"
+    ]
+  },
+  "tables-listjs": {
+    "title": "Listjs | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/sweetalert2/sweetalert2.min.css"
+    ],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/list.js/list.min.js",
+      "/assets/libs/list.pagination.js/list.pagination.min.js",
+      "/assets/js/pages/listjs.init.js",
+      "/assets/libs/sweetalert2/sweetalert2.min.js"
+    ]
+  },
+  "ui-accordions": {
+    "title": "Accordions | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-alerts": {
+    "title": "Alerts | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-badges": {
+    "title": "Badges | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-buttons": {
+    "title": "Buttons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-cards": {
+    "title": "Cards | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/libs/masonry-layout/masonry.pkgd.min.js",
+      "/assets/js/pages/card.init.js"
+    ]
+  },
+  "ui-carousel": {
+    "title": "Carousel | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-colors": {
+    "title": "Colors | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-dropdowns": {
+    "title": "Dropdowns | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-embed-video": {
+    "title": "Embed Video | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-general": {
+    "title": "General | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-grid": {
+    "title": "Grid | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-images": {
+    "title": "Images | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-links": {
+    "title": "Colored links | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-lists": {
+    "title": "Lists | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-media": {
+    "title": "Media Object | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-modals": {
+    "title": "Modals | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/third-party/cdn.lordicon.com/lordicon.js",
+      "/assets/js/pages/modal.init.js"
+    ]
+  },
+  "ui-notifications": {
+    "title": "Notifications | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js",
+      "/assets/js/pages/notifications.init.js"
+    ]
+  },
+  "ui-offcanvas": {
+    "title": "Offcanvas | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-placeholders": {
+    "title": "Placeholders | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-progress": {
+    "title": "Progress | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-ribbons": {
+    "title": "Ribbons | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-tabs": {
+    "title": "Tabs | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-typography": {
+    "title": "Typography | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "ui-utilities": {
+    "title": "Utilities | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [],
+    "js": [
+      "/assets/libs/prismjs/prism.js"
+    ]
+  },
+  "widgets": {
+    "title": "Widgets | Velzon - Admin & Dashboard Template",
+    "special": false,
+    "css": [
+      "/assets/libs/swiper/swiper-bundle.min.css"
+    ],
+    "js": [
+      "/assets/js/maps/us-merc-en.js",
+      "/assets/libs/swiper/swiper-bundle.min.js",
+      "/assets/js/pages/form-input-spin.init.js",
+      "/assets/libs/card/card.js",
+      "/assets/js/pages/widgets.init.js"
+    ]
+  },
+  "sacchidanand-dashboard": {
+    "title": "Sacchidanand Dashboard | VR10",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "projectdetails": {
+    "title": "Project Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 20
+  },
+  "plotdetails": {
+    "title": "Plot Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 18
+  },
+  "companybankmaster": {
+    "title": "Company Bank Master | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 51
+  },
+  "plotholdcontrolpanel": {
+    "title": "Plot Hold Control Panel | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 61
+  },
+  "createexecutive": {
+    "title": "Create Executive | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 13
+  },
+  "executivedetails": {
+    "title": "Executive Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 17
+  },
+  "topleaderdetails": {
+    "title": "Top Leader Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 56
+  },
+  "exectivereplacechain": {
+    "title": "Exective Replace Chain | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 47
+  },
+  "tokenorder": {
+    "title": "Token Order | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 22
+  },
+  "tokendetails": {
+    "title": "Token Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 21
+  },
+  "groupdetails": {
+    "title": "Group Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 38
+  },
+  "customercreation": {
+    "title": "Customer Creation | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 14
+  },
+  "plotorderdetails": {
+    "title": "Plot Order Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 19
+  },
+  "customerdetails": {
+    "title": "Customer Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 15
+  },
+  "customerentrymodify": {
+    "title": "Customer Entry Modify | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 16
+  },
+  "agreementuploaddetails": {
+    "title": "Agreement Upload Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 37
+  },
+  "uploaddocument": {
+    "title": "Upload Document | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 46
+  },
+  "bookingpaymentstatus": {
+    "title": "Booking Payment Status | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 53
+  },
+  "transaction": {
+    "title": "Transaction | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 12
+  },
+  "customerstatement": {
+    "title": "Customer Statement | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 54
+  },
+  "followupdetails": {
+    "title": "Follow Up Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 55
+  },
+  "dailycollectionregister": {
+    "title": "Daily Collection Register | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 3
+  },
+  "saleagentcommission": {
+    "title": "Sale Agent Commission | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 10
+  },
+  "saleagentcommission2": {
+    "title": "Sale Agent Commission 2 | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 25
+  },
+  "exectivecommission": {
+    "title": "Exective Commission | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 5
+  },
+  "executiveadvancedetails": {
+    "title": "Executive Advance Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 62
+  },
+  "leadercustomerstatement": {
+    "title": "Leader Customer Statement | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 58
+  },
+  "leadercommissionall": {
+    "title": "Leader Commission All | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 59
+  },
+  "allleadercommission": {
+    "title": "All Leader Commission | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 60
+  },
+  "salefranchisecommission": {
+    "title": "Sale Franchise Commission | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 29
+  },
+  "salefranchisecommission2": {
+    "title": "Sale Franchise Commission 2 | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 30
+  },
+  "franchisecommission": {
+    "title": "Franchise Commission | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 31
+  },
+  "franchisecustomerdetails": {
+    "title": "Franchise Customer Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 32
+  },
+  "franchisemaster": {
+    "title": "Franchise Master | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 33
+  },
+  "customerduesummary": {
+    "title": "Customer Due Summary | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 48
+  },
+  "lastmonthdue": {
+    "title": "Last Month Due | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 49
+  },
+  "emipaidunpaiddetails": {
+    "title": "EMI Paid/Unpaid Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 36
+  },
+  "followupdetails52": {
+    "title": "Followup Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 52
+  },
+  "sendsmswhatsaap": {
+    "title": "Send SMS/Whatsaap | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 63
+  },
+  "sendnotificationsms": {
+    "title": "Send Notification/SMS | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 41
+  },
+  "notificationlist": {
+    "title": "Notification List | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 42
+  },
+  "createevent": {
+    "title": "Create Event | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 44
+  },
+  "eventuserslist": {
+    "title": "Event Users List | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 45
+  },
+  "bookingdetails": {
+    "title": "Booking Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 50
+  },
+  "createenquiry": {
+    "title": "Create Enquiry | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 39
+  },
+  "adduser": {
+    "title": "Add User | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 35
+  },
+  "uploadbanner": {
+    "title": "Upload Banner | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 26
+  },
+  "changepassword": {
+    "title": "Change Password | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 23
+  }
+}

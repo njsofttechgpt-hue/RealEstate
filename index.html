@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-layout="horizontal" data-bs-theme="light" data-layout-position="fixed" data-topbar="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sacchidanand Admin React Dashboard" />
+  <title>Sacchidanand | Admin</title>
+  <script>
+    try {
+      document.documentElement.setAttribute('data-layout', localStorage.getItem('vr01-layout') === 'vertical' ? 'vertical' : 'horizontal');
+      document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('velzon-theme') === 'dark' ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-sidebar-size', localStorage.getItem('vr01-sidebar-size') || 'lg');
+      document.documentElement.setAttribute('data-sidebar', 'light');
+    } catch (_) {}
+  </script>
+  <link rel="icon" type="image/png" href="/sacchidanand/logo.png" />
+  <link href="/assets/libs/jsvectormap/jsvectormap.min.css" rel="stylesheet" />
+  <link href="/assets/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/assets/css/icons.min.css" rel="stylesheet" />
+  <link href="/assets/css/app.min.css" rel="stylesheet" />
+  <link href="/assets/css/custom.min.css" rel="stylesheet" />
+  <script src="/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/libs/simplebar/simplebar.min.js"></script>
+  <script src="/assets/libs/node-waves/waves.min.js"></script>
+  <script src="/assets/libs/feather-icons/feather.min.js"></script>
+  <script src="/assets/js/pages/plugins/lord-icon-2.1.0.js"></script>
+  <script src="/assets/libs/apexcharts/apexcharts.min.js"></script>
+  <script src="/assets/libs/jsvectormap/jsvectormap.min.js"></script>
+  <script src="/assets/libs/jsvectormap/maps/world-merc.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

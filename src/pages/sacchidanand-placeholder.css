@@ -1,0 +1,5 @@
+.sacchi-placeholder .card-body { padding: 30px; text-align: center; }
+.sacchi-placeholder-mark { display: inline-flex; align-items: center; justify-content: center; height: 58px; width: 58px; border-radius: 16px; background: rgba(64,81,137,.08); color: var(--vz-primary,#405189); font-size: 29px; }
+.sacchi-placeholder-detail { border: 1px solid var(--vz-border-color,#e9ebec); background: var(--vz-light,#f3f6f9); border-radius: 6px; padding: 12px 14px; min-height: 76px; }
+.sacchi-placeholder-detail small { display: block; font-size: 11px; color: var(--vz-secondary-color,#878a99); margin-bottom: 5px; }
+.sacchi-placeholder-detail strong { display: block; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }

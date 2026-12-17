@@ -1,0 +1,241 @@
+// VR08 — PASTE THE MEMBERS BELOW INSIDE YOUR EXISTING ReactWebAPIController CLASS.
+// Keep existing MVC controllers and actions unchanged. This is a companion API only.
+// Required using directives, if not already present:
+// using Microsoft.AspNetCore.Authorization;
+// using Microsoft.AspNetCore.Http;
+// using Microsoft.AspNetCore.Hosting;
+// using Microsoft.Extensions.DependencyInjection;
+// using Newtonsoft.Json;
+// using System.Data;
+// using System.IO;
+// using System.Linq;
+// using System.Collections.Generic;
+// using System;
+// IMPORTANT: VERIFY ProjectDetailsListMode against your current ReportController.GetProjectDetails
+// BEFORE DEPLOYMENT. The Razor View shows the HTTP action name, not its stored procedure @MODE.
+
+private const string ProjectDetailsListMode = "GET_PROJECT_DETAILS"; // VERIFY against Report/GetProjectDetails (not supplied)
+private string ProjectAdcode() => User.FindFirst("ADCODE")?.Value ?? "";
+
+private bool OwnsProjectCompany(string adcode, string cpcode)
+{
+    if (string.IsNullOrWhiteSpace(adcode) || string.IsNullOrWhiteSpace(cpcode)) return false;
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "GET_USER_COMPANIES_DETAILS", "IN");
+    dal.AddParameter("@ADCODE", adcode, "IN");
+    DataTable dt = dal.GetTable("_MENU_MASTER_NEW", ref Message);
+    return dt != null && dt.Columns.Contains("CPCODE") && dt.AsEnumerable().Any(r =>
+        string.Equals(Convert.ToString(r["CPCODE"]), cpcode, StringComparison.OrdinalIgnoreCase));
+}
+
+private PagePermission ProjectPermission(string adcode, string cpcode) =>
+    PagePermissionHelper.Get("AddUpdateProject", adcode, cpcode);
+
+private object ProjectTableJson(DataTable dt) => JsonConvert.DeserializeObject(DataTableToJSONWithJSONNet(dt)) ?? new object[0];
+
+// Never return bank records for a different company. The old Razor view used ACTIVE_BANK_LIST,
+// but did not filter company itself. If the stored procedure omits CPCODE, expose no banks
+// until its existing company-aware mode/column is confirmed.
+private DataTable FilterByProjectCompany(DataTable dt, string cpcode)
+{
+    if (dt == null) return new DataTable();
+    if (!dt.Columns.Contains("CPCODE"))
+        throw new InvalidOperationException("Company-scoped data must expose CPCODE. Check the existing stored procedure response.");
+    var selected = dt.AsEnumerable().Where(r =>
+        string.Equals(Convert.ToString(r["CPCODE"]), cpcode, StringComparison.OrdinalIgnoreCase)).ToArray();
+    return selected.Length > 0 ? selected.CopyToDataTable() : dt.Clone();
+}
+
+[HttpGet]
+[Authorize(AuthenticationSchemes = "Bearer")]
+public IActionResult GetProjectPageData([FromQuery] string cpCode)
+{
+    var adcode = ProjectAdcode();
+    if (!OwnsProjectCompany(adcode, cpCode)) return Forbid();
+    var permission = ProjectPermission(adcode, cpCode);
+    if (!permission.CanView) return Forbid();
+
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "GET_ALL_BRANCH", "IN");
+    DataTable branches = dal.GetTable("_PROJECT_MASTER", ref Message);
+
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "ACTIVE_BANK_LIST", "IN");
+    DataTable allBanks = dal.GetTable("_COMPANY_ACCOUNT_MASTER", ref Message);
+    // Important: ACTIVE_BANK_LIST must return a CPCODE column to safely filter bank options.
+    DataTable banks = FilterByProjectCompany(allBanks, cpCode);
+
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "MAX_PROJECT_VALUE", "IN");
+    var nextCode = dal.ExecuteScaler("_PROJECT_MASTER", ref Message);
+
+    return Ok(new { success = true, data = new {
+        permission = new { canView = permission.CanView, canEdit = permission.CanEdit, canDelete = permission.CanDelete },
+        branches = ProjectTableJson(branches), banks = ProjectTableJson(banks),
+        nextProjectCode = Convert.ToString(nextCode) ?? ""
+    }});
+}
+
+[HttpGet]
+[Authorize(AuthenticationSchemes = "Bearer")]
+public IActionResult GetProjectDetails([FromQuery] string cpCode)
+{
+    var adcode = ProjectAdcode();
+    if (!OwnsProjectCompany(adcode, cpCode)) return Forbid();
+    if (!ProjectPermission(adcode, cpCode).CanView) return Forbid();
+
+    // Replace the two DAL lines below with the EXACT existing Report/GetProjectDetails
+    // stored procedure and @MODE. That controller source was NOT included in the supplied view.
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", ProjectDetailsListMode, "IN");
+    dal.AddParameter("@CPCODE", cpCode, "IN");
+    DataTable dt = dal.GetTable("_PROJECT_MASTER", ref Message);
+    return Ok(new { success = true, data = ProjectTableJson(FilterByProjectCompany(dt, cpCode)) });
+}
+
+[HttpGet]
+[Authorize(AuthenticationSchemes = "Bearer")]
+public IActionResult GetProjectBySrno([FromQuery] string cpCode, [FromQuery] string srno)
+{
+    var adcode = ProjectAdcode();
+    if (!OwnsProjectCompany(adcode, cpCode)) return Forbid();
+    if (!ProjectPermission(adcode, cpCode).CanView) return Forbid();
+    if (string.IsNullOrWhiteSpace(srno) || srno == "0") return BadRequest(new { success = false, message = "Invalid project ID." });
+
+    dal.ClearParameters();
+    dal.AddParameter("@SRNO", srno, "IN");
+    dal.AddParameter("@MODE", "PROJECT_BYSRNO_CODE", "IN");
+    DataTable dt = dal.GetTable("_PROJECT_MASTER", ref Message);
+    if (dt == null || dt.Rows.Count == 0) return NotFound(new { success = false, message = "Project not found." });
+    // Enforce company isolation even if PROJECT_BYSRNO_CODE ignores CPCODE.
+    dt = FilterByProjectCompany(dt, cpCode);
+    if (dt.Rows.Count == 0) return NotFound(new { success = false, message = "Project not found in selected company." });
+    return Ok(new { success = true, data = JsonConvert.DeserializeObject(DataTableToJSONWithJSONNet(dt)) is Newtonsoft.Json.Linq.JArray array ? array.First : null });
+}
+
+public sealed class ReactProjectSaveForm
+{
+    public string SRNO { get; set; } = "0";
+    public string CPCODE { get; set; } = "";
+    public string BRANCH_CODE { get; set; } = "";
+    public string PROJECT_CODE { get; set; } = "";
+    public string NAME { get; set; } = "";
+    public string MAUJA { get; set; } = "";
+    public string KHASARA { get; set; } = "";
+    public string TALUKA { get; set; } = "";
+    public string DISTRICT { get; set; } = "";
+    public string PHN { get; set; } = "";
+    public string PLOTS_QTY { get; set; } = "";
+    public string BV { get; set; } = "";
+    public string RERA_NO { get; set; } = "";
+    public string CP_ACCOUNT_CODE { get; set; } = "";
+    public string TEMP_TYPE { get; set; } = "Current";
+    public string REMARK { get; set; } = "";
+    public string txtimage1 { get; set; } = "";
+    public IFormFile img1 { get; set; }
+}
+
+[HttpPost]
+[Authorize(AuthenticationSchemes = "Bearer")]
+[RequestSizeLimit(3 * 1024 * 1024)]
+public async System.Threading.Tasks.Task<IActionResult> SaveProject([FromForm] ReactProjectSaveForm frm)
+{
+    var adcode = ProjectAdcode();
+    if (!OwnsProjectCompany(adcode, frm.CPCODE)) return Forbid();
+    if (!ProjectPermission(adcode, frm.CPCODE).CanEdit) return Forbid();
+    if (string.IsNullOrWhiteSpace(frm.SRNO) ||
+        new[] { frm.PROJECT_CODE, frm.NAME, frm.MAUJA, frm.KHASARA, frm.TALUKA,
+                frm.DISTRICT, frm.PHN, frm.PLOTS_QTY, frm.BV, frm.CP_ACCOUNT_CODE }.Any(string.IsNullOrWhiteSpace))
+        return BadRequest(new { success = false, message = "Invalid project input." });
+    if (!new[] { "Current", "Sold Out", "Hold Property", "Inactive" }.Contains(frm.TEMP_TYPE))
+        return BadRequest(new { success = false, message = "Invalid project status." });
+
+    // For edits, confirm that the SRNO belongs to the selected company.
+    string previousImage = "";
+    if (frm.SRNO != "0")
+    {
+        dal.ClearParameters();
+        dal.AddParameter("@SRNO", frm.SRNO, "IN");
+        dal.AddParameter("@MODE", "PROJECT_BYSRNO_CODE", "IN");
+        DataTable oldRows = FilterByProjectCompany(dal.GetTable("_PROJECT_MASTER", ref Message), frm.CPCODE);
+        if (oldRows.Rows.Count == 0) return NotFound(new { success = false, message = "Project not found in selected company." });
+        if (oldRows.Columns.Contains("IMG")) previousImage = Convert.ToString(oldRows.Rows[0]["IMG"]) ?? "";
+    }
+
+    // Ensure the chosen bank belongs to this company (client-side options are not authorization).
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "ACTIVE_BANK_LIST", "IN");
+    DataTable permittedBanks = FilterByProjectCompany(dal.GetTable("_COMPANY_ACCOUNT_MASTER", ref Message), frm.CPCODE);
+    if (!permittedBanks.Columns.Contains("SRNO") || !permittedBanks.AsEnumerable().Any(r =>
+        string.Equals(Convert.ToString(r["SRNO"]), frm.CP_ACCOUNT_CODE, StringComparison.OrdinalIgnoreCase)))
+        return BadRequest(new { success = false, message = "Invalid bank for selected company." });
+
+    // Preserve the original CHECK_PROJECT mode.
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "CHECK_PROJECT", "IN");
+    dal.AddParameter("@SRNO", frm.SRNO, "IN");
+    dal.AddParameter("@PROJECT_CODE", frm.PROJECT_CODE, "IN");
+    dal.AddParameter("@NAME", frm.NAME, "IN");
+    DataTable check = dal.GetTable("_PROJECT_MASTER", ref Message);
+    if (check != null && check.Rows.Count > 0)
+        return BadRequest(new { success = false, message = Convert.ToString(check.Rows[0][0]) ?? "Project already exists." });
+
+    string imageName = previousImage;
+    string savedFile = null;
+    if (frm.img1 != null && frm.img1.Length > 0)
+    {
+        if (frm.img1.Length > 2 * 1024 * 1024)
+            return BadRequest(new { success = false, message = "Image must be 2 MB or less." });
+        string ext = Path.GetExtension(frm.img1.FileName).ToLowerInvariant();
+        if (!new[] { ".jpg", ".jpeg", ".png", ".gif" }.Contains(ext))
+            return BadRequest(new { success = false, message = "Only JPG, PNG and GIF images are supported." });
+        // Basic signature check: do not trust extension or browser MIME alone.
+        byte[] bytes = new byte[8];
+        using (var stream = frm.img1.OpenReadStream()) await stream.ReadAsync(bytes.AsMemory(0, 8));
+        bool jpg = bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff;
+        bool png = bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4e && bytes[3] == 0x47;
+        bool gif = bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46;
+        if (!((ext == ".jpg" || ext == ".jpeg") && jpg || ext == ".png" && png || ext == ".gif" && gif))
+            return BadRequest(new { success = false, message = "Invalid image content." });
+        imageName = "PROJECT_" + Guid.NewGuid().ToString("N").Substring(0, 12) + ext;
+        var env = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
+        // Match the existing /Images public folder, rather than changing existing MVC paths.
+        string dir = Directory.Exists(Path.Combine(env.ContentRootPath, "Images"))
+            ? Path.Combine(env.ContentRootPath, "Images")
+            : Path.Combine(env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot"), "Images");
+        Directory.CreateDirectory(dir);
+        savedFile = Path.Combine(dir, imageName);
+        using (var stream = new FileStream(savedFile, FileMode.CreateNew)) await frm.img1.CopyToAsync(stream);
+    }
+    if (string.IsNullOrWhiteSpace(imageName))
+        return BadRequest(new { success = false, message = "Please select a project image." });
+
+    // Same UPDATE_PROJECT_DETAILS parameter names as the supplied MVC action.
+    dal.ClearParameters();
+    dal.AddParameter("@MODE", "UPDATE_PROJECT_DETAILS", "IN");
+    dal.AddParameter("@OUTPUT", "", "OUT");
+    dal.AddParameter("@CP_ACCOUNT_CODE", frm.CP_ACCOUNT_CODE, "IN");
+    dal.AddParameter("@CPCODE", frm.CPCODE, "IN");
+    dal.AddParameter("@IMG", imageName, "IN");
+    dal.AddParameter("@SRNO", frm.SRNO, "IN");
+    dal.AddParameter("@PROJECT_CODE", frm.PROJECT_CODE, "IN");
+    dal.AddParameter("@NAME", frm.NAME, "IN");
+    dal.AddParameter("@MAUJA", frm.MAUJA, "IN");
+    dal.AddParameter("@KHASARA", frm.KHASARA, "IN");
+    dal.AddParameter("@TALUKA", frm.TALUKA, "IN");
+    dal.AddParameter("@DISTRICT", frm.DISTRICT, "IN");
+    dal.AddParameter("@PHN", frm.PHN, "IN");
+    dal.AddParameter("@PLOTS_QTY", frm.PLOTS_QTY, "IN");
+    dal.AddParameter("@BV", frm.BV, "IN");
+    dal.AddParameter("@RERA_NO", frm.RERA_NO, "IN");
+    dal.AddParameter("@TEMP_TYPE", frm.TEMP_TYPE, "IN");
+    dal.AddParameter("@REMARK", frm.REMARK, "IN");
+    dal.AddParameter("@ADCODE", adcode, "IN");
+    int changed = dal.ExecuteNonQuery("_PROJECT_MASTER", ref Message);
+    if (changed <= 0)
+    {
+        if (savedFile != null && System.IO.File.Exists(savedFile)) System.IO.File.Delete(savedFile);
+        return BadRequest(new { success = false, message = "Project could not be saved." });
+    }
+    return Ok(new { success = true, message = frm.SRNO == "0" ? "Project added successfully" : "Project updated successfully" });
+}

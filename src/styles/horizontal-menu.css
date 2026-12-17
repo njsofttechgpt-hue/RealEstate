@@ -1,0 +1,7 @@
+/* Apply vr09-horizontal-menu to the existing horizontal UL only. */
+@media (min-width: 1200px) {
+  .vr09-horizontal-menu { justify-content:flex-start !important; gap:4px !important; }
+  .vr09-horizontal-menu > li { flex:0 0 auto !important; margin-inline:0 !important; }
+  .vr09-horizontal-menu > li > .nav-link, .vr09-horizontal-menu > li > a { padding-inline:10px !important; column-gap:6px !important; white-space:nowrap; }
+  .vr09-horizontal-menu > li > .nav-link > i, .vr09-horizontal-menu > li > a > i { margin-inline-end:4px !important; }
+}

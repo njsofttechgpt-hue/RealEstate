@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Sacchidanand VR10 React API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://idcard.njsofttech.in"
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cpCode",
+      "value": "1"
+    },
+    {
+      "key": "srno",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "AppLogin",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/AppLogin",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "mpwd",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login succeeded\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) { const p = pm.response.json(); pm.collectionVariables.set(\"token\", p.token); const codes = Object.keys(p.companyMenus || {}).filter(x => Number(x) > 0); pm.collectionVariables.set(\"cpCode\", Number(p.defaultCompanyCode) > 0 ? p.defaultCompanyCode : (codes[0] || \"1\")); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/HealthCheck"
+      }
+    },
+    {
+      "name": "Companies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/getUserCompaniesDetails"
+      }
+    },
+    {
+      "name": "Dashboard Selectors",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/GetDashboardPageData?cpCode={{cpCode}}"
+      }
+    },
+    {
+      "name": "Dashboard Charts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/GetDashboardData?cpCode={{cpCode}}&projectCode=0&executiveCode=0&period=CurrentYear"
+      }
+    },
+    {
+      "name": "Project Page Data",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/GetProjectPageData?cpCode={{cpCode}}"
+      }
+    },
+    {
+      "name": "Project Details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/GetProjectDetails?cpCode={{cpCode}}"
+      }
+    },
+    {
+      "name": "Project By SRNO",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ReactWebAPI/GetProjectBySrno?cpCode={{cpCode}}&srno={{srno}}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+/* Additional login-only styling; Velzon CSS remains unchanged. */
+.sacchi-login { min-height: 100vh; background: #f2f4fa; }
+[data-bs-theme="dark"] .sacchi-login { background: #141a24; }
+.sacchi-login .card { border-radius: 14px; }
+.sacchi-login-logo { display: block; width: min(310px, 85%); max-height: 145px; height: auto; object-fit: contain; margin: auto; }
+.sacchi-login .form-control { min-height: 44px; }
+.sacchi-login .auth-pass-inputgroup button { height: 100%; }

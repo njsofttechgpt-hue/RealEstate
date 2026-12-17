@@ -1,0 +1,6 @@
+.sacchi-dashboard .sacchi-logo{max-height:52px;max-width:160px;object-fit:contain}
+.sacchi-dashboard .card{border:1px solid var(--vz-border-color, #e9ebec)}
+.sacchi-dashboard .card-header{min-height:61px}
+.sacchi-dashboard .sacchi-quick-link{color:inherit;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.sacchi-dashboard .sacchi-quick-link:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sacchi-dashboard .sacchi-quick-link .card-body{min-height:75px;display:flex;align-items:center;justify-content:center}

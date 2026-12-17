@@ -1,0 +1,43 @@
+# React / Node
+node_modules/
+dist/
+build/
+.next/
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Android
+.gradle/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Firebase private credentials
+*firebase-adminsdk*.json
+serviceAccountKey.json
+service-account.json
+
+# Logs
+*.log
+logs/
+
+# Database backups
+*.bak
+*.mdf
+*.ldf
+
+# OS files
+.DS_Store
+Thumbs.db
