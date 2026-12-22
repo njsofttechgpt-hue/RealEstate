@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { getPaymentReceipt, projectData, vite_url } from '../services/sacchidanandApi.js';
 
 const text = value => value == null ? '' : String(value);
@@ -38,11 +39,6 @@ function amountWords(value) {
   const paise = Math.round(amount * 100);
   const rupees = Math.floor(paise / 100), remainder = paise % 100;
   return `${words(rupees)} Rupees${remainder ? ` and ${words(remainder)} Paise` : ''} Only`;
-}
-
-function applicationLogo() {
-  const image = document.querySelector('.navbar-brand-box .logo-lg img, .navbar-header .logo-lg img, .app-menu .logo-lg img, .navbar-brand-box .logo img, header img[alt*="Sacchidanand" i], img[alt*="Sacchidanand" i]');
-  return image?.currentSrc || image?.src || '';
 }
 
 function assetUrl(value, base = '') {
@@ -98,14 +94,15 @@ function receiptModel(row, statement, plot, options) {
   const baseSource = firstText(options.assetBaseUrl, get('LOGO_URL'), /^https?:\/\//i.test(get('LOGO')) ? get('LOGO') : '', options.logoUrl);
   let base = `${vite_url.replace(/\/+$/, '')}/`;
   try { if (baseSource) base = `${new URL(baseSource, base).origin}/`; } catch { /* Keep the configured API origin. */ }
-  const fallbackLogo = assetUrl(applicationLogo(), base) || assetUrl('/sacchidanand/logo.png', window.location.origin);
-  const logo = assetUrl(get('LOGO_URL', 'LOGO', 'CP_LOGO', 'COMPANY_LOGO'), base) || assetUrl(options.logoUrl, base) || fallbackLogo;
+  const rawLogo = firstText(get('LOGO_URL', 'LOGO', 'CP_LOGO', 'COMPANY_LOGO'), options.logoUrl);
+  const logoPath = rawLogo && !/^(https?:\/\/|\/|\.\.?\/|data:image\/)/i.test(rawLogo) ? `${vite_url}/Images/${encodeURIComponent(rawLogo.split(/[\\/]/).pop())}` : rawLogo;
+  const logo = assetUrl(logoPath, base);
   const qr = assetUrl(get('QR_URL', 'QR_IMAGE_URL', 'QR_IMG_URL', 'QR_IMG', 'QR_CODE', 'QRCODE', 'QR_IMAGE'), base)
-    || assetUrl(options.configuredQrUrl, base) || assetUrl('/Content/qr-code.png', base);
+    || assetUrl(options.configuredQrUrl, base);
   const amount = numeric(get('AMT', 'PAY_AMOUNT', 'AMOUNT', 'CR'));
   const words = firstText(get('AMOUNT_IN_WORDS', 'AMT_IN_WORDS', 'AMT_WORDS', 'AMT_WORD', 'AMT_IN_WORD', 'AMOUNT_WORDS', 'AMOUNT_WORD', 'IN_WORDS', 'WORDS'), amountWords(amount).replace(/ Rupees(?= and | Only)/, ''));
-  const company = firstText(options.companyName, get('FULL_NAME', 'COMPANY_NAME', 'COMPANY_DTL'), 'Jai Sacchidanand');
-  const office = firstText(get('ADDR', 'COMPANY_ADDRESS', 'CP_ADDRESS', 'CPADDR'), options.companyAddress, 'Shop No 3, Sanchayani Complex, Trimurti Nagar, Nr. NIT Garden Ring Road, Nagpur-440022')
+  const company = firstText(options.companyName, get('FULL_NAME', 'COMPANY_NAME', 'COMPANY_DTL'));
+  const office = firstText(get('ADDR', 'COMPANY_ADDRESS', 'CP_ADDRESS', 'CPADDR'), options.companyAddress)
     .replace(/<br\s*\/?\s*>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
   return {
     logo, qr, company, number: get('NRECEIPT_NO', 'RECEIPT_NO'),
@@ -115,8 +112,8 @@ function receiptModel(row, statement, plot, options) {
     project: property('PROJECT_NAME', 'PROJECT_DTL'), plot: property('PLOT_NO'), against: get('AGAINST', 'PAYMENT_AGAINST') || '----------',
     mauja: property('MAUJA', 'MOUZA'), khasara: property('KHASARA', 'KHASRA'),
     amount: get('AMT', 'PAY_AMOUNT', 'AMOUNT', 'CR') && Number.isFinite(amount) ? amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '',
-    office, phone: firstText(get('COMPANY_PHONE', 'CP_PHONE', 'OFFICE_PHONE'), options.companyPhone, '8805012333'),
-    website: firstText(get('WEBSITE', 'COMPANY_WEBSITE'), options.companyWebsite, 'jaisacchidanand.co.in'),
+    office, phone: firstText(get('COMPANY_PHONE', 'CP_PHONE', 'OFFICE_PHONE'), options.companyPhone),
+    website: firstText(get('WEBSITE', 'COMPANY_WEBSITE'), options.companyWebsite),
     accountName: get('ACCOUNT_NAME', 'AC_NAME', 'BANK_ACCOUNT_NAME'), accountNo: get('ACCOUNT_NO', 'ACCOUNT_NUMBER', 'BANK_ACCOUNT_NO', 'BANKAC', 'AC_NO'),
     ifsc: get('IFSC', 'IFSC_CODE', 'IFSCCODE'), bank: get('AC_BANK_NAME', 'BANK_NAME', 'BANKNAME', 'ACCOUNT_BANK'),
     branch: get('AC_BRANCH_NAME', 'BRANCH_NAME', 'BANK_BRANCH', 'BANKBRANCH'),
@@ -191,7 +188,7 @@ async function printReceipt(source) {
 export default function PaymentReceiptModal({ open, cpCode, srno, statement = {}, plot = {}, logoUrl = '', companyName = '', companyAddress = '', companyPhone = '', companyWebsite = '', assetBaseUrl = '', configuredQrUrl = '', onClose, onLoadingChange }) {
   const [row, setRow] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastState('', 'error');
   const [printing, setPrinting] = useState(false);
   const sheet = useRef(null);
   const closeButton = useRef(null);

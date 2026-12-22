@@ -1,0 +1,76 @@
+.app-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(460px, calc(100vw - 32px));
+  padding: 14px 42px 16px 16px;
+  overflow: hidden;
+  color: #344054;
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, .16);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.app-toast-success { border-left: 4px solid #12b76a; }
+.app-toast-error { border-left: 4px solid #f04438; }
+
+.app-toast-icon {
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #12b76a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.app-toast-error .app-toast-icon { background: #f04438; }
+.app-toast-message { flex: 1; overflow-wrap: anywhere; }
+
+.app-toast-dismiss {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 0;
+  border: 0;
+  color: #667085;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app-toast-dismiss:hover { color: #101828; }
+
+.app-toast-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #e4e7ec;
+}
+
+.app-toast-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #12b76a;
+  transform-origin: left center;
+  animation-name: app-toast-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.app-toast-error .app-toast-progress > span { background: #f04438; }
+
+@keyframes app-toast-countdown {
+  to { transform: scaleX(0); }
+}

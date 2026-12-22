@@ -16,7 +16,7 @@ Copy the following files from `backend/SACCHIDANAND_ADMIN_Core/` into the corres
 
 Build and publish the existing .NET project normally. Keep the existing appsettings, database, MVC controllers/views, image helper and model files. No database/schema changes are supplied or required by this patch. The old `backend/ReactWebAPI_ProjectActions.cs.txt` is historical reference; do not paste it over this controller.
 
-Log in again after publishing: menu permissions are cached server-side for the lifetime of the login token. A server restart invalidates that cache. Tokens remain in React memory only; refreshing the browser requires login again.
+Menu permissions are cached server-side for the lifetime of the login token. A server restart invalidates that cache. The JWT is kept in memory for API calls and in the current tab's `sessionStorage` to survive refreshes; the session expires on backend token expiration or after one hour of inactivity.
 
 ## Run React
 
@@ -44,11 +44,11 @@ npm test
 - The selected company's permitted menu is passed to every page and the navigation.
 - Project Details receives menu ID 20 permissions, loads metadata/list with the selected cpCode, supports add/edit and retains existing images on edits.
 - Plot Details receives menu ID 18 permissions, loads company-scoped plot data, supports filtering, sorting, search, pagination, add/edit and sold-buyer detail lookup.
-- All Companies (0) is permitted for the Dashboard when authorized, but Project Details and Plot Details require a positive company code.
+- All Companies (0) supports menu-authorized, read-only report views. Report write actions are disabled and backend edit requests reject company code 0; Project Details, Plot Details and CRUD-only pages still require a specific company.
 - Changing company remounts the current page, clearing old forms and filter state.
 - Failed project requests expose Retry; 401 returns to login.
 - Dashboard uses new JWT endpoints and the same stored-procedure modes as the supplied MVC dashboard. It does not call MVC cookie endpoints or Project Details endpoints.
-- Server-side project and dashboard requests check both company access and menu permissions. Save requires edit permission.
+- Server-side menu API requests check the selected company's menu permissions. Company code 0 is accepted only for view requests, except Project Details (menu ID 20), which requires a positive code; saves require edit permission.
 
 ## API requests
 

@@ -21,6 +21,7 @@ export default function HorizontalMenu({ layout = 'horizontal', menuList = [], o
   const [expanded, setExpanded] = useState({});
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreFlyoutLeft, setMoreFlyoutLeft] = useState(false);
+  const [smallFlyoutTop, setSmallFlyoutTop] = useState(8);
   const isHorizontal = layout === 'horizontal';
   const main = isHorizontal ? items.slice(0, MAX_MAIN) : items;
   const more = isHorizontal ? items.slice(MAX_MAIN) : [];
@@ -43,7 +44,19 @@ export default function HorizontalMenu({ layout = 'horizontal', menuList = [], o
   }
   const pathFor = item => localRouteForMenu(item) || '#';
   function submenu(item, key, extraClass = '') {
-    return <div id={`sacchi-sub-${key}`} className={`collapse menu-dropdown vr03-submenu ${expanded[key] ? 'show' : ''} ${extraClass}`}>
+    const smallIconFlyout = !isHorizontal &&
+      document.documentElement.getAttribute('data-sidebar-size') === 'sm' &&
+      expanded[key];
+    const flyoutStyle = smallIconFlyout ? {
+      position: 'fixed',
+      top: `${smallFlyoutTop}px`,
+      left: 'var(--vz-vertical-menu-width-sm, 70px)',
+      width: '220px',
+      maxHeight: `calc(100vh - ${smallFlyoutTop}px - 8px)`,
+      overflowY: 'auto',
+      zIndex: 1090
+    } : undefined;
+    return <div id={`sacchi-sub-${key}`} className={`collapse menu-dropdown vr03-submenu ${smallIconFlyout ? 'vr03-small-sidebar-flyout' : ''} ${expanded[key] ? 'show' : ''} ${extraClass}`} style={flyoutStyle}>
       <ul className="nav nav-sm flex-column">
         {itemChildren(item).map(sub => <li className="nav-item" key={itemKey(sub)}>
           <a className="nav-link" href={pathFor(sub)} onClick={e => follow(e, sub)} title={sub.name}>
@@ -59,8 +72,31 @@ export default function HorizontalMenu({ layout = 'horizontal', menuList = [], o
     const hasChildren = children.length > 0;
     const active = isDashboard(item) && (location.pathname === '/' || location.pathname === '/sacchidanand-dashboard');
     return <li className={`nav-item vr03-nav-item ${inMore ? 'vr03-overflow-item' : ''}`} key={key}
-      onMouseEnter={e => { if (isHorizontal && window.innerWidth >= 1024) { if (inMore) { if (hasChildren) activateMore(e, key); else setExpanded({}); } else if (hasChildren) show(key); } }}
-      onMouseLeave={() => { if (isHorizontal && window.innerWidth >= 1024 && hasChildren && !inMore) hide(key); }}>
+      onMouseEnter={e => {
+        if (window.innerWidth < 1024) return;
+        if (isHorizontal) {
+          if (inMore) { if (hasChildren) activateMore(e, key); else setExpanded({}); }
+          else if (hasChildren) show(key);
+          return;
+        }
+        const sidebarSize = document.documentElement.getAttribute('data-sidebar-size');
+        if (hasChildren && (sidebarSize === 'sm' || sidebarSize === 'sm-hover')) {
+          if (sidebarSize === 'sm') {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const desiredHeight = Math.min(children.length * 34 + 12, window.innerHeight - 16);
+            setSmallFlyoutTop(Math.max(8, Math.min(rect.top, window.innerHeight - desiredHeight - 8)));
+          }
+          setExpanded({ [key]: true });
+        }
+      }}
+      onMouseLeave={() => {
+        if (window.innerWidth < 1024 || !hasChildren) return;
+        if (isHorizontal && !inMore) hide(key);
+        else if (!isHorizontal) {
+          const sidebarSize = document.documentElement.getAttribute('data-sidebar-size');
+          if (sidebarSize === 'sm' || sidebarSize === 'sm-hover') hide(key);
+        }
+      }}>
       {hasChildren
         ? <a href={`#sacchi-sub-${key}`} role="button" className={`nav-link menu-link ${expanded[key] ? 'active' : ''}`}
             aria-expanded={!!expanded[key]} aria-controls={`sacchi-sub-${key}`}

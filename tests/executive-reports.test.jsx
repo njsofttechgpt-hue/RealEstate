@@ -22,10 +22,10 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 const companySelection = { selected: { code: '8', name: 'Selected Company' } };
 
  test('Sale Agent Commission loads the MVC payment statement and totals', async () => {
-  getExecutiveDetails.mockResolvedValue([{ MEMB_CODE: 17, USERDTL: 'Executive One' }]);
+  getExecutiveDetails.mockResolvedValue({ executives: [{ MEMB_CODE: 17, USERDTL: 'Executive One' }] });
   getSaleAgentCommissionStatement.mockResolvedValue({
     tables: [[{ MEMB_NAME: 'Executive One', MOBILE_NO: '9876543210', PANNO_FORMNO: 'PAN1' }], [{ TDATE: '2026-12-01', CUST_DETAILS: 'Customer One', PLOT_DETAILS: 'A-1', REC_NO: 'R-1', PERC: 5, CR: 1000, BV_AMT: 100, PAY_AMT: 200, TDS: 10, PROCC: 5, NET_AMT: 185 }], [{ AMT: 20 }], [{ BV: 500 }], [{ BV: 400 }], [{ AMT: 5 }]],
-    companyDetails: [{ FULL_NAME: 'Selected Company Full Name' }], companyAddress: 'Company Address'
+    companyDetails: [{ FULL_NAME: 'Statement Company Full Name' }], companyName: 'Statement Company Full Name', companyAddress: 'Global Company Address'
   });
   render(<SaleagentcommissionPage companySelection={companySelection} menuList={[{ id: 10, canView: 'Y' }]} />);
   await waitFor(() => expect(getExecutiveDetails).toHaveBeenCalledWith('8', expect.any(AbortSignal)));
@@ -34,7 +34,8 @@ const companySelection = { selected: { code: '8', name: 'Selected Company' } };
   fireEvent.click(screen.getByRole('option', { name: 'Executive One' }));
   fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
   expect(await screen.findByText('Customer One')).toBeTruthy();
-  expect(screen.getByText('Selected Company Full Name')).toBeTruthy();
+  expect(screen.getAllByText('Statement Company Full Name').length).toBeGreaterThan(0);
+  expect(screen.getByText('Global Company Address')).toBeTruthy();
   expect(screen.getAllByText('185.00').length).toBeGreaterThan(0);
   expect(getSaleAgentCommissionStatement).toHaveBeenCalledWith('8', '17', expect.any(String), expect.any(String));
 });

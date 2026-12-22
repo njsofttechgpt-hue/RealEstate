@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
+import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import { showToast } from '../components/ToastNotifications.jsx';
 import { getTokenOrderDetails, getTokenOrderPageData, getTokenOrderPlotDetails, getTokenOrderPlots, saveTokenOrder, sendTokenOrderSms, url } from '../services/sacchidanandApi.js';
 
 export const menuId = 22;
@@ -32,8 +35,9 @@ function Value({ label, value }) { return <div className="col-6"><div className=
 
 export default function TokenorderPage({ companySelection, menuList = [] }) {
   const location = useLocation(); const navigate = useNavigate();
-  const cpCode = Number(companySelection?.selected?.code) > 0 ? text(companySelection.selected.code) : '';
-  const permission = getPagePermission(menuList, menuId);
+  const cpCode = text(companySelection?.selected?.code);
+  const menuPermission = getPagePermission(menuList, menuId);
+  const permission = { ...menuPermission, canEdit: menuPermission.canEdit && cpCode !== '0' };
   const editSrno = requestedEdit(location);
   const [masters, setMasters] = useState({ projects: [], statuses: [], groups: [], customers: [] });
   const [plots, setPlots] = useState([]);
@@ -44,8 +48,8 @@ export default function TokenorderPage({ companySelection, menuList = [] }) {
   const [loading, setLoading] = useState(false);
   const [plotsLoading, setPlotsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
   const [reloadKey, setReloadKey] = useState(0);
   const filePreviews = useMemo(() => Object.fromEntries(Object.entries(files).map(([field, file]) => [field, file ? URL.createObjectURL(file) : ''])), [files]);
   useEffect(() => () => { Object.values(filePreviews).forEach(preview => { if (preview) URL.revokeObjectURL(preview); }); }, [filePreviews]);
@@ -139,27 +143,31 @@ export default function TokenorderPage({ companySelection, menuList = [] }) {
     if (!form.PAY_BY.trim() || !form.UTR_NO.trim()) return setError('Enter payment mode and UTR/cheque number.');
     if (form.PAY_BY === 'Cheque' && !dateParts(form.CHEQUE_DATE)) return setError('Enter valid Cheque Date.');
     const action = form.SRNO === '0' ? 'add' : 'update';
-    if (!window.confirm(`Are you sure to ${action} token of plot no ${text(plotDetails?.PLOT_NO)} for ${form.CUSTOMER_NAME}?`)) return;
+    if (!await confirmAction(`Are you sure to ${action} token of plot no ${text(plotDetails?.PLOT_NO)} for ${form.CUSTOMER_NAME}?`, { confirmButtonText: `Yes, ${action}` })) return;
     const body = new FormData();
     Object.entries(form).forEach(([key, value]) => body.append(key, value));
     if (files.AadharImg) body.append('AadharImg', files.AadharImg);
     if (files.preparedSignatureImg) body.append('preparedSignatureImg', files.preparedSignatureImg);
     if (files.custSignatureImg) body.append('custSignatureImg', files.custSignatureImg);
     setSaving(true);
+    const closeLoading = showLoadingAlert(`${action === 'add' ? 'Saving' : 'Updating'} token...`, 'Please wait while token details and images are being uploaded.');
     try {
       const result = await saveTokenOrder(cpCode, body);
-      if (window.confirm(`${result.message || 'Token saved successfully.'} Send SMS to the customer?`)) {
+      closeLoading();
+      if (await confirmAction(`${result.message || 'Token saved successfully.'} Send SMS to the customer?`, { confirmButtonText: 'Yes, Send SMS' })) {
         const sms = new FormData();
         sms.append('CUSTOMER_NAME', form.CUSTOMER_NAME); sms.append('MOBILE_NO', form.MOBILE_NO);
         sms.append('PLOT_NO', text(plotDetails?.PLOT_NO)); sms.append('BOOKING_DATE', form.BOOKING_DATE);
         sms.append('PAY_AMOUNT', form.PAY_AMOUNT); sms.append('TOEKN_NO', text(result.tokenNo));
+        const closeSmsLoading = showLoadingAlert('Sending SMS...', 'Please wait while the customer SMS is being sent.');
         try { await sendTokenOrderSms(cpCode, sms); }
-        catch (smsError) { window.alert(`Token was saved, but the SMS could not be sent: ${smsError.message}`); }
+        catch (smsError) { showToast('error', `Token was saved, but the SMS could not be sent: ${smsError.message}`); }
+        finally { closeSmsLoading(); }
       }
       try { sessionStorage.removeItem('tokenorder-edit'); } catch { }
       navigate('/tokendetails', { replace: true, state: { refresh: Date.now() } });
     } catch (err) { setError(err.message); }
-    finally { setSaving(false); }
+    finally { closeLoading(); setSaving(false); }
   }
   function reset() {
     setForm({ ...blankForm(), BOOKING_DATE: today() }); setFiles({ AadharImg: null, preparedSignatureImg: null, custSignatureImg: null }); setSoldRecord(false); setPlots([]); setPlotDetails(null); setError(''); setNotice('');
@@ -180,7 +188,7 @@ export default function TokenorderPage({ companySelection, menuList = [] }) {
 
   return <div className="page-content token-order-page"><div className="container-fluid"><style>{`.token-order-page .card{margin-bottom:10px;border:1px solid var(--bs-border-color,#e9ebec);border-radius:6px}.token-order-page .card-header{padding:10px 14px;background:var(--bs-tertiary-bg,var(--vz-light,#f3f6f9))}.token-order-page .card-title{font-size:14px;font-weight:600}.token-order-page .card-body{padding:12px 14px}.token-order-page .form-label{font-size:12px;margin-bottom:4px}.token-order-page .form-control,.token-order-page .form-select{font-size:13px;min-height:33px}.token-order-page .mb-3{margin-bottom:10px!important}.token-order-page .token-value{padding:6px 8px;background:var(--bs-tertiary-bg,var(--vz-light,#f3f6f9));border:1px solid var(--bs-border-color,#e9ebec);border-radius:5px;height:100%}.token-order-page .token-value small{display:block;color:var(--bs-secondary-color,#878a99);font-size:11px}.token-order-page .token-value strong{font-size:12px}.token-order-page .token-image-preview{max-height:120px;max-width:100%;object-fit:contain;border:1px solid var(--bs-border-color,#e9ebec);border-radius:4px}.token-order-page .token-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--bs-secondary-color,#878a99);margin:0 0 7px}.token-order-page .token-heading{margin-top:-8px}.token-order-page .row>*{min-width:0}.token-order-page .token-value{overflow-wrap:anywhere}.token-order-page .token-value strong{display:block}.token-order-page .token-date-control{flex-wrap:nowrap}.token-order-page .token-date-control>.form-control{min-width:0}.token-order-page .token-calendar{position:relative;overflow:hidden;min-width:32px;justify-content:center}.token-order-page .token-calendar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.token-order-page .token-calendar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.token-order-page .token-calendar:focus-within{outline:2px solid #8091c9;outline-offset:-2px}@media(max-width:767.98px){.token-order-page .card-body{padding:10px}}`}</style>
     <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 token-heading"><div><h4 className="mb-0 fs-16">{editSrno ? 'Update Token Order' : 'Token Order'}</h4><small className="text-muted">{editSrno ? `Edit token ${editSrno}` : 'Create a token booking'}</small></div><div className="d-flex gap-2"><button className="btn btn-sm btn-light" type="button" onClick={() => navigate('/tokendetails')}><i className="ri-arrow-left-line me-1"/>Token Details</button>{!editSrno && permission.canEdit && <button className="btn btn-sm btn-light" type="button" onClick={reset}>Reset</button>}</div></div>
-    {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}{notice && <div className="alert alert-success py-2" role="status">{notice}</div>}{soldRecord && <div className="alert alert-warning py-2">This plot is already sold to a different customer. Editing is disabled to prevent duplicate token creation.</div>}
+    {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}{soldRecord && <div className="alert alert-warning py-2">This plot is already sold to a different customer. Editing is disabled to prevent duplicate token creation.</div>}
     {!permission.canEdit && <div className="alert alert-warning">View-only access. You cannot add or update Token Orders.</div>}
     <form onSubmit={submit} autoComplete="off"><input type="hidden" name="SRNO" value={form.SRNO}/><div className="row g-2 align-items-start"><div className="col-12 col-xl-4"><section className="card"><div className="card-header"><h5 className="card-title mb-0"><i className="ri-user-location-line text-primary me-2" aria-hidden="true"/>Customer & Project</h5></div><div className="card-body"><div className="row g-2"><div className="col-12"><SearchableSelect id="token-customer" label="Choose Existing Customer (optional)" options={masters.customers.map(row => ({ value: text(row.CUST_CODE), label: text(row.CUST_DTL || row.NAME || row.CUST_CODE) })).filter(option => option.value)} value="" disabled={!permission.canEdit} onChange={selectCustomer} placeholder="Select Customer"/></div>{field('Customer Name', 'CUSTOMER_NAME', true)}{field('Mobile No', 'MOBILE_NO', true, 'text', { maxLength: 10 })}{field('Aadhar No.', 'AADHAR_NO', true, 'text', { numeric: true, maxLength: 12, className: 'col-12' })}{imageField('Upload Aadhar Card', 'AadharImg', 'AADHAR_IMG')}<div className="col-12"><SearchableSelect id="token-project" label="Project" options={projectOptions} value={form.PROJECT_CODE} disabled={!permission.canEdit || loading} required onChange={changeProject} placeholder="Select Project"/></div><div className="col-12"><h6 className="token-section-title mt-2">Project Details</h6><div className="row g-1"><Value label="Mauja" value={selectedProject?.MAUJA}/><Value label="Khasara" value={selectedProject?.KHASARA}/><Value label="Taluka" value={selectedProject?.TALUKA}/><Value label="District" value={selectedProject?.DISTRICT}/></div></div></div></div></section></div>
       <div className="col-12 col-xl-4"><section className="card"><div className="card-header"><h5 className="card-title mb-0"><i className="ri-map-pin-line text-primary me-2" aria-hidden="true"/>Plot Details</h5></div><div className="card-body"><div className="mb-3"><SearchableSelect id="token-plot" label="Plot No." options={plotOptions} value={form.PLOT_NO} disabled={!permission.canEdit || !form.PROJECT_CODE || plotsLoading} required onChange={value => update('PLOT_NO', value)} placeholder={plotsLoading ? 'Loading plots…' : 'Select Plot'}/></div>{plotDetails && <>{[

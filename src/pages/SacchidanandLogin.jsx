@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { appLogin } from '../services/sacchidanandApi.js';
 import './sacchidanand-login.css';
 
@@ -7,7 +8,7 @@ export default function SacchidanandLogin({ onSuccess }) {
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastState('', 'error');
   useEffect(() => { document.title = 'Sacchidanand | Admin Login'; }, []);
   async function submit(e) {
     e.preventDefault();

@@ -20,7 +20,7 @@ test('loads the authorized payment receipt and displays the shared receipt layou
       status: 200,
       text: async () => JSON.stringify({ success: true, data: [{
         NRECEIPT_NO: 'R-100', TDATE: '2025-03-14', NAME_DTL: 'Alice Customer',
-        AMT: '1250', PAY_BY: 'Cash', PROJECT_NAME: 'Example Project', PLOT_NO: 'A-1'
+        AMT: '1250', PAY_BY: 'Cash', PROJECT_NAME: 'Example Project', PLOT_NO: 'A-1', LOGO: 'company-logo.png'
       }] })
     };
   });
@@ -28,7 +28,7 @@ test('loads the authorized payment receipt and displays the shared receipt layou
   setJwtToken('test-token');
   const onClose = vi.fn();
 
-  const { container } = render(<PaymentReceiptModal open cpCode="1" srno="87" companyName="Test Company" onClose={onClose} />);
+  const { container } = render(<PaymentReceiptModal open cpCode="1" srno="87" companyName="Test Company" logoUrl="company-logo.png" onClose={onClose} />);
 
   expect(await screen.findByText('R-100')).toBeTruthy();
   expect(container.querySelector('.rc-meta').textContent).toContain('14/03/2025');
@@ -36,8 +36,8 @@ test('loads the authorized payment receipt and displays the shared receipt layou
   expect(screen.getByText('1,250.00')).toBeTruthy();
   expect(container.querySelector('.rc-invocation').textContent).toContain('Test Company');
   expect(container.querySelector('.rc-watermark').textContent).toBe('Test Company');
-  expect(container.querySelector('.rc-logo').getAttribute('src')).toBe(`${window.location.origin}/sacchidanand/logo.png`);
-  expect(container.querySelector('.rc-missing')?.textContent).not.toBe('Company logo not available');
+  expect(container.querySelector('.rc-missing')?.textContent).toBe('Company logo not available');
+  expect(container.querySelector('.rc-logo')).toBeNull();
   expect(fetchMock).toHaveBeenCalledTimes(1);
   const request = new URL(requests[0].address, 'https://idcard.njsofttech.in');
   expect(request.pathname.endsWith('/ReactWebAPI/GetPaymentReceipt')).toBe(true);

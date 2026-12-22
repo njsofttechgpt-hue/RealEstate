@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../src/App.jsx';
 import { setJwtToken } from '../src/services/sacchidanandApi.js';
@@ -10,7 +10,7 @@ function RouteLocation(){const location=useLocation();return <output data-testid
 let requests, fail, expire, saved, savedPlot, savedBank, bankActive, savedExecutive, savedCustomer, savedAgreementExecutive, savedSaleOrder, savedCustomerProfile;
 const row={SRNO:9,SRNOXT:1,CPCODE:1,PROJECT_CODE:'24',NAME:'Existing project',TEMP_TYPE:'Current',MAUJA:'Test',KHASARA:'1',TALUKA:'Nagpur',DISTRICT:'Nagpur',PHN:'1',PLOTS_QTY:'10',BV:'4',CP_ACCOUNT_CODE:'3',BRANCH_CODE:'1',IMG:'old.png'};
 const plot={SRNO:81,SRNOXT:1,TDATE:'2026-01-01',PROJECT_CODE:'24',PROJECT_NAME:'Existing project',PLOT_NO:'A-1',MEASUREMENT:'20x30',AREA_SQ_MTR:'55.74',AREA_SQ_FT:'600',EAST:'Road',WEST:'Plot 2',NORTH:'Road',SOUTH:'Plot 3',RATE:'1000',DP:'20',TENNURE:'60',TTYPE:'RL',FLAG:'Y',PLOT_STATUS:'Available'};
-const customerEntry={SRNO:51,SRNOXT:1,BOOKING_DATE:'15/01/2026',NAME_DTL:'Alice Customer',CUST_CODE:33,MOBILE_NO:'9876543210',PLOT_NO:'A-1 [24]',PROJECT_CODE:'24',PROJECT_NAME:'Existing project',MEMB_CODE:8,EXECTIVE:'Senior Person',TTYPE:'Agreement'};
+const customerEntry={SRNO:51,SRNOXT:1,CPCODE:1,BOOKING_DATE:'15/01/2026',NAME_DTL:'Alice Customer',CUST_CODE:33,MOBILE_NO:'9876543210',PLOT_NO:'A-1 [24]',PROJECT_CODE:'24',PROJECT_NAME:'Existing project',MEMB_CODE:8,EXECTIVE:'Senior Person',TTYPE:'Agreement'};
 const customerEntries=[customerEntry,...Array.from({length:11},(_,index)=>({...customerEntry,SRNO:52+index,SRNOXT:index+2,NAME_DTL:`Customer ${index+2}`,CUST_CODE:34+index}))];
 beforeEach(()=>{
  requests=[]; fail=false;expire=false;saved=false;savedPlot=null;savedBank=false;bankActive=true;savedExecutive=null;savedCustomer=null;savedAgreementExecutive=null;savedSaleOrder=null;savedCustomerProfile=null;localStorage.clear();sessionStorage.clear();setJwtToken(null);
@@ -19,10 +19,16 @@ beforeEach(()=>{
  vi.stubGlobal('fetch',vi.fn(async (address,options={})=>{
   const u=new URL(address,'https://idcard.njsofttech.in');requests.push({path:u.pathname,params:u.searchParams,options});
   const response=(body,status=200)=>({ok:status>=200&&status<300,status,text:async()=>JSON.stringify(body),json:async()=>body});
-  if(u.pathname.endsWith('/AppLogin')) return response({success:true,token:'test-token',adcode:'1',uname:'tester',menuList:menus(),companyMenus:{0:menus(),1:menus(),2:menus('N')},defaultCompanyCode:'1'});
+  if(u.pathname.endsWith('/AppLogin')) return response({success:true,token:'test-token',expiresUtc:new Date(Date.now()+60*60*1000).toISOString(),adcode:'1',uname:'tester',menuList:menus(),companyMenus:{0:menus(),1:menus(),2:menus('N')},defaultCompanyCode:'1'});
   expect(options.headers.Authorization).toBe('Bearer test-token');
   if(expire)return response({},401);
   if(u.pathname.endsWith('/getUserCompaniesDetails'))return response({responseCode:101,data:JSON.stringify([{CPCODE:0,NAME:'All',FULL_NAME:'All Companies'},{CPCODE:1,NAME:'JSR',FULL_NAME:'Jai Sacchidanand Realities'},{CPCODE:2,NAME:'SR',FULL_NAME:'Sacchidanand Realities'}])});
+  if(u.pathname.endsWith('/GetTransactionPageData'))return response({success:true,data:{customers:[],executives:[],franchises:[],payByBanks:[]}});
+  if(u.pathname.endsWith('/GetCustomerStatementPageData'))return response({success:true,data:{statuses:[{SRNO:'1',NAME:'Agreement'}],projects:[{PROJECT_CODE:'24',NAME:'Existing project'}]}});
+  if(u.pathname.endsWith('/GetCustomerStatement'))return response({success:true,data:u.searchParams.get('srno')==='0'?{rows:[{SRNO:'42',CUST_DETAILS:'Alice Customer',PLOT_NO:'A-1',PURCHASE_CODE:'1'}],details:[],transactions:[],followUps:[]}:{rows:[],details:[{FULL_NAME:'Selected Company Full Name'}],transactions:[],followUps:[]}});
+  if(u.pathname.endsWith('/SaveFollowUp'))return response({success:true,message:'Remark updated successfully'});
+  if(u.pathname.endsWith('/GetCompanyDisplayDetails'))return response({success:true,data:{companyDetails:[{CPCODE:u.searchParams.get('cpCode'),NAME:'JSR',FULL_NAME:'Selected Company',Address:'Selected Company Address',LOGO:'company-logo.png'}]}});
+  if(u.pathname.endsWith('/GetFranchiseList'))return response({success:true,data:{franchises:[]}});
   if(u.pathname.endsWith('/GetDashboardPageData'))return response({success:true,data:{projects:[{PROJECT_CODE:24,NAME:'Existing project'}],executives:[{MEMB_CODE:8,USERDTL:'Test Executive'}]}});
   if(u.pathname.endsWith('/GetDashboardData'))return response({success:true,data:{business:{ChartData:[{name:'Project',data:[100]}],Months:['Nov']},plots:{qtyData:[10],Type:['Available']}}});
   if(u.pathname.endsWith('/GetProjectPageData'))return response({success:true,data:{branches:[{BRANCH_CODE:1,NAME:'MAIN'}],banks:[{SRNO:3,ACCOUNT_NAME:'JSR',BANK_NAME:'SBI',BRANCH_NAME:'Nagpur'}],nextProjectCode:'25'}});
@@ -52,7 +58,7 @@ beforeEach(()=>{
    if(u.pathname.endsWith('/GetAgreementPlotDetails'))return response({success:true,data:[{PROJECT_NAME:'Existing project',PLOT_NO:'A-1',PLOT_STATUS:'Sold',AREA_SQ_FT:'600',RATE:'1000'}]});
    if(u.pathname.endsWith('/GetAgreementExecutivePageData'))return response({success:true,data:{executives:[{MEMB_CODE:8,CUST_DTL:'Senior Person'}],assignedMemberCode:'8',rows:[{SRNO:151,MEMB_CODE:8,USERNAME:'SENIOR001',MEMB_NAME:'Senior Person',TOTAL_PLOT_SALE:'1',COMMPER:'5',TAKEN:'2',TTYPE:'M'}]}});
    if(u.pathname.endsWith('/SaveAgreementExecutive')){savedAgreementExecutive=options.body;return response({success:true,message:'Executive updated successfully.'});}
-   if(u.pathname.endsWith('/GetAgreementPreview'))return {ok:true,status:200,text:async()=>'<style>.agreep{text-align:justify}</style><div id="GFG"><p class="agreep">Existing agreement template</p><p>प्रस्तावित</p></div>',json:async()=>({})};
+   if(u.pathname.endsWith('/GetAgreementDetailsForPreview'))return response({success:true,data:{companyCode:u.searchParams.get('cpCode')==='0'?'1':u.searchParams.get('cpCode'),details:{CPCODE:u.searchParams.get('cpCode')==='0'?'1':u.searchParams.get('cpCode'),PROJECT_CODE:'1',PROJECT_NAME:'Existing project',NAME_DTL:'Alice Customer',AGE:'35',OCCUPATION:'Other',AADHAR_NO:'123456789012',MOBILE_NO:'9876543210',ADDR:'Test Address',AGREEMENT_YEAR:'2026',MAUJA:'Test',PHN:'1',TALUKA:'Nagpur',DISTRICT:'Nagpur',KHASARA:'1',PLOT_NO:'A-1',AREA_SQ_FT:'600',RATE:'1000',TOTAL_COST:'600000',DOWN_PAYMENT:'120000',BALANCE_AMOUNT:'480000',EMI_AMOUNT:'8000',TENNURE:'60',AGREEMENT_DATE:'21/12/2026',AGREEMENT_MUDAT_DATE:'21/12/2029',TODAY_DATE:'21/12/2026',EMI_START_DATE:'21/01/2027',EAST:'Road',WEST:'Plot 2',NORTH:'Road',SOUTH:'Plot 3'}}});
    if(u.pathname.endsWith('/GetPlotOrderDetailsPageData'))return response({success:true,data:{projects:[{PROJECT_CODE:24,NAME:'Existing project'}],rows:[{SRNO:51,SRNOXT:1,REG_DATE:'2026-01-15',NAME_DTL:'Alice Customer',MOBILE_NO:'9876543210',PROJECT_NAME:'Existing project',PLOT_NO:'A-1 [24]',PURCHASE_CODE:1,TTYPE:'Agreement|primary'}]}});
    if(u.pathname.endsWith('/GetRegistrationDownline'))return response({success:true,data:{counts:{PLEFT:1,PRIGHT:0,COMMPER:'5'},groupA:[{MEMB_CODE:9,REG_DATE:'2026-01-01',USERNAME:'MEMBER1',MEMB_NAME:'Member One',MOBILE_NO:'1111111111',COMMPER:'2',PLEFT:'0',PRIGHT:'0'}],groupB:[]}});
   if(u.pathname.endsWith('/LookupExecutiveMobile'))return response({success:true,data:{name:'Mobile Match'}});
@@ -64,7 +70,7 @@ beforeEach(()=>{
   throw new Error('Unexpected request '+u.pathname);
  }));
 });
-afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();});
 async function login(path='/') {
  render(<MemoryRouter initialEntries={[path]}><><App/><RouteLocation/></></MemoryRouter>);
  fireEvent.change(screen.getByLabelText('Username'),{target:{value:'tester'}});
@@ -80,8 +86,74 @@ async function project() {
 }
 async function company(name) {
  fireEvent.click(document.getElementById('sacchi-customizer-company'));
- fireEvent.click(screen.getByRole('option',{name,exact:true}));
+ const option = screen.getAllByRole('option',{name,exact:true}).find(item=>item.classList.contains('sacchi-company-option'));
+ fireEvent.click(option);
+ await waitFor(()=>expect(document.getElementById('sacchi-customizer-company').textContent).toContain(name));
 }
+test('switching to dark theme also applies the dark vertical sidebar palette',async()=>{
+ localStorage.setItem('vr01-layout','vertical');
+ await login();
+ fireEvent.click(document.querySelector('.light-dark-mode'));
+ expect(document.documentElement.getAttribute('data-bs-theme')).toBe('dark');
+ expect(document.documentElement.getAttribute('data-sidebar')).toBe('dark');
+ fireEvent.click(document.querySelector('.light-dark-mode'));
+ expect(document.documentElement.getAttribute('data-bs-theme')).toBe('light');
+ expect(document.documentElement.getAttribute('data-sidebar')).toBe('light');
+});
+test('page topbar visibility can be toggled and is restored from storage',async()=>{
+ await login();
+ const toggle=screen.getByRole('switch',{name:'Show Page Topbar'});
+ expect(toggle.checked).toBe(true);
+ fireEvent.click(toggle);
+ expect(document.documentElement.getAttribute('data-page-topbar')).toBe('hidden');
+ expect(localStorage.getItem('vr01-page-topbar')).toBe('hidden');
+
+ cleanup();setJwtToken(null);
+ render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ await screen.findByText('Sacchidanand Dashboard',{}, {timeout:10000});
+ const restoredToggle=screen.getByRole('switch',{name:'Show Page Topbar'});
+ expect(restoredToggle.checked).toBe(false);
+ expect(document.documentElement.getAttribute('data-page-topbar')).toBe('hidden');
+ fireEvent.click(restoredToggle);
+ expect(document.documentElement.hasAttribute('data-page-topbar')).toBe(false);
+ fireEvent.click(document.getElementById('reset-layout'));
+ expect(document.documentElement.hasAttribute('data-page-topbar')).toBe(false);
+ expect(localStorage.getItem('vr01-page-topbar')).toBeNull();
+ expect(restoredToggle.checked).toBe(true);
+});
+test('opening Theme Customizer syncs selected options to the active layout',async()=>{
+ await login();
+ const root=document.documentElement;
+ root.setAttribute('data-layout','vertical');
+ root.setAttribute('data-bs-theme','dark');
+ root.setAttribute('data-layout-width','boxed');
+ root.setAttribute('data-sidebar-size','sm');
+ document.getElementById('theme-settings-offcanvas').dispatchEvent(new Event('show.bs.offcanvas',{bubbles:true}));
+ expect(document.getElementById('customizer-layout01').checked).toBe(true);
+ expect(document.getElementById('layout-mode-dark').checked).toBe(true);
+ expect(document.getElementById('layout-width-boxed').checked).toBe(true);
+ expect(document.getElementById('sidebar-size-small').checked).toBe(true);
+
+ root.setAttribute('data-layout','horizontal');
+ root.setAttribute('data-bs-theme','light');
+ root.setAttribute('data-layout-width','fluid');
+ document.getElementById('theme-settings-offcanvas').dispatchEvent(new Event('show.bs.offcanvas',{bubbles:true}));
+ expect(document.getElementById('customizer-layout02').checked).toBe(true);
+ expect(document.getElementById('layout-mode-light').checked).toBe(true);
+ expect(document.getElementById('layout-width-fluid').checked).toBe(true);
+ expect(document.getElementById('customizer-layout01').checked).toBe(false);
+});
+test('Franchise Customer Details opens for All Companies without its menu permission',async()=>{
+ localStorage.setItem('sacchi-admin-profile',JSON.stringify({uname:'tester',name:'Test User',menuList:menus(),companyMenus:{0:menus()},defaultCompanyCode:'0',jwtRequired:true}));
+ localStorage.setItem('sacchi-admin-token','test-token');
+ localStorage.setItem('sacchi-admin-expires-at',String(Date.now()+60*60*1000));
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
+ localStorage.setItem('SelectedCpUser','tester');localStorage.setItem('SelectedCpCode','0');
+ render(<MemoryRouter initialEntries={['/franchisecustomerdetails']}><><App/><RouteLocation/></></MemoryRouter>);
+ await screen.findByText('Franchise Customer Details',{}, {timeout:10000});
+ expect(screen.getByTestId('route-location').textContent).toBe('/franchisecustomerdetails');
+ await waitFor(()=>expect(requests.some(r=>r.path.endsWith('/GetFranchiseList')&&r.params.get('cpCode')==='0')).toBe(true));
+});
 test('login and company selection wire menus to Project Details; pages call only their own JWT APIs',async()=>{
  await login();expect(requests.some(r=>r.path.includes('GetProject'))).toBe(false);
  const before=requests.length;await project();
@@ -99,7 +171,133 @@ test('login and company selection wire menus to Project Details; pages call only
  expect(requests.slice(before).every(r=>!r.path.includes('Dashboard'))).toBe(true);
  expect(requests.filter(r=>r.path.includes('GetProject')).every(r=>r.params.get('cpCode')==='1')).toBe(true);
  expect(requests.every(r=>r.path.includes('/ReactWebAPI/'))).toBe(true);
- expect([...Object.values(localStorage),...Object.values(sessionStorage)].some(v=>String(v).includes('test-token'))).toBe(false);
+ expect(localStorage.getItem('sacchi-admin-token')).toBe('test-token');
+ expect(sessionStorage.getItem('sacchi-admin-token')).toBeNull();
+ expect(JSON.parse(localStorage.getItem('sacchi-admin-profile'))).not.toHaveProperty('token');
+});
+test('Project Details sorts columns and exports the filtered project rows',async()=>{
+ const previousClipboard=Object.getOwnPropertyDescriptor(navigator,'clipboard');
+ const writeText=vi.fn().mockResolvedValue(undefined);
+ Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText}});
+ try {
+  await login();await project();
+  const projectNameHeader=screen.getByRole('button',{name:/Project Name/}).closest('th');
+  expect(projectNameHeader.getAttribute('aria-sort')).toBe('none');
+  fireEvent.click(screen.getByRole('button',{name:/Project Name/}));
+  expect(projectNameHeader.getAttribute('aria-sort')).toBe('ascending');
+  fireEvent.click(screen.getByRole('button',{name:/Project Name/}));
+  expect(projectNameHeader.getAttribute('aria-sort')).toBe('descending');
+  expect(screen.getByRole('button',{name:'Excel'})).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Export CSV'})).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Print'})).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Copy'}));
+  await waitFor(()=>expect(writeText).toHaveBeenCalledTimes(1));
+  expect(writeText.mock.calls[0][0]).toContain('Project Details');
+  expect(writeText.mock.calls[0][0]).toContain('Existing project');
+  expect(await screen.findByText('Project details copied successfully.',{exact:true})).toBeTruthy();
+ } finally {
+  if(previousClipboard) Object.defineProperty(navigator,'clipboard',previousClipboard);
+  else delete navigator.clipboard;
+ }
+});
+test('restores a valid session after refresh and discards a session inactive for an hour',async()=>{
+ await login();
+ cleanup();setJwtToken(null);
+ render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ await screen.findByText('Sacchidanand Dashboard',{}, {timeout:10000});
+ expect(screen.queryByLabelText('Username')).toBeNull();
+ expect(requests.some(r=>r.path.endsWith('/AppLogin'))).toBe(true);
+
+ cleanup();setJwtToken(null);
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()-60*60*1000));
+ render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ await screen.findByLabelText('Username');
+ expect(localStorage.getItem('sacchi-admin-profile')).toBeNull();
+ expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
+
+ localStorage.setItem('sacchi-admin-profile',JSON.stringify({uname:'tester'}));
+ localStorage.setItem('sacchi-admin-token','expired-token');
+ localStorage.setItem('sacchi-admin-expires-at',String(Date.now()-1));
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
+ cleanup();setJwtToken(null);
+ render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ await screen.findByLabelText('Username');
+ expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
+});
+test('application activity resets the inactivity timer and automatic timeout clears auth',async()=>{
+ vi.useFakeTimers();
+ const now=Date.now();
+ localStorage.setItem('sacchi-admin-profile',JSON.stringify({uname:'tester',name:'Test User',menuList:[],jwtRequired:true}));
+ localStorage.setItem('sacchi-admin-token','test-token');
+ localStorage.setItem('sacchi-admin-expires-at',String(now+2*60*60*1000));
+ localStorage.setItem('sacchi-admin-last-activity',String(now));
+ render(<MemoryRouter initialEntries={['/login']}><App/></MemoryRouter>);
+ await act(async()=>{await Promise.resolve();});
+ await act(async()=>{await vi.advanceTimersByTimeAsync(59*60*1000);});
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
+ fireEvent(window,new StorageEvent('storage',{key:'sacchi-admin-last-activity',newValue:localStorage.getItem('sacchi-admin-last-activity')}));
+ expect(Number(localStorage.getItem('sacchi-admin-last-activity'))).toBe(Date.now());
+ await act(async()=>{await vi.advanceTimersByTimeAsync(59*60*1000);});
+ expect(localStorage.getItem('sacchi-admin-token')).toBe('test-token');
+ await act(async()=>{await vi.advanceTimersByTimeAsync(60*1000);});
+ expect(localStorage.getItem('sacchi-admin-profile')).toBeNull();
+ expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
+});
+test('login returns to the requested page and logout is shared across tabs',async()=>{
+ render(<MemoryRouter initialEntries={['/customercreation']}><><App/><RouteLocation/></></MemoryRouter>);
+ fireEvent.change(screen.getByLabelText('Username'),{target:{value:'tester'}});
+ fireEvent.change(screen.getByLabelText('Password'),{target:{value:'test-password'}});
+ fireEvent.click(screen.getByRole('button',{name:'Sign In'}));
+ await screen.findByText('Create a customer booking or agreement');
+ expect(screen.getByTestId('route-location').textContent).toBe('/customercreation');
+ localStorage.setItem('sacchi-admin-logout','other-tab-logout');
+ fireEvent(window,new StorageEvent('storage',{key:'sacchi-admin-logout',newValue:'other-tab-logout'}));
+ await screen.findByLabelText('Username');
+ expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
+});
+test('an already-open tab adopts a login from another tab',async()=>{
+ render(<MemoryRouter initialEntries={['/customercreation']}><><App/><RouteLocation/></></MemoryRouter>);
+ const profile={uname:'tester',name:'Test User',menuList:menus(),companyMenus:{1:menus()},defaultCompanyCode:'1',jwtRequired:true};
+ localStorage.setItem('sacchi-admin-token','test-token');
+ localStorage.setItem('sacchi-admin-expires-at',String(Date.now()+60*60*1000));
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
+ localStorage.setItem('sacchi-admin-profile',JSON.stringify(profile));
+ fireEvent(window,new StorageEvent('storage',{key:'sacchi-admin-profile',newValue:JSON.stringify(profile)}));
+ await screen.findByText('Create a customer booking or agreement');
+ expect(screen.getByTestId('route-location').textContent).toBe('/customercreation');
+});
+test('All Companies transaction permissions allow add and update when granted',async()=>{
+ const companyMenus=[...menus(),{id:12,name:'Transaction Entry',page:'transaction',canView:'Y',canEdit:'Y',canDelete:'Y'}];
+ localStorage.setItem('sacchi-admin-profile',JSON.stringify({uname:'tester',name:'Test User',menuList:companyMenus,companyMenus:{0:companyMenus},defaultCompanyCode:'0',jwtRequired:true}));
+ localStorage.setItem('sacchi-admin-token','test-token');
+ localStorage.setItem('sacchi-admin-expires-at',String(Date.now()+60*60*1000));
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
+ localStorage.setItem('SelectedCpUser','tester');localStorage.setItem('SelectedCpCode','0');
+ render(<MemoryRouter initialEntries={['/transaction']}><App/></MemoryRouter>);
+ await waitFor(()=>expect(requests.some(request=>request.path.endsWith('/GetTransactionPageData'))).toBe(true));
+ await screen.findByRole('heading',{name:'Transaction Entry'});
+ await screen.findByLabelText(/Transaction Type/);
+ expect(screen.queryByText('View Only Access — you cannot add, update or delete transactions.')).toBeNull();
+});
+test('All Companies customer statement allows follow-ups when the follow-up menu grants edit',async()=>{
+ const companyMenus=[...menus(),{id:54,name:'Customer Statement',page:'customerstatement',canView:'Y',canEdit:'N',canDelete:'N'},{id:55,name:'Follow-Up Details',page:'followupdetails',canView:'Y',canEdit:'Y',canDelete:'N'}];
+ localStorage.setItem('sacchi-admin-profile',JSON.stringify({uname:'tester',name:'Test User',menuList:companyMenus,companyMenus:{0:companyMenus},defaultCompanyCode:'0',jwtRequired:true}));
+ localStorage.setItem('sacchi-admin-token','test-token');
+ localStorage.setItem('sacchi-admin-expires-at',String(Date.now()+60*60*1000));
+ localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
+ localStorage.setItem('SelectedCpUser','tester');localStorage.setItem('SelectedCpCode','0');
+ render(<MemoryRouter initialEntries={['/customerstatement']}><App/></MemoryRouter>);
+ await waitFor(()=>expect(requests.some(request=>request.path.endsWith('/GetCustomerStatement')&&request.params.get('srno')==='0')).toBe(true));
+ await screen.findByRole('button',{name:'View customer statement'});
+ fireEvent.click(screen.getByRole('button',{name:'View customer statement'}));
+ fireEvent.change(await screen.findByLabelText(/Remark/),{target:{value:'Called customer'}});
+ expect(document.getElementById('cs-follow-date')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Submit Follow-Up'}));
+ await waitFor(()=>expect(requests.some(request=>request.path.endsWith('/SaveFollowUp'))).toBe(true));
+ const savedFollowUp=requests.find(request=>request.path.endsWith('/SaveFollowUp'));
+ expect(savedFollowUp.options.body.has('cpCode')).toBe(false);
+ expect(savedFollowUp.options.body.get('srno')).toBe('42');
+ expect(savedFollowUp.options.body.get('remark')).toBe('Called customer');
 });
 test('project edits preserve ID, company and existing image; permission changes disable edits',async()=>{
  await login();await project();fireEvent.click(screen.getByRole('button',{name:'Edit',exact:true}));
@@ -242,6 +440,8 @@ test('Customer Entry Modify loads plot details and edits executive hierarchy thr
  expect(requests.some(r=>r.path.endsWith('/GetAgreementPlotDetails')&&r.params.get('srno')==='51')).toBe(true);
  fireEvent.click(screen.getAllByRole('button',{name:'Close'})[0]);
  fireEvent.click(screen.getAllByRole('button',{name:'Edit Executive'})[0]);
+ expect(await screen.findByText('600*1000=600000')).toBeTruthy();
+ expect(requests.filter(r=>r.path.endsWith('/GetAgreementPlotDetails')&&r.params.get('srno')==='51')).toHaveLength(2);
  expect(await screen.findByText('Commission total')).toBeTruthy();
  fireEvent.change(screen.getByLabelText('Taken percent for Senior Person'),{target:{value:'3.5'}});
  fireEvent.click(screen.getByRole('button',{name:'Update Assignment'}));
@@ -251,16 +451,35 @@ test('Customer Entry Modify loads plot details and edits executive hierarchy thr
  expect(requests.some(r=>r.path.endsWith('/GetAgreementExecutivePageData')&&r.params.get('cpCode')==='1')).toBe(true);
  expect(requests.some(r=>r.path.endsWith('/SaveAgreementExecutive'))).toBe(true);
 });
+test('Customer Entry Modify allows executive edits in All Companies using the row company code',async()=>{
+ await login();await company('All (All Companies)');
+ fireEvent.click(screen.getAllByRole('link',{name:'Customer Entry Modify'})[0]);
+ await screen.findByText('Alice Customer');
+ fireEvent.click(screen.getAllByRole('button',{name:'Edit Executive'})[0]);
+ expect(await screen.findByText('Commission total')).toBeTruthy();
+ expect(requests.some(r=>r.path.endsWith('/GetAgreementExecutivePageData')&&r.params.get('cpCode')==='1')).toBe(true);
+ fireEvent.click(screen.getByRole('button',{name:'Update Assignment'}));
+ await screen.findByText('Executive updated successfully.');
+ const savedForm=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(JSON.parse(reader.result));
+  reader.onerror=reject;
+  reader.readAsText(savedAgreementExecutive);
+ });
+ expect(savedForm.CPCODE).toBe('1');
+ expect(savedForm.SCOPE_CPCODE).toBe('0');
+});
 test('Reusable agreement preview prints only the selected Customer Entry agreement',async()=>{
  await login();fireEvent.click(screen.getAllByRole('link',{name:'Customer Entry Modify'})[0]);
- await screen.findByText('Alice Customer');fireEvent.click(screen.getAllByRole('button',{name:'Agreement'})[0]);
+ await screen.findByText('Alice Customer');fireEvent.click(screen.getAllByRole('button',{name:'View Agreement'})[0]);
  const frame=await screen.findByTitle('Agreement preview');
  await waitFor(()=>expect(screen.getByRole('button',{name:/Print Agreement/}).disabled).toBe(false));
- expect(frame.getAttribute('srcdoc')).toContain('id="GFG"');
+ expect(frame.getAttribute('srcdoc')).toContain('class="agreement-document"');
  expect(frame.getAttribute('srcdoc')).toContain('प्रस्तावित');
+ expect(frame.getAttribute('srcdoc')).toContain('ALICE CUSTOMER');
  frame.contentWindow.print=vi.fn();fireEvent.click(screen.getByRole('button',{name:/Print Agreement/}));
  expect(frame.contentWindow.print).toHaveBeenCalledOnce();
- expect(requests.some(r=>r.path.endsWith('/GetAgreementPreview')&&r.params.get('srno')==='51'&&r.params.get('cpCode')==='1'&&r.params.get('formatType')==='Agreement')).toBe(true);
+ expect(requests.some(r=>r.path.endsWith('/GetAgreementDetailsForPreview')&&r.params.get('srno')==='51'&&r.params.get('cpCode')==='1')).toBe(true);
 });
 test('Plot Order Details opens and prints the shared agreement preview',async()=>{
  await login();fireEvent.click(screen.getAllByRole('link',{name:'Plot Order Details'})[0]);
@@ -271,7 +490,7 @@ test('Plot Order Details opens and prints the shared agreement preview',async()=
  await waitFor(()=>expect(screen.getByRole('button',{name:/Print Agreement/}).disabled).toBe(false));
  frame.contentWindow.print=vi.fn();fireEvent.click(screen.getByRole('button',{name:/Print Agreement/}));
  expect(frame.contentWindow.print).toHaveBeenCalledOnce();
- expect(requests.some(r=>r.path.endsWith('/GetAgreementPreview')&&r.params.get('srno')==='51'&&r.params.get('cpCode')==='1'&&r.params.get('formatType')==='Agreement')).toBe(true);
+ expect(requests.some(r=>r.path.endsWith('/GetAgreementDetailsForPreview')&&r.params.get('srno')==='51'&&r.params.get('cpCode')==='1')).toBe(true);
 });
 test('Customer Creation opens in Add mode and submits the selected customer, project and plot',async()=>{
  await login();fireEvent.click(screen.getAllByRole('link',{name:'Customer Creation'})[0]);
@@ -358,5 +577,8 @@ test('All Companies cannot load project APIs; failed loads can retry; 401 clears
  fail=true;fireEvent.click(screen.getByRole('button',{name:'Refresh',exact:true}));await screen.findByText('Test database error');
  fail=false;fireEvent.click(screen.getByRole('button',{name:'Retry',exact:true}));await screen.findByText('Existing project');
  expire=true;fireEvent.click(screen.getByRole('button',{name:'Refresh',exact:true}));await screen.findByLabelText('Username');
- expect(sessionStorage.getItem('sacchi-admin-profile')).toBeNull();
+ expect(localStorage.getItem('sacchi-admin-profile')).toBeNull();
+ expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
+ expect(localStorage.getItem('sacchi-admin-expires-at')).toBeNull();
+ expect(localStorage.getItem('sacchi-admin-last-activity')).toBeNull();
 });

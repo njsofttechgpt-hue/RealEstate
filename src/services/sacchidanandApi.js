@@ -1,9 +1,20 @@
 import { normalizeMenus } from '../utils/menuAccess.js';
 // Shared backend URL. ReactWebAPI uses Bearer JWT; existing MVC chart endpoints remain unchanged.
-let jwtToken = null; // Memory only: never write an access token to localStorage/sessionStorage.
+let jwtToken = null; // Kept in memory for requests; shared browser storage restores it after a reload.
 export const setJwtToken = token => { jwtToken = typeof token === 'string' && token.trim() ? token.trim() : null; };
 export const getJwtToken = () => jwtToken;
 const authorizedHeaders = (headers = {}) => ({ ...headers, ...(jwtToken ? { Authorization: `Bearer ${jwtToken}` } : {}) });
+function getJwtExpiry(token) {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')));
+    return Number.isFinite(Number(claims.exp)) ? Number(claims.exp) * 1000 : null;
+  } catch {
+    return null;
+  }
+}
 export const vite_url = (import.meta.env.VITE_URL || 'https://idcard.njsofttech.in').replace(/\/+$/, '');
 export const url = (path, params = {}) => `${vite_url}${path.startsWith('/') ? path : '/' + path}${Object.keys(params).length ? '?' + new URLSearchParams(params) : ''}`;
 
@@ -73,13 +84,19 @@ export async function appLogin(username, mpwd, signal) {
   catch { throw new Error('The login endpoint did not return JSON. Confirm VITE_LOGIN_PATH points to AppLogin.'); }
   if (!data?.uname || !data?.adcode) throw new Error('Login response did not contain the expected administrator information.');
   if (!data?.token || typeof data.token !== 'string') throw new Error('ReactWebAPI/AppLogin did not return a JWT token.');
+  const serverExpiresAt = Date.parse(data.expiresUtc);
+  const tokenExpiresAt = getJwtExpiry(data.token);
+  const expiresAt = Number.isFinite(serverExpiresAt)
+    ? (tokenExpiresAt !== null ? Math.min(serverExpiresAt, tokenExpiresAt) : serverExpiresAt)
+    : tokenExpiresAt;
+  if (!expiresAt || expiresAt <= Date.now()) throw new Error('The login token has expired or has no valid expiration.');
   // The API decides each administrator's menus; do not substitute Velzon demo menus.
   const menuList = normalizeMenus(unpack(data.menuList ?? data.MenuList ?? []));
   const rawMenus = unpack(data.companyMenus ?? data.CompanyMenus ?? null);
   const companyMenus = rawMenus && typeof rawMenus === 'object' && !Array.isArray(rawMenus) ? Object.fromEntries(Object.entries(rawMenus).map(([code, menus]) => [code, normalizeMenus(unpack(menus))])) : null;
   const defaultCompanyCode = String(data.defaultCompanyCode ?? data.DefaultCompanyCode ?? data.rvcode ?? '');
   setJwtToken(data.token);
-  return { adcode: String(data.adcode), uname: String(data.uname), name: String(data.name || data.uname), ttype: String(data.ttype || ''), rvcode: String(data.rvcode || ''), url: String(data.url || ''), menuList, companyMenus, defaultCompanyCode, jwtRequired: true };
+  return { adcode: String(data.adcode), uname: String(data.uname), name: String(data.name || data.uname), ttype: String(data.ttype || ''), rvcode: String(data.rvcode || ''), url: String(data.url || ''), menuList, companyMenus, defaultCompanyCode, jwtRequired: true, token: data.token, expiresAt };
 }
 
 // JWT API: GET /ReactWebAPI/getUserCompaniesDetails
@@ -150,6 +167,18 @@ export function projectData(value) {
   const result = unpack(value?.data ?? value?.Data ?? value);
   return result;
 }
+const companyDisplayRequests = new Map();
+export function getCompanyDisplayDetails(cpCode) {
+  const key = String(cpCode || '').trim();
+  if (!key) return Promise.reject(new Error('Select a company to load its display details.'));
+  if (!companyDisplayRequests.has(key)) {
+    const request = projectRequest('/ReactWebAPI/GetCompanyDisplayDetails', { params: { cpCode: key } }).then(projectData);
+    companyDisplayRequests.set(key, request);
+    request.catch(() => { if (companyDisplayRequests.get(key) === request) companyDisplayRequests.delete(key); });
+  }
+  return companyDisplayRequests.get(key);
+}
+export function clearCompanyDisplayDetailsCache() { companyDisplayRequests.clear(); }
 export function getTransactionPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetTransactionPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getTransactionDetails(cpCode, type, code, signal) { return projectRequest('/ReactWebAPI/GetTransactionDetails', { params: { cpCode, type, code }, signal }).then(projectData); }
 export function saveTransaction(form, signal) { const body = new URLSearchParams(form); return projectRequest('/ReactWebAPI/SaveTransaction', { method: 'POST', body, signal }); }
@@ -160,18 +189,79 @@ export function getCustomerStatementInitialSelection(cpCode, srno, signal) { ret
 export function getFollowUpPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetFollowUpPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getFollowUpRows(cpCode, type, projectCode, period, signal) { return projectRequest('/ReactWebAPI/GetFollowUpRows', { params: { cpCode, type, projectCode, period }, signal }).then(projectData); }
 export function getFollowUpDetails(cpCode, srno, signal) { return projectRequest('/ReactWebAPI/GetFollowUpDetails', { params: { cpCode, srno }, signal }).then(projectData); }
-export function saveFollowUp(cpCode, srno, remark, date, signal) { const body = new URLSearchParams({ cpCode, srno, remark, date }); return projectRequest('/ReactWebAPI/SaveFollowUp', { method: 'POST', body, signal }); }
+export function saveFollowUp(srno, remark, date, signal) { const body = new URLSearchParams({ srno, remark, date }); return projectRequest('/ReactWebAPI/SaveFollowUp', { method: 'POST', body, signal }); }
+export function getBookingDetails(cpCode, search = '', flag = 'N', signal) { return projectRequest('/ReactWebAPI/GetBookingDetailsReport', { params: { cpCode, search, flag }, signal }).then(projectData); }
+export function approveBooking(cpCode, bookingId, remark, signal) { const body = new URLSearchParams({ cpCode, bookingId, remark }); return projectRequest('/ReactWebAPI/ApproveBooking', { method: 'POST', body, signal }); }
+export function getEmiPaidUnpaidDetails(cpCode, count, signal) { return projectRequest('/ReactWebAPI/GetEmiPaidUnpaidDetails', { params: { cpCode, count }, signal }).then(projectData); }
+export function getFollowUpReportDetails(cpCode, date, search, signal) { return projectRequest('/ReactWebAPI/GetFollowUpReportDetails', { params: { cpCode, date, search }, signal }).then(projectData); }
+export function changePassword(oldPassword, newPassword, confirmPassword, signal) { const body = new URLSearchParams({ oldPassword, newPassword, confirmPassword }); return projectRequest('/ReactWebAPI/ChangePassword', { method: 'POST', body, signal }); }
+ export function getUploadBannerDetails(cpCode, signal) {
+  return projectRequest('/ReactWebAPI/GetUploadBannerDetails', { params: { cpCode }, signal }).then(projectData);
+}
+export function saveUploadBanner(formData, signal) {
+  return projectRequest('/ReactWebAPI/SaveUploadBanner', { method: 'POST', body: formData, signal });
+}
+export function inactiveUploadBanner(cpCode, srno, signal) {
+  const body = new FormData();
+  body.append('cpCode', cpCode);
+  body.append('srno', srno);
+  return projectRequest('/ReactWebAPI/InactiveUploadBanner', { method: 'POST', body, signal });
+}
+export function getAgreementUploadDetails(cpCode, code = '1', signal) { return projectRequest('/ReactWebAPI/GetAgreementUploadDetails', { params: { cpCode, code }, signal }).then(projectData); }
+export function getAgreementUploadImages(cpCode, srno, signal) { return projectRequest('/ReactWebAPI/GetAgreementUploadImages', { params: { cpCode, srno }, signal }).then(projectData); }
+export function getAgreementUploadPreview(cpCode, srno, signal) { return projectRequest('/ReactWebAPI/GetAgreementUploadPreview', { params: { cpCode, srno }, signal, responseType: 'text' }); }
+export function saveAgreementUploadImage(form, signal) { return projectRequest('/ReactWebAPI/SaveAgreementUploadImage', { method: 'POST', body: form, signal }); }
+export function deleteAgreementUploadImage(cpCode, srno, itemCode, signal) { const body = new URLSearchParams({ cpCode, srno, itemCode }); return projectRequest('/ReactWebAPI/DeleteAgreementUploadImage', { method: 'POST', body, signal }); }
+export function getUploadDocumentPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetUploadDocumentPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getUploadDocumentReport(cpCode, filters = {}, signal) { return projectRequest('/ReactWebAPI/GetUploadDocumentReport', { params: { cpCode, ...filters }, signal }).then(projectData); }
+export function saveUploadDocument(form, signal) { return projectRequest('/ReactWebAPI/SaveUploadDocument', { method: 'POST', body: form, signal }); }
+export function deleteUploadDocument(cpCode, srno, signal) { const body = new URLSearchParams({ cpCode, srno }); return projectRequest('/ReactWebAPI/DeleteUploadDocument', { method: 'POST', body, signal }); }
+export function getBookingPaymentStatusPageData(cpCode, filters = {}, signal) { return projectRequest('/ReactWebAPI/GetBookingPaymentStatusPageData', { params: { cpCode, ...filters }, signal }).then(projectData); }
+export function getAddUserPageData(cpCode, id = '0', signal) { return projectRequest('/ReactWebAPI/GetAddUserPageData', { params: { cpCode, id }, signal }).then(projectData); }
+export function getAdminUserList(signal) { return projectRequest('/ReactWebAPI/GetAdminUserList', { signal }).then(projectData); }
+export function saveAdminUser(cpCode, form, signal) { const body = new FormData(); body.append('cpCode', cpCode); for (const [key, value] of Object.entries(form)) { if (Array.isArray(value)) value.forEach(item => body.append(key, item)); else body.append(key, String(value ?? '')); } return projectRequest('/ReactWebAPI/SaveAdminUser', { method: 'POST', body, signal }); }
 export function getCollectionPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetCollectionPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getCollectionStatement(cpCode, filters, signal) { return projectRequest('/ReactWebAPI/GetCollectionStatement', { params: { cpCode, ...filters }, signal }).then(projectData); }
 export function getPaymentReceipt(cpCode, srno, signal) { return projectRequest('/ReactWebAPI/GetPaymentReceipt', { params: { cpCode, srno }, signal }).then(projectData); }
 export function getExecutiveDetails(cpCode, signal) { return projectRequest('/ReactWebAPI/GetExecutiveDetails', { params: { cpCode }, signal }).then(projectData); }
 export function getSaleAgentCommissionPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetSaleAgentCommissionPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getFranchiseList(cpCode, menuId, signal) {
+  return projectRequest('/ReactWebAPI/GetFranchiseList', { params: { cpCode, menuId }, signal }).then(projectData);
+}
+export function getSaleFranchiseCommissionStatement(cpCode, branchCode, fdate, tdate, signal) {
+  return projectRequest('/ReactWebAPI/GetSaleFranchiseCommissionStatement', { params: { cpCode, branchCode, fdate, tdate }, signal }).then(projectData);
+}
+export function getFranchiseCustomerPlotPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetFranchiseCustomerPlotPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getFranchiseCustomerPlotReport(cpCode, branchCode, signal) { return projectRequest('/ReactWebAPI/GetFranchiseCustomerPlotReport', { params: { cpCode, branchCode }, signal }).then(projectData); }
+export function getFranchiseCommissionStatement(cpCode, fdate, tdate, signal) { return projectRequest('/ReactWebAPI/GetFranchiseCommissionStatement', { params: { cpCode, fdate, tdate }, signal }).then(projectData); }
+export function getFranchiseCustomerDetailsPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetFranchiseCustomerDetailsPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getFranchiseCustomerDetails(cpCode, branchCode, search, signal) { return projectRequest('/ReactWebAPI/GetFranchiseCustomerDetails', { params: { cpCode, branchCode, search }, signal }).then(projectData); }
+export function getFranchiseCustomerInfo(cpCode, branchCode, srno, customerCode, signal) { return projectRequest('/ReactWebAPI/GetFranchiseCustomerInfo', { params: { cpCode, branchCode, srno, customerCode }, signal }).then(projectData); }
+export function getFranchisePlotInfo(cpCode, branchCode, srno, signal) { return projectRequest('/ReactWebAPI/GetFranchisePlotInfo', { params: { cpCode, branchCode, srno }, signal }).then(projectData); }
+export function getFranchiseAgreementPreview(cpCode, branchCode, srno, signal) { return projectRequest('/ReactWebAPI/GetFranchiseAgreementPreview', { params: { cpCode, branchCode, srno }, signal, responseType: 'text' }); }
+export function getFranchiseMasterPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetFranchiseMasterPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getFranchiseByCode(cpCode, branchCode, signal) { return projectRequest('/ReactWebAPI/GetFranchiseByCode', { params: { cpCode, branchCode }, signal }).then(projectData); }
+export function saveFranchise(form, signal) { const body = new URLSearchParams(form); return projectRequest('/ReactWebAPI/SaveFranchise', { method: 'POST', body, signal }); }
 export function getSaleAgentCommissionStatement(cpCode, memberCode, fdate, tdate, signal) { return projectRequest('/ReactWebAPI/GetSaleAgentCommissionStatement', { params: { cpCode, memberCode, fdate, tdate }, signal }).then(projectData); }
 export function getSaleAgentCommission2PageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetSaleAgentCommission2PageData', { params: { cpCode }, signal }).then(projectData); }
 export function getSaleAgentCommission2Details(cpCode, memberCode, signal) { return projectRequest('/ReactWebAPI/GetSaleAgentCommission2Details', { params: { cpCode, memberCode }, signal }).then(projectData); }
 export function getExecutiveCommissionStatement(cpCode, fdate, tdate, signal) { return projectRequest('/ReactWebAPI/GetExecutiveCommissionStatement', { params: { cpCode, fdate, tdate }, signal }).then(projectData); }
 export function getExecutiveAdvancePageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetExecutiveAdvancePageData', { params: { cpCode }, signal }).then(projectData); }
 export function getExecutiveAdvanceReport(cpCode, fdate, tdate, memberCode, signal) { return projectRequest('/ReactWebAPI/GetExecutiveAdvanceReport', { params: { cpCode, fdate, tdate, memberCode }, signal }).then(projectData); }
+export function getCustomerDueSummaryPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetCustomerDueSummaryPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getLastMonthDuePageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetLastMonthDuePageData', { params: { cpCode }, signal }).then(projectData); }
+export function getLastMonthDueReport(cpCode, memberCode, fromDate, toDate, signal) { return projectRequest('/ReactWebAPI/GetLastMonthDueReport', { params: { cpCode, memberCode, fromDate, toDate }, signal }).then(projectData); }
+export function getEventManagementData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetEventManagementData', { params: { cpCode }, signal }).then(projectData); }
+export function saveEvent(form, signal) { return projectRequest('/ReactWebAPI/SaveEvent', { method: 'POST', body: form, signal }); }
+export function getEventRegistrationReport(cpCode, eventCode, status, signal) { return projectRequest('/ReactWebAPI/GetEventRegistrationReport', { params: { cpCode, eventCode, status }, signal }).then(projectData); }
+export function updateEventRegistrationStatus(cpCode, srno, status, signal) { const body = new URLSearchParams({ cpCode, srno, status }); return projectRequest('/ReactWebAPI/UpdateEventRegistrationStatus', { method: 'POST', body, signal }); }
+export function getEnquiryList(cpCode, signal) { return projectRequest('/ReactWebAPI/GetEnquiryList', { params: { cpCode }, signal }).then(projectData); }
+export function saveEnquiry(form, signal) { return projectRequest('/ReactWebAPI/SaveEnquiry', { method: 'POST', body: new URLSearchParams(form), signal }); }
+export function getCustomerDueSummary(cpCode, projectCode, memberCode, signal) { return projectRequest('/ReactWebAPI/GetCustomerDueSummary', { params: { cpCode, projectCode, memberCode }, signal }).then(projectData); }
+export function sendCustomerDueReminder(cpCode, srno, projectCode, signal) { const body = new URLSearchParams({ cpCode, srno, projectCode }); return projectRequest('/ReactWebAPI/SendCustomerDueReminder', { method: 'POST', body, signal }); }
+export function getNotificationPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetNotificationPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getNotificationReport(cpCode, fromDate, toDate, signal) { return projectRequest('/ReactWebAPI/GetNotificationReport', { params: { cpCode, fromDate, toDate }, signal }).then(value => { const rows = projectData(value); if (!Array.isArray(rows)) throw new Error('Notification report API did not return a list.'); return rows; }); }
+export function sendAdminNotification(form, signal) { return projectRequest('/ReactWebAPI/SendAdminNotification', { method: 'POST', body: form, signal }); }
 export function getProjectPageData(cpCode, signal) {
   return projectRequest('/ReactWebAPI/GetProjectPageData', { params: { cpCode }, signal }).then(projectData);
 }
@@ -331,10 +421,8 @@ export function getAgreementExecutivePageData(cpCode, srno, memberCode = '', typ
 export function saveAgreementExecutive(form, signal) {
   return projectRequest('/ReactWebAPI/SaveAgreementExecutive', { method: 'POST', body: new Blob([JSON.stringify(form)], { type: 'application/json' }), signal });
 }
-export async function getAgreementPreview(cpCode, srno, formatType = 'Agreement', signal) {
-  const html = await projectRequest('/ReactWebAPI/GetAgreementPreview', { params: { cpCode, srno, formatType }, signal, responseType: 'text' });
-  if (!/<html|<!doctype|id=["']GFG["']/i.test(html)) throw new Error('Agreement preview did not return the existing agreement document.');
-  return html;
+export function getAgreementDetailsForPreview(cpCode, srno, signal) {
+  return projectRequest('/ReactWebAPI/GetAgreementDetailsForPreview', { params: { cpCode, srno }, signal }).then(projectData);
 }
 export function getRegistrationDownline(cpCode, memberCode, topLeader = false, signal) {
   return projectRequest('/ReactWebAPI/GetRegistrationDownline', { params: { cpCode, memberCode, topLeader }, signal }).then(projectData);

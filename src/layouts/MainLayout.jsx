@@ -1,4 +1,5 @@
 import Header from '../components/Header.jsx';
+import HeaderPageSearch from '../components/HeaderPageSearch.jsx';
 import HorizontalMenu from '../components/HorizontalMenu.jsx';
 import Footer from '../components/Footer.jsx';
 import ThemeCustomizer from '../components/ThemeCustomizer.jsx';
@@ -8,6 +9,7 @@ export default function MainLayout({ children, layout = "horizontal", user, onLo
   return <>
     <div id="layout-wrapper">
       <Header user={user} onLogout={onLogout} />
+      <HeaderPageSearch menuList={user?.menuList || []} />
       <RemoveNotificationModal />
       <HorizontalMenu layout={layout} menuList={user?.menuList || []} onLogout={onLogout} companySelection={companySelection} />
       <div className="vertical-overlay" />

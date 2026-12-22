@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { getPagePermission } from '../services/pagePermission.js';
 import {
   getTransactionPageData, getTransactionDetails, saveTransaction,
   deleteTransaction,
 } from '../services/sacchidanandApi.js';
 import PaymentReceiptModal from '../components/PaymentReceiptModal.jsx';
+import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
 
 export const menuId = 12;
 
@@ -291,9 +293,8 @@ function statementModel({ rows, emi, plot, party, type, companyName, companyAddr
     text(customer ? row.REMARK ?? row.TRANS_TYPE : row.TTYPE ?? row.TRANS_TYPE), ...(customer ? [text(row.RECEIPT_NO)] : []),
     text(customer ? row.NARRATION : row.REMARK), numeric(row.DR), numeric(row.CR), numeric(row.BALANCE)]);
   const totals = rows.reduce((a, r) => [a[0] + numeric(r.DR), a[1] + numeric(r.CR)], [0, 0]).map(v => Math.round(v * 100) / 100);
-  const company = firstText(get('FULL_NAME'), companyName, get('COMPANY_NAME','COMPANY_DTL'), 'Sacchidanand Realities');
-  const address = firstText(companyAddress, get('COMPANY_ADDRESS','CP_ADDRESS','CPADDR'),
-    /^(jai\s+)?sacchidanand realit(?:ies|y)$/i.test(company) ? 'Shop No 3, Sanchayani Complex, Trimurti Nagar, Nr. NIT Garden Ring Road, Nagpur-440022' : '');
+  const company = firstText(get('FULL_NAME'), companyName, get('COMPANY_NAME','COMPANY_DTL'));
+  const address = firstText(companyAddress, get('COMPANY_ADDRESS','CP_ADDRESS','CPADDR'));
   const project = get('PROJECT_NAME','PROJECT_DTL','PROJECT');
   const area = get('AREA_SQ_FT','AREA_SQFT','AREA');
   const rate = get('SALE_RATE','RATE');
@@ -359,7 +360,7 @@ async function makeStatementLogo(url) {
     const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
     ctx.drawImage(image, (1000 - width) / 2, (350 - height) / 2, width, height);
     return { data: canvas.toDataURL('image/png'), actual: true };
-  } catch { return null; } // No text watermark fallback.
+  } catch { return null; }
 }
 function statementHtml(report, logo, print = false) {
   const tableStyle = 'width:100%;border:3px solid #999;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-family:Times New Roman,serif;font-size:14px;line-height:1.05;color:#000;';
@@ -377,12 +378,17 @@ function statementHtml(report, logo, print = false) {
   const footer = tr([td('Total:', { span: report.headers.length - 3, align: 'right', color: 'FF0000' }), ...report.totals.map(v => td(v, { color: 'FF0000' })), td('')]);
   const ledger = table(widths, `<thead>${tr(report.headers.map(h => td(h, { header: true, center: true })))}</thead><tbody>${report.entries.map(row => tr(row.map(v => td(v)))).join('')}</tbody><tfoot>${footer}</tfoot>`);
   const background = logo?.data && !print ? `background-image:url('${logo.data}');background-position:center;background-repeat:no-repeat;background-size:65% auto;` : '';
-  return `<div style="font-family:Times New Roman,serif;color:#000;${background}">${print && logo?.data ? `<img class="statement-watermark" src="${htmlEscape(logo.data)}" alt="">` : ''}<div class="statement-content">${meta}<div style="height:10px;line-height:0;"></div>${ledger}</div></div>`;
+  const companyWatermark = statementCompanyWatermark(report.company, print);
+  return `<div style="position:relative;font-family:Times New Roman,serif;color:#000;${background}">${print && logo?.data ? `<img class="statement-watermark" src="${htmlEscape(logo.data)}" alt="">` : ''}${companyWatermark}<div class="statement-content" style="position:relative;z-index:1;">${meta}<div style="height:10px;line-height:0;"></div>${ledger}</div></div>`;
 }
 function statementRows(report) {
   const n = report.headers.length;
   return [...report.info.map(row => row.flatMap(cell => [text(cell.prefix) + text(cell.value), ...Array(cell.span - 1).fill('')])), [], report.headers, ...report.entries,
     [...Array(n - 4).fill(''), 'Total:', ...report.totals, '']];
+}
+export function statementCompanyWatermark(company, print = false) {
+  if (!company) return '';
+  return `<div class="statement-company-watermarks" aria-hidden="true" style="position:${print ? 'fixed' : 'absolute'};inset:0;z-index:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden;pointer-events:none;color:#64748b;font-family:Arial,sans-serif;font-size:26px;font-weight:bold;letter-spacing:2px;opacity:.14;">${Array.from({ length: 3 }, () => `<span style="display:block;max-width:100%;overflow:hidden;white-space:nowrap;transform:rotate(-30deg);">${htmlEscape(company)}</span>`).join('')}</div>`;
 }
 // Spreadsheet formula injection protection for textual fields. Numeric amounts remain numeric.
 const safeExportText = value => typeof value === 'number' ? value : (/^[\s\u0000-\u001f]*[=+\-@]/.test(text(value)) ? "'" + text(value) : text(value));
@@ -538,7 +544,7 @@ function EmiSummary({ rows, plot, purchaseCode, loading, selected }) {
 export default function TransactionPage({ companySelection, menuList = [], statementLogoUrl, statementCompanyName, statementCompanyAddress, receiptAssetBaseUrl, receiptQrUrl }) {
   const cpCode = text(companySelection?.selected?.code).trim();
   const permission = getPagePermission(menuList, menuId) || {};
-  if (!idValid(cpCode)) return <div className="page-content"><div className="alert alert-warning">Select a specific company to view transactions.</div></div>;
+  if (cpCode !== '0' && !idValid(cpCode)) return <div className="page-content"><div className="alert alert-warning">Select a company to view transactions.</div></div>;
   if (!permission.canView) return <div className="page-content"><div className="alert alert-warning">You do not have permission to view Transaction Entry.</div></div>;
   // Remount on company changes so previous company data and form IDs cannot leak into the new selection.
   return <TransactionContent key={cpCode} cpCode={cpCode} permission={permission} companyName={statementCompanyName || companySelection?.selected?.name || companySelection?.selected?.label} companyAddress={statementCompanyAddress || companySelection?.selected?.address} logoUrl={statementLogoUrl} receiptAssetBaseUrl={receiptAssetBaseUrl} receiptQrUrl={receiptQrUrl} />;
@@ -555,8 +561,8 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
   const [detailLoading, setDetailLoading] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
   const [refresh, setRefresh] = useState(0);
   const [editOpen, setEditOpen] = useState(false);
   const [receiptRow, setReceiptRow] = useState(null);
@@ -659,31 +665,33 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
       if (!existing) return setError('Selected transaction is no longer available.');
       if (isDebit(existing)) return setError('Debit transactions cannot be edited.');
     }
-    if (!window.confirm(`Are you sure you want to ${form.SRNO === '0' ? 'add' : 'update'} the transaction of Rs. ${money(form.PAY_AMOUNT)} for ${party.label}?`)) return;
+    if (!await confirmAction(`Are you sure you want to ${form.SRNO === '0' ? 'add' : 'update'} the transaction of Rs. ${money(form.PAY_AMOUNT)} for ${party.label}?`, { confirmButtonText: `Yes, ${form.SRNO === '0' ? 'Save' : 'Update'}` })) return;
     const body = { ...form, TRAN_DATE: iso(form.TRAN_DATE), CPCODE: cpCode, CUST_EXECTIVE: type, CUST_CODE: party.custCode, PLOT_SRNO: customer ? party.plotSrno : (party.plotSrno || '0'), SOLD_SRNO: customer ? party.soldSrno : (party.soldSrno || '0'), COM_AMT: customer ? commissionAmount.toFixed(2) : '0', PAY_BY: customer ? form.PAY_BY : 'Bank', CHQ_BANK: customer && form.PAY_BY !== 'Cash' ? form.CHQ_BANK.trim() : '', UTR_NO: customer && form.PAY_BY !== 'Cash' ? form.UTR_NO.trim() : '', RECEIPT_NO: customer ? form.RECEIPT_NO.trim() : '', CHEQUE_DATE: iso(customer ? form.CHEQUE_DATE : form.TRAN_DATE), REMARK: form.REMARK.trim() };
     operation.current = true; setBusy(true);
+    const closeLoading = showLoadingAlert(`${form.SRNO === '0' ? 'Saving' : 'Updating'} transaction...`);
     try {
       const result = await saveTransaction(body);
       if (result?.success === false) throw new Error(result.message || 'Transaction could not be saved.');
       if (!active.current) return;
       setNotice(result?.message || 'Transaction saved successfully.'); setForm(freshForm(type)); setReady(false); setRefresh(n => n + 1);
     } catch (e) { if (active.current) setError(e.message || 'Transaction could not be saved.'); }
-    finally { operation.current = false; if (active.current) setBusy(false); }
+    finally { closeLoading(); operation.current = false; if (active.current) setBusy(false); }
   }
 
   async function remove(row) {
     if (!canDelete || operation.current || locked || !ready || !idValid(row.SRNO)) return;
     const existing = details.transactions.find(r => text(r.SRNO) === text(row.SRNO));
     if (!existing || isDebit(existing)) return;
-    if (!window.confirm(`Are you sure you want to delete the entry of Rs. ${money(amountOf(row))}?`)) return;
+    if (!await confirmAction(`Are you sure you want to delete the entry of Rs. ${money(amountOf(row))}?`, { confirmButtonText: 'Yes, Delete' })) return;
     operation.current = true; setBusy(true); setError(''); setNotice(''); setEditOpen(false);
+    const closeLoading = showLoadingAlert('Deleting transaction...');
     try {
       const result = await deleteTransaction(cpCode, text(row.SRNO), type);
       if (result?.success === false) throw new Error(result.message || 'Transaction could not be deleted.');
       if (!active.current) return;
       setNotice(result?.message || 'Transaction deleted successfully.'); setForm(freshForm(type)); setReady(false); setRefresh(n => n + 1);
     } catch (e) { if (active.current) setError(e.message || 'Transaction could not be deleted.'); }
-    finally { operation.current = false; if (active.current) setBusy(false); }
+    finally { closeLoading(); operation.current = false; if (active.current) setBusy(false); }
   }
 
   function openReceipt(row) {
@@ -880,7 +888,7 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
 }
 `}</style>
     {error && <div className="alert alert-danger" role="alert">{error}{!page && !masterLoading && <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => setMasterRefresh(n => n + 1)}>Retry</button>}{party && !ready && !detailLoading && <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => setRefresh(n => n + 1)}>Retry details</button>}</div>}
-    {notice && <div className="alert alert-success" role="status">{notice}</div>}
+    
     <div className="tx-layout">
       <div className="tx-entry"><div className="card">
         <div className="card-header tx-entry-header">

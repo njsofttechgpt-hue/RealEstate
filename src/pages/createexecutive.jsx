@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getCreateExecutivePageData, getExecutiveDownline, lookupExecutiveMobile, saveExecutive } from '../services/sacchidanandApi.js';
 import { getPagePermission } from '../services/pagePermission.js';
 import SearchableSelect from '../components/SearchableSelect.jsx';
+import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
 
 export const menuId = 13;
 const emptyForm = () => ({ MEMB_CODE: '0', BRANCH_CODE: '', SPON_CODE: '', PLACEMENT: 'L', MEMB_NAME: '', MOBILE_NO: '', COMMPER: '', MPOSITION: '', STATE: '', CITY: '', PINCODE: '', ADDRESS: '', PASSWORD: '', ACCOUNT_NAME: '', BANKAC: '', IFSC: '', BANK_NAME: '', BANK_BRANCH: '', PAN_CARD_NO: '', TTYPE: '', DOB: '', TOP_LEADER_FLAG: 'N' });
@@ -32,8 +34,9 @@ export default function CreateexecutivePage({ companySelection, menuList = [] })
   const pathParts = location.pathname.split('/').filter(Boolean);
   const pathId = pathParts.length === 3 && pathParts[0].toLowerCase() === 'admin' && pathParts[1].toLowerCase() === 'createmember' ? pathParts[2] : '';
   const memberCode = text(location.state?.memberCode || pathId || queryId || '0');
-  const cpCode = Number(companySelection?.selected?.code) > 0 ? text(companySelection.selected.code) : '';
-  const { canView, canEdit, found } = getPagePermission(menuList, menuId);
+  const cpCode = text(companySelection?.selected?.code);
+  const { canView, canEdit: menuCanEdit, found } = getPagePermission(menuList, menuId);
+  const canEdit = menuCanEdit && cpCode !== '0';
   const hasLoginMenu = Array.isArray(menuList) && menuList.length > 0;
   const [branches, setBranches] = useState([]);
   const [sponsors, setSponsors] = useState([]);
@@ -44,8 +47,8 @@ export default function CreateexecutivePage({ companySelection, menuList = [] })
   const [loading, setLoading] = useState(false);
   const [downlineLoading, setDownlineLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
   const [mobileName, setMobileName] = useState('');
   const [refresh, setRefresh] = useState(0);
   const isEditing = memberCode !== '0';
@@ -102,21 +105,20 @@ export default function CreateexecutivePage({ companySelection, menuList = [] })
     if (form.MOBILE_NO.trim() && !/^\d{10}$/.test(form.MOBILE_NO.trim())) { setError('Enter a valid 10 digit Contact No.'); return; }
     if (form.PAN_CARD_NO.trim() && !/^[A-Z]{5}\d{4}[A-Z]$/.test(form.PAN_CARD_NO.trim().toUpperCase())) { setError('Enter a valid PAN Card No.'); return; }
     const action = isEditing ? 'update' : 'create';
-    const confirmed = window.Swal?.fire
-      ? (await window.Swal.fire({ title: `Are you sure to ${action} Executive on ${form.COMMPER}%?`, showCancelButton: true, confirmButtonText: 'Yes, I am sure!', icon: 'question' })).isConfirmed
-      : window.confirm(`Are you sure to ${action} Executive on ${form.COMMPER}%?`);
+    const confirmed = await confirmAction(`Are you sure to ${action} Executive on ${form.COMMPER}%?`, { confirmButtonText: `Yes, ${action}` });
     if (!confirmed) return;
     const body = new FormData();
     Object.entries(form).forEach(([key, value]) => body.append(key, value ?? ''));
     body.append('cpCode', cpCode);
     setSaving(true);
+    const closeLoading = showLoadingAlert(`${isEditing ? 'Updating' : 'Saving'} executive...`);
     try {
       const result = await saveExecutive(body);
       setNotice(result?.message || `Executive ${isEditing ? 'updated' : 'added'} successfully.`);
       if (!isEditing) setForm({ ...emptyForm(), BRANCH_CODE: text(branches[0]?.BRANCH_CODE), PLACEMENT: 'L' });
       setRefresh(value => value + 1);
     } catch (err) { setError(err.message); }
-    finally { setSaving(false); }
+    finally { closeLoading(); setSaving(false); }
   }
   async function lookupMobile() {
     setMobileName('');
@@ -130,13 +132,13 @@ export default function CreateexecutivePage({ companySelection, menuList = [] })
   const countA = number(team?.PLEFT);
   const countB = number(team?.PRIGHT);
   const commission = text(team?.COMMPER || '0');
-  if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a specific company to manage executives.</div></div></div>;
+  if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to manage executives.</div></div></div>;
 
   return <div className="page-content"><div className="container-fluid">
     <div className="row align-items-center mb-3"><div className="col"><h4 className="fs-17 fw-semibold mb-1">{isEditing ? 'Update Executive' : 'Create Executive'}</h4><p className="text-muted fs-12 mb-0">Create and manage executive placement, commission and bank details.</p></div><div className="col-auto"><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => setRefresh(value => value + 1)} disabled={loading}><i className="ri-refresh-line me-1" />Refresh</button></div></div>
     {!canView && <div className="alert alert-warning">{!hasLoginMenu ? 'Login menu data is missing. Please sign in again.' : !found ? 'Create Executive (menu ID 13) is not present in your login menu.' : 'You do not have permission to view Create Executive.'}</div>}
     {error && <div className="alert alert-danger" role="alert">{error}<button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => setRefresh(value => value + 1)} disabled={loading}>Retry</button></div>}
-    {notice && <div className="alert alert-success" role="status">{notice}</div>}
+    
     {loading && <div className="alert alert-info py-2">Loading executive details...</div>}
     {canView && <div className="row g-3 align-items-start">
       <div className="col-12 col-xxl-4"><section className="card"><div className="card-header"><h5 className="card-title mb-0">{isEditing ? 'Executive Details' : 'New Executive'}</h5></div><div className="card-body"><form onSubmit={submit} autoComplete="off"><div className="row g-3">

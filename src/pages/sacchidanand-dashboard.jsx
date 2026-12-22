@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { getDashboardPageData, getDashboardData, unpack } from '../services/sacchidanandApi.js';
 import './sacchidanand-dashboard.css';
 import { getPagePermission } from '../services/pagePermission.js';
@@ -47,14 +48,14 @@ export default function SacchidanandDashboard({ companySelection, menuList = [] 
   const company = companySelection?.selected?.code ?? '';
   const companyLabel = companySelection?.selected?.name || 'Select Company';
   const { canView } = getPagePermission(menuList, 4);
-  const [metaLoading, setMetaLoading] = useState(false), [metaError, setMetaError] = useState('');
+  const [metaLoading, setMetaLoading] = useState(false), [metaError, setMetaError] = useToastState('', 'error');
   const companies = (companySelection?.companies || []).map(x => ({ value: x.code, label: x.name }));
   const [projects, setProjects] = useState([{ value: '0', label: 'All Project' }]);
   const [executives, setExecutives] = useState([{ value: '0', label: 'All Executive' }]);
   const links = menuLeafItems(menuList).map(item => ({ name: item.name, href: localRouteForMenu(item) })).filter(item => item.href && item.href !== '/');
   const [project, setProject] = useState('0'), [executive, setExecutive] = useState('0');
   const [period, setPeriod] = useState('CurrentYear'), [business, setBusiness] = useState(null), [plots, setPlots] = useState(null);
-  const [loading, setLoading] = useState(true), [error, setError] = useState('');
+  const [loading, setLoading] = useState(true), [error, setError] = useToastState('', 'error');
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {

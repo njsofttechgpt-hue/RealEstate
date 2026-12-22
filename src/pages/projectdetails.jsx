@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { useNavigate } from 'react-router-dom';
 import { getProjectBySrno, getProjectDetails, getProjectPageData, saveProject, url } from '../services/sacchidanandApi.js';
 import { getPagePermission } from '../services/pagePermission.js';
 import SearchableSelect from '../components/SearchableSelect.jsx';
+import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import { companyName, exportBranded } from './reportExports.js';
 import './projectdetails.css';
 
 export const menuId = 20;
@@ -31,8 +34,9 @@ export default function ProjectdetailsPage({ companySelection, menuList = [] }) 
   const [meta, setMeta] = useState(null);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
+  const [exporting, setExporting] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editingLoading, setEditingLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -85,6 +89,27 @@ export default function ProjectdetailsPage({ companySelection, menuList = [] }) 
   }, [rows, search, status, order]);
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice((Math.min(page, pages) - 1) * pageSize, Math.min(page, pages) * pageSize);
+  async function exportReport(type) {
+    if (!canView || loading || !filtered.length || exporting) return;
+    setError(''); setNotice(''); setExporting(true);
+    try {
+      const records = filtered.map(item => columns.map(([key]) => key === 'TALUKA'
+        ? [item.TALUKA, item.DISTRICT].filter(Boolean).join(', ')
+        : fieldText(item[key])));
+      await exportBranded(type, {
+        company: companyName(companySelection, cpCode),
+        title: 'Project Details',
+        filters: `Status: ${status}; Search: ${search.trim() || 'None'}`,
+        headers: columns.map(([, label]) => label),
+        records
+      });
+      if (type === 'Copy') setNotice('Project details copied successfully.');
+    } catch (err) {
+      setError(err.message || 'Unable to export project details.');
+    } finally {
+      setExporting(false);
+    }
+  }
   const editField = e => setForm(old => ({ ...old, [e.target.name]: e.target.value }));
   function chooseImage(e) {
     const file = e.target.files?.[0]; if (!file) return;
@@ -117,9 +142,7 @@ export default function ProjectdetailsPage({ companySelection, menuList = [] }) 
     }
     if ((!editing || !form.IMG) && !imageFile) return setError('Please select a project image (maximum 2 MB).');
     const action = editing ? 'update' : 'add';
-    let confirmed;
-    if (window.Swal?.fire) confirmed = (await window.Swal.fire({ title: `Are you sure to ${action} project?`, showCancelButton: true, confirmButtonText: 'Yes, I am sure!', icon: 'question' })).isConfirmed;
-    else confirmed = window.confirm(`Are you sure to ${action} this project?`);
+    const confirmed = await confirmAction(`Are you sure to ${action} this project?`, { confirmButtonText: `Yes, ${action}` });
     if (!confirmed) return;
     const data = new FormData();
     Object.entries(form).forEach(([key, value]) => { if (key !== 'IMG') data.append(key, value ?? ''); });
@@ -127,12 +150,13 @@ export default function ProjectdetailsPage({ companySelection, menuList = [] }) 
     data.append('txtimage1', form.IMG || '');
     if (imageFile) data.append('img1', imageFile);
     setSaving(true);
+    const closeLoading = showLoadingAlert(`${editing ? 'Updating' : 'Saving'} project...`, imageFile ? 'Please wait while the project image is uploading.' : undefined);
     try {
       const response = await saveProject(data);
       setNotice(response?.message || `Project ${editing ? 'updated' : 'added'} successfully.`);
       resetForm(''); setRefresh(x => x + 1);
     } catch (err) { setError(err.message); }
-    finally { setSaving(false); }
+    finally { closeLoading(); setSaving(false); }
   }
   const branches = meta?.branches || [];
   const banks = meta?.banks || [];
@@ -148,6 +172,7 @@ export default function ProjectdetailsPage({ companySelection, menuList = [] }) 
     {companySelection?.error && <div className="alert alert-warning py-2">{companySelection.error}</div>}
     {error && <div className="alert alert-danger py-2" role="alert">{error} <button type="button" className="btn btn-sm btn-outline-danger ms-2" disabled={loading} onClick={() => setRefresh(x => x + 1)}>Retry</button></div>}
     {notice && <div className="alert alert-success py-2" role="status">{notice}</div>}
+    
     {loading && <div className="alert alert-info py-2">Loading project details...</div>}
     {!loading && cpCode && !canView && <div className="alert alert-danger py-3">{!hasLoginMenu ? 'Login menu data is missing. Please sign in again. If this persists, check that menuList is passed to ProjectdetailsPage.' : !found ? 'Project Details (menu ID 20) is not present in your login menu.' : 'You do not have permission to view Project Details.'}</div>}
     {canView && cpCode && meta && <div className="row g-3 align-items-start">
@@ -172,10 +197,10 @@ export default function ProjectdetailsPage({ companySelection, menuList = [] }) 
           <div className="col-12"><label className="form-label" htmlFor="pr-remark">Project Details</label><textarea id="pr-remark" rows={2} name="REMARK" className="form-control form-control-sm" value={form.REMARK} onChange={editField} placeholder="Additional information (optional)" /></div>
           <div className="col-12 d-flex gap-2"><button className="btn btn-primary btn-sm flex-grow-1" disabled={saving || editingLoading} type="submit"><i className="ri-save-3-line me-1" />{saving ? 'Saving...' : editing ? 'Update Project' : 'Save Project'}</button><button className="btn btn-light btn-sm" type="button" onClick={() => resetForm()} disabled={saving}>Reset</button></div>
         </div></form></div></section></div>}
-      <div className={canEdit ? 'col-12 col-xxl-7' : 'col-12'}><section className="card shadow-sm border-0 project-panel"><header className="card-header bg-transparent d-flex align-items-center justify-content-between"><h5 className="card-title fs-15 mb-0"><i className="ri-file-list-3-line text-primary me-2" />Project List</h5><button type="button" onClick={() => setRefresh(x => x + 1)} className="btn btn-soft-primary btn-sm" disabled={loading}><i className="ri-refresh-line me-1" />Refresh</button></header>
+      <div className={canEdit ? 'col-12 col-xxl-7' : 'col-12'}><section className="card shadow-sm border-0 project-panel"><header className="card-header bg-transparent d-flex align-items-center justify-content-between flex-wrap gap-2"><h5 className="card-title fs-15 mb-0"><i className="ri-file-list-3-line text-primary me-2" />Project List <span className="text-muted fs-13">({filtered.length} records)</span></h5><div className="d-flex gap-2 flex-wrap"><button type="button" onClick={() => setRefresh(x => x + 1)} className="btn btn-soft-primary btn-sm" disabled={loading}><i className="ri-refresh-line me-1" />Refresh</button><button type="button" className="btn btn-soft-secondary btn-sm" onClick={() => void exportReport('Copy')} disabled={loading || !filtered.length || exporting}><i className="ri-file-copy-line me-1" aria-hidden="true" />Copy</button><button type="button" className="btn btn-soft-success btn-sm" onClick={() => void exportReport('Excel')} disabled={loading || !filtered.length || exporting}><i className="ri-file-excel-2-line me-1" aria-hidden="true" />{exporting ? 'Exporting…' : 'Excel'}</button><button type="button" className="btn btn-soft-secondary btn-sm" onClick={() => void exportReport('Export CSV')} disabled={loading || !filtered.length || exporting}><i className="ri-file-download-line me-1" aria-hidden="true" />Export CSV</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => void exportReport("Print")} disabled={loading || !filtered.length || exporting}><i className="ri-printer-line me-1" aria-hidden="true" />Print</button></div></header>
         <div className="card-body"><div className="d-flex gap-2 flex-wrap mb-3" role="group" aria-label="Project status filters">{[['Current', 'Active', countStatus(rows, 'current')], ['Inactive', 'Inactive', countStatus(rows, 'inactive')], ['All', 'All', rows.length]].map(([key, label, count]) => <button key={key} type="button" onClick={() => { setStatus(key); setPage(1); }} className={`btn btn-sm ${status === key ? 'btn-primary' : 'btn-soft-primary'}`}>{label} <span className="ms-1">{count}</span></button>)}</div>
           <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"><label className="small text-muted d-flex align-items-center gap-2">Show <select className="form-select form-select-sm project-page-size" value={pageSize} onChange={e => { setPageSize(Number(e.target.value)); setPage(1); }}>{[10, 25, 50, 100].map(x => <option key={x} value={x}>{x}</option>)}</select> entries</label><div className="input-group input-group-sm project-search"><span className="input-group-text"><i className="ri-search-line" /></span><input className="form-control" type="search" aria-label="Search projects" placeholder="Search projects..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} /></div></div>
-          <div className="table-responsive project-table-wrap"><table className="table table-bordered table-hover align-middle mb-0 project-table"><thead><tr>{columns.map(([key, label]) => <th key={key}><button type="button" onClick={() => setOrder(x => ({ key, desc: x.key === key ? !x.desc : false }))} className="project-sort">{label}{order.key === key && <i className={`ms-1 ri-arrow-${order.desc ? 'down' : 'up'}-s-line`} />}</button></th>)}<th>Action</th></tr></thead>
+          <div className="table-responsive project-table-wrap"><table className="table table-bordered table-hover align-middle mb-0 project-table"><thead><tr>{columns.map(([key, label]) => <th key={key} scope="col" aria-sort={order.key === key ? (order.desc ? 'descending' : 'ascending') : 'none'}><button type="button" onClick={() => setOrder(x => ({ key, desc: x.key === key ? !x.desc : false }))} className="project-sort">{label}<i className={`ms-1 ${order.key === key ? (order.desc ? 'ri-arrow-down-line' : 'ri-arrow-up-line') : 'ri-arrow-up-down-line text-muted'}`} aria-hidden="true" /></button></th>)}<th scope="col">Action</th></tr></thead>
             <tbody>{visible.length ? visible.map((item, index) => <tr key={`${item.SRNO}-${index}`}><td>{item.SRNOXT ?? ((page - 1) * pageSize + index + 1)}</td><td>{fieldText(item.TDATE)}</td><td>{fieldText(item.COMPANY_NAME)}</td><td>{fieldText(item.PROJECT_CODE)}</td><td className="fw-medium">{fieldText(item.NAME)}</td><td>{fieldText(item.MAUJA)}</td><td>{fieldText(item.KHASARA)}</td><td>{[item.TALUKA, item.DISTRICT].filter(Boolean).join(', ')}</td><td>{fieldText(item.PHN)}</td><td>{fieldText(item.PLOTS_QTY)}</td><td>{fieldText(item.BV)}</td><td>{fieldText(item.RERA_NO)}</td><td>{fieldText(item.BANK_DTL)}</td><td><span className={`badge bg-${statusClass(item.TEMP_TYPE)}-subtle text-${statusClass(item.TEMP_TYPE)}`}>{fieldText(item.TEMP_TYPE) || '—'}</span></td><td>{canEdit ? <button type="button" className="btn btn-soft-info btn-sm" onClick={() => startEdit(item.SRNO)} disabled={editingLoading}><i className="ri-pencil-line me-1" />Edit</button> : <span className="text-muted small">View only</span>}</td></tr>) : <tr><td colSpan={columns.length + 1} className="text-center py-4 text-muted">{loading ? 'Loading...' : 'No projects found'}</td></tr>}</tbody>
           </table></div><div className="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2"><span className="small text-muted">Showing {filtered.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filtered.length)} of {filtered.length} entries</span><div className="btn-group btn-group-sm"><button type="button" className="btn btn-light" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}>Previous</button><button type="button" className="btn btn-soft-primary" disabled>{Math.min(page, pages)} / {pages}</button><button type="button" className="btn btn-light" onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages}>Next</button></div></div>
         </div></section></div>

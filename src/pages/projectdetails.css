@@ -2,6 +2,7 @@
 .sacchi-project-company>i{color:var(--vz-primary,#405189)}
 .sacchi-project-company strong,.sacchi-project-company small{display:block}
 .sacchi-project-company strong{font-size:13px;font-weight:600}
+[data-bs-theme="dark"] .sacchi-project-page .sacchi-project-company{background:var(--bs-secondary-bg,#2b3035);color:var(--bs-body-color,#dee2e6)}
 .sacchi-project-page .project-panel{overflow:hidden;margin-bottom:12px}
 .sacchi-project-page .project-panel .card-header{min-height:52px}
 .sacchi-project-page .project-panel .card-body{padding:16px}

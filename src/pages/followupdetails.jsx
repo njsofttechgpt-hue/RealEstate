@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import PaymentReceiptModal from '../components/PaymentReceiptModal.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { getFollowUpPageData, getFollowUpRows, getFollowUpDetails, saveFollowUp } from '../services/sacchidanandApi.js';
+import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
 
 export const menuId = 55;
 const fmt = value => value == null ? '' : String(value);
@@ -44,7 +46,7 @@ export default function FollowupdetailsPage({ companySelection, menuList = [] })
   const permission = getPagePermission(menuList, menuId);
   if (!cp || !permission.canView) return (
     <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">
-      {!cp ? 'Select a specific company to view follow-ups.' : 'You do not have permission to view Follow-Up Details.'}
+      {!cp ? 'Select a company to view follow-ups.' : 'You do not have permission to view Follow-Up Details.'}
     </div></div></div>
   );
   return <FollowUpWorkspace key={cp} cp={cp} companySelection={companySelection} permission={permission} />;
@@ -58,6 +60,7 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
   const [period, setPeriod] = useState('Today');
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState({ key: '', direction: 'asc' });
   const [selected, setSelected] = useState(null);
   const [details, setDetails] = useState(emptyDetails);
   const [rowsLoading, setRowsLoading] = useState(false);
@@ -66,12 +69,12 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
   const [remark, setRemark] = useState('');
   const [followDate, setFollowDate] = useState(localToday);
   const [followDateText, setFollowDateText] = useState(() => date(localToday()));
-  const [error, setError] = useState('');
-  const [mastersError, setMastersError] = useState('');
-  const [printError, setPrintError] = useState('');
-  const [detailsError, setDetailsError] = useState('');
-  const [rowsError, setRowsError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [mastersError, setMastersError] = useToastState('', 'error');
+  const [printError, setPrintError] = useToastState('', 'error');
+  const [detailsError, setDetailsError] = useToastState('', 'error');
+  const [rowsError, setRowsError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
   const [receiptSrno, setReceiptSrno] = useState('');
   const rowsRequest = useRef(null);
   const detailsRequest = useRef(null);
@@ -96,20 +99,20 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
     return () => controller.abort();
   }, [cp, permission.canView]);
 
-  const loadRows = useCallback(async (signal) => {
+  const loadRows = useCallback(async (signal, { preserveRows = false } = {}) => {
     if (!cp || !permission.canView) return;
-    setRowsLoading(true);
+    if (!preserveRows) setRowsLoading(true);
     setRowsError('');
     try {
       const result = await getFollowUpRows(cp, type, project, period, signal);
       if (!signal.aborted) setRows((result || []).map(norm));
     } catch (requestError) {
       if (!signal.aborted && requestError.name !== 'AbortError') {
-        setRows([]);
+        if (!preserveRows) setRows([]);
         setRowsError(requestError.message || 'Unable to load follow-up customers.');
       }
     } finally {
-      if (!signal.aborted) setRowsLoading(false);
+      if (!signal.aborted && !preserveRows) setRowsLoading(false);
     }
   }, [cp, permission.canView, type, project, period]);
 
@@ -142,14 +145,14 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
     };
   }, []);
 
-  const refreshRows = useCallback(() => {
+  const refreshRows = useCallback((options) => {
     rowsRequest.current?.abort();
     const controller = new AbortController();
     rowsRequest.current = controller;
-    return loadRows(controller.signal);
+    return loadRows(controller.signal, options);
   }, [loadRows]);
 
-  const loadCustomerDetails = useCallback(async (row, { preserveRemark = false } = {}) => {
+  const loadCustomerDetails = useCallback(async (row, { preserveRemark = false, preserveData = false } = {}) => {
     const customer = norm(row);
     const srno = fmt(customer.SRNO);
     if (!srno) return;
@@ -157,7 +160,7 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
     const controller = new AbortController();
     detailsRequest.current = controller;
     setSelected(customer);
-    setDetails(emptyDetails());
+    if (!preserveData) setDetails(emptyDetails());
     setDetailsError('');
     setPrintError('');
     setReceiptSrno('');
@@ -169,7 +172,7 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
       setFollowDate(today);
       setFollowDateText(date(today));
     }
-    setDetailsLoading(true);
+    if (!preserveData) setDetailsLoading(true);
     try {
       const result = await getFollowUpDetails(cp, srno, controller.signal);
       if (!controller.signal.aborted) {
@@ -181,9 +184,13 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
         });
       }
     } catch (requestError) {
-      if (!controller.signal.aborted && requestError.name !== 'AbortError') setDetailsError(requestError.message || 'Unable to load customer details.');
+      if (!controller.signal.aborted && requestError.name !== 'AbortError') {
+        const message = requestError.message || 'Unable to load customer details.';
+        if (preserveData) setError(message);
+        else setDetailsError(message);
+      }
     } finally {
-      if (!controller.signal.aborted) setDetailsLoading(false);
+      if (!controller.signal.aborted && !preserveData) setDetailsLoading(false);
     }
   }, [cp]);
 
@@ -191,11 +198,23 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
   const projectOptions = [{ value: '0', label: 'All Projects' }, ...masters.projects.map(item => ({ value: fmt(item.PROJECT_CODE || item.SRNO), label: fmt(item.NAME || item.PROJECT_NAME) }))];
   const filteredRows = useMemo(() => {
     const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return rows.filter(row => {
+    const filtered = rows.filter(row => {
       const value = `${row.CUST_DTL || row.CUST_DETAILS || ''} ${row.PLOT_NO || ''} ${row.REMARK || ''} ${row.MOBILE_NO || ''}`.toLowerCase();
       return terms.every(term => value.includes(term));
     });
-  }, [rows, search]);
+    if (!sort.key) return filtered;
+    const numericKeys = ['TOTAL_COST', 'TOTAL_PAID', 'BALANCE'];
+    const valueOf = row => sort.key === 'FOLLOW_DATE'
+      ? iso(row.FOLLOW_DATE || row.TDATE) || fmt(row.FOLLOW_DATE || row.TDATE)
+      : row[sort.key] || '';
+    return filtered.sort((left, right) => {
+      const leftValue = valueOf(left), rightValue = valueOf(right);
+      const result = numericKeys.includes(sort.key)
+        ? amount(leftValue) - amount(rightValue)
+        : fmt(leftValue).localeCompare(fmt(rightValue), undefined, { numeric: true, sensitivity: 'base' });
+      return sort.direction === 'asc' ? result : -result;
+    });
+  }, [rows, search, sort]);
   const totals = useMemo(() => filteredRows.reduce((acc, row) => ({
     cost: acc.cost + amount(row.TOTAL_COST),
     paid: acc.paid + amount(row.TOTAL_PAID),
@@ -207,6 +226,8 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
   }), { debit: 0, credit: 0 }), [details.transactions]);
   const customer = details.details;
   const selectedSrno = fmt(selected?.SRNO);
+  const statementCompanyName = fmt(customer.FULL_NAME || customer.COMPANY_NAME || customer.COMPANY_DTL || companySelection?.selected?.FULL_NAME || companySelection?.selected?.companyName || companySelection?.selected?.name || companySelection?.selected?.label || 'Customer Statement').trim();
+  const statementCompanyAddress = fmt(customer.COMPANY_ADDRESS || customer.CP_ADDRESS || customer.CPADDR || companySelection?.selected?.ADDRESS || companySelection?.selected?.address).trim();
 
   async function submitFollowUp(event) {
     event?.preventDefault();
@@ -215,20 +236,25 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
     if (!selectedSrno) return setError('Select a customer first.');
     if (!remark.trim()) return setError('Please enter a follow-up remark.');
     if (!validIsoDate(followDate)) return setError('Please select a valid follow-up date.');
-    if (!window.confirm('Are you sure you want to update this follow-up remark?')) return;
+    if (!await confirmAction('Are you sure you want to update this follow-up remark?')) return;
     savingRef.current = true;
     setSaving(true);
     setError('');
     setNotice('');
+    const closeLoading = showLoadingAlert('Updating follow-up...');
     try {
-      const result = await saveFollowUp(cp, selectedSrno, remark.trim(), followDate);
+      const result = await saveFollowUp(selectedSrno, remark.trim(), followDate);
       if (!activeRef.current) return;
       setRemark('');
-      await Promise.all([loadCustomerDetails(selected, { preserveRemark: true }), refreshRows()]);
+      await Promise.all([
+        loadCustomerDetails(selected, { preserveRemark: true, preserveData: true }),
+        refreshRows({ preserveRows: true })
+      ]);
       if (activeRef.current) setNotice(result?.message || 'Remark updated successfully.');
     } catch (requestError) {
       if (activeRef.current) setError(requestError.message || 'Unable to save follow-up.');
     } finally {
+      closeLoading();
       savingRef.current = false;
       if (activeRef.current) setSaving(false);
     }
@@ -275,6 +301,17 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
     [['Taluka', customer.TALUKA], ['District', customer.DISTRICT], ['Agr.Date', iso(customer.AGREEMENT_DATE) || fmt(customer.AGREEMENT_DATE)]],
     [['Executive', customer.EXECUTIVE_DTL], ['EMI Amount', customer.EMI_AMT], ['Last Date', date(customer.LAST_DATE)]]
   ] : [];
+  function toggleSort(key) {
+    setSort(current => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }));
+  }
+  function sortableHeader(label, key, className = '') {
+    const active = sort.key === key;
+    return <th scope="col" className={className} aria-sort={active ? sort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}>
+      <button type="button" className={`fu-sort ${className}`} onClick={() => toggleSort(key)} title={`Sort ${label}`}>
+        {label}<i aria-hidden="true" className={active ? (sort.direction === 'asc' ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line') : 'ri-arrow-up-down-line'} />
+      </button>
+    </th>;
+  }
 
   return (
     <div className="page-content fu-page">
@@ -303,6 +340,9 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
         .fu-page .fu-table{margin:0;--bs-table-bg:transparent;font-size:12px}
         .fu-page .fu-table th,.fu-page .fu-table td{padding:10px 12px;vertical-align:middle;border-color:var(--fu-border)}
         .fu-page .fu-table thead th{font-size:11px;font-weight:650;white-space:nowrap;background:var(--fu-subtle);position:sticky;top:0;z-index:1}
+        .fu-page .fu-sort{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;white-space:nowrap;cursor:pointer}
+        .fu-page .fu-sort:focus-visible{outline:2px solid var(--fu-primary);outline-offset:2px}
+        .fu-page .fu-sort.text-end{justify-content:flex-end;width:100%}
         .fu-page .fu-list-table{min-width:940px}
         .fu-page .fu-ledger-table{min-width:760px}
         .fu-page .fu-table tfoot td{background:var(--fu-subtle);font-weight:700}
@@ -332,9 +372,10 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
         .fu-page .fu-customer-box h3{font-size:15px;margin:0 0 10px}
         .fu-page .fu-customer-box small{display:block;color:var(--fu-muted);font-size:11px}
         .fu-page .fu-history-scroll{max-height:340px;overflow:auto}
-        .fu-page .fu-history-item{padding:12px 0;border-bottom:1px solid var(--fu-border);overflow-wrap:anywhere}
-        .fu-page .fu-history-item:first-child{padding-top:0}.fu-page .fu-history-item:last-child{border:0;padding-bottom:0}
-        .fu-page .fu-history-item p{margin:4px 0 0;white-space:pre-wrap;font-size:13px}
+        .fu-page .fu-history-item{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:7px 6px 7px 16px;margin-left:5px;border-left:2px solid var(--fu-border);overflow-wrap:anywhere}
+        .fu-page .fu-history-item:before{content:'';position:absolute;left:-5px;top:50%;width:8px;height:8px;border-radius:50%;background:var(--fu-primary);transform:translateY(-50%)}
+        .fu-page .fu-history-item .fu-subtitle{flex:0 0 92px;white-space:nowrap;font-size:11px}
+        .fu-page .fu-history-item p{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
         .fu-page .fu-calendar{position:relative;min-width:42px;display:flex;align-items:center;justify-content:center;overflow:hidden}
         .fu-page .fu-calendar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
         .fu-page .fu-calendar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -343,14 +384,14 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
         @media(max-width:1100px){.fu-page .fu-grid{grid-template-columns:minmax(0,1fr)}.fu-page .fu-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:650px){.fu-page .fu-filter-grid,.fu-page .fu-side{grid-template-columns:minmax(0,1fr)}.fu-page .fu-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fu-page .fu-stat{padding:10px;gap:8px}.fu-page .fu-stat-icon{display:none}.fu-page .fu-card>.card-header,.fu-page .fu-card>.card-body{padding:12px}.fu-page .fu-heading h1{font-size:19px}.fu-page .fu-search{width:100%}}
 
-        .fu-page .fu-grid{grid-template-columns:minmax(0,2fr) minmax(300px,1fr);grid-template-areas:"list form" "statement history";align-items:stretch;gap:12px}
-        .fu-page .fu-list-panel{grid-area:list;overflow:hidden}.fu-page .fu-form-panel{grid-area:form}.fu-page .fu-statement-panel{grid-area:statement}.fu-page .fu-history-panel{grid-area:history}
+        .fu-page .fu-grid{grid-template-columns:minmax(0,2fr) minmax(300px,1fr);grid-template-areas:"list form" "statement form";align-items:stretch;gap:12px}
+        .fu-page .fu-list-panel{grid-area:list;overflow:hidden}.fu-page .fu-form-panel{grid-area:form}.fu-page .fu-statement-panel{grid-area:statement}
         .fu-page .fu-container{gap:12px}.fu-page .fu-card>.card-header{padding:10px 12px}.fu-page .fu-card>.card-body{padding:12px}
         .fu-page .fu-list-scroll{max-height:330px}.fu-page .fu-list-table{min-width:760px}.fu-page .fu-table th,.fu-page .fu-table td{padding:6px 7px;font-size:11px}.fu-page .fu-list-table .fu-remark-cell{min-width:100px;max-width:190px}.fu-page .fu-name-cell{min-width:120px;max-width:190px}
         .fu-page .fu-stat{padding:8px 12px}.fu-page .fu-stat-icon{width:30px;height:30px}.fu-page .fu-stat-value{font-size:16px}.fu-page .fu-stat-label{margin-bottom:1px}
         .fu-page .fu-form-panel .card-header{border-top:3px solid var(--fu-primary);border-radius:10px 10px 0 0}.fu-page .fu-customer-box{padding:10px;margin-bottom:10px}.fu-page .fu-form-panel textarea{min-height:72px;resize:vertical}.fu-page .fu-form-panel .mb-3{margin-bottom:10px!important}
-        .fu-page .fu-statement-panel>.card-body{max-height:420px;overflow:auto}.fu-page .fu-field{padding:6px 9px}.fu-page .fu-company{padding:2px 4px 8px;margin-bottom:8px}.fu-page .fu-history-scroll{max-height:370px}.fu-page .fu-history-item{position:relative;padding:8px 8px 10px 16px;margin-left:5px;border-left:2px solid var(--fu-border);border-bottom:0}.fu-page .fu-history-item:before{content:'';position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--fu-primary)}.fu-page .fu-history-item:first-child{padding-top:8px}.fu-page .fu-history-item:last-child{border-left:2px solid var(--fu-border)}
-        @media(max-width:1000px){.fu-page .fu-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "form" "statement" "history"}.fu-page .fu-statement-panel>.card-body{max-height:none}}
+        .fu-page .fu-statement-panel>.card-body{max-height:420px;overflow:auto}.fu-page .fu-field{padding:6px 9px}.fu-page .fu-company{padding:2px 4px 8px;margin-bottom:8px}.fu-page .fu-history-scroll{max-height:370px}
+        @media(max-width:1000px){.fu-page .fu-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "form" "statement"}.fu-page .fu-statement-panel>.card-body{max-height:none}}
          .fu-legacy-statement{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #999;font:11px Arial,sans-serif;color:#222;background:#fff;margin:0 0 6px}.fu-legacy-statement col{width:16.6667%}.fu-legacy-statement td,.fu-legacy-statement th{border:0;border-bottom:1px solid #aaa;padding:2px 4px;line-height:1.25;text-align:left;vertical-align:middle;font-weight:400;overflow-wrap:anywhere;background:#fff}.fu-legacy-statement .fu-legacy-company{font-size:16px;font-weight:700;text-align:center;padding:3px}.fu-legacy-statement .fu-legacy-address{text-align:center;font-weight:600;font-size:11px}.fu-legacy-statement .fu-legacy-spacer{height:14px;padding:0}
         .fu-page .fu-statement-scroll{overflow-x:auto}.fu-page .fu-legacy-statement{min-width:650px}.fu-page .fu-ledger-table thead th{background:#9eb5c1;color:#fff}
       `}</style>
@@ -403,7 +444,7 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
           </div>
           <div className="fu-scroll fu-list-scroll" tabIndex={0} aria-label="Scrollable customer list">
             <table className="table table-hover fu-table fu-list-table">
-              <thead><tr><th scope="col">Follow-Up Date</th><th scope="col">Customer Name</th><th scope="col">Plot No.</th><th scope="col">Remark</th><th scope="col" className="fu-money">Total (₹)</th><th scope="col" className="fu-money">Paid (₹)</th><th scope="col" className="fu-money">Balance (₹)</th><th scope="col" className="text-center">Actions</th></tr></thead>
+              <thead><tr>{sortableHeader('Follow-Up Date', 'FOLLOW_DATE')}{sortableHeader('Customer Name', 'CUST_DTL')}{sortableHeader('Plot No.', 'PLOT_NO')}{sortableHeader('Remark', 'REMARK')}{sortableHeader('Total (₹)', 'TOTAL_COST', 'fu-money')}{sortableHeader('Paid (₹)', 'TOTAL_PAID', 'fu-money')}{sortableHeader('Balance (₹)', 'BALANCE', 'fu-money')}<th scope="col" className="text-center">Actions</th></tr></thead>
               <tbody>
                 {rowsLoading ? <tr><td colSpan={8}><div className="fu-empty" role="status"><span className="spinner-border spinner-border-sm me-2" />Loading follow-ups…</div></td></tr>
                   : rowsError ? <tr><td colSpan={8}><div className="fu-empty" role="alert">{rowsError}<div className="mt-2"><button type="button" className="btn btn-outline-primary btn-sm" onClick={refreshRows} disabled={saving}>Retry</button></div></div></td></tr>
@@ -441,8 +482,8 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
                     <table className="fu-legacy-statement" aria-label="Customer and property details">
                       <colgroup>{Array.from({ length: 6 }, (_, index) => <col key={index} />)}</colgroup>
                       <tbody>
-                        <tr><th colSpan={6} className="fu-legacy-company">{display(companySelection?.selected?.name || companySelection?.selected?.label || 'Customer Statement')}</th></tr>
-                        <tr><td colSpan={6} className="fu-legacy-address">{fmt(companySelection?.selected?.address)}</td></tr>
+                        <tr><th colSpan={6} className="fu-legacy-company">{statementCompanyName}</th></tr>
+                        <tr><td colSpan={6} className="fu-legacy-address">{statementCompanyAddress}</td></tr>
                         <tr aria-hidden="true"><td colSpan={6} className="fu-legacy-spacer" /></tr>
                         <tr><td colSpan={6}>Customer Name : <strong>{name}</strong></td></tr>
                         <tr><td colSpan={6}>Address : <strong>{fmt(customer.ADDR || customer.ADDRESS || selected.ADDR)}</strong></td></tr>
@@ -468,40 +509,38 @@ function FollowUpWorkspace({ cp, companySelection, permission }) {
           </section>
 
           <section className="card fu-card fu-form-panel" id="fu-followup-panel" ref={followupRef}>
-              <div className="card-header"><h2 className="fu-title">Follow-Up Details</h2><i className="ri-chat-3-line text-muted" aria-hidden="true" /></div>
-              <div className="card-body">
-                {!selected ? <div className="fu-empty"><i className="ri-user-follow-line" aria-hidden="true" />Select a customer to manage follow-ups.</div> : <>
-                  <div className="fu-customer-box"><h3>{name}</h3><div className="row g-2 small">
-                    <div className="col-6"><small>Contact No.</small>{display(customer.MOBILE_NO || selected.MOBILE_NO)}</div>
-                    <div className="col-6"><small>Plot No.</small>{display(customer.PLOT_NO || selected.PLOT_NO)}</div>
-                    <div className="col-12"><small>Optional Contact No.</small>{display(customer.OPTION_CONTACT_NO || selected.OPTION_CONTACT_NO)}</div>
-                  </div></div>
-                  {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
-                  {notice && <div className="alert alert-success py-2" role="status">{notice}</div>}
-                  {permission.canEdit ? <form onSubmit={submitFollowUp}>
-                    <div className="mb-3"><label className="form-label" htmlFor="fu-remark">Remark <span className="text-danger">*</span></label>
-                      <textarea ref={remarkRef} id="fu-remark" className="form-control" rows={3} maxLength={1000} placeholder="Enter discussion or follow-up notes…" value={remark} onChange={event => setRemark(event.target.value)} disabled={saving} required />
-                      <div className="text-end fu-subtitle mt-1">{remark.length}/1000</div>
-                    </div>
-                    <div className="mb-3"><label className="form-label" htmlFor="fu-date-text">Next Follow-Up Date <span className="text-danger">*</span></label>
-                      <div className="input-group"><input id="fu-date-text" type="text" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} className={`form-control${followDateText.length === 10 && !validIsoDate(followDate) ? ' is-invalid' : ''}`} value={followDateText} onChange={event => { const value = event.target.value; setFollowDateText(value); setFollowDate(/^\d{2}\/\d{2}\/\d{4}$/.test(value) ? iso(value) : ''); }} onBlur={() => { if (validIsoDate(followDate)) setFollowDateText(date(followDate)); }} disabled={saving} required />
-                        <span className="input-group-text fu-calendar" title="Open calendar"><i className="ri-calendar-line" aria-hidden="true" /><input type="date" aria-label="Calendar for Follow-Up Date" value={followDate} onClick={event => { try { event.currentTarget.showPicker?.(); } catch {} }} onChange={event => { setFollowDate(event.target.value); setFollowDateText(date(event.target.value)); }} disabled={saving} /></span>
-                      </div><div className="fu-subtitle mt-1">DD/MM/YYYY</div>
-                    </div>
-                    <button type="submit" className="btn btn-primary w-100" disabled={saving || detailsLoading || Boolean(detailsError)}>{saving ? <><span className="spinner-border spinner-border-sm me-2" />Saving…</> : <><i className="ri-save-line me-1" aria-hidden="true" />Save Follow-Up</>}</button>
-                  </form> : <div className="alert alert-info py-2 mb-0">View only: You do not have permission to add follow-ups.</div>}
-                </>}
+            <div className="card-header"><h2 className="fu-title">Customer Follow-Up</h2><i className="ri-chat-3-line text-muted" aria-hidden="true" /></div>
+            <div className="card-body">
+              {!selected ? <div className="fu-empty"><i className="ri-user-follow-line" aria-hidden="true" />Select a customer to manage follow-ups.</div> : <>
+                <div className="fu-customer-box"><h3>{name}</h3><div className="row g-2 small">
+                  <div className="col-6"><small>Contact No.</small>{display(customer.MOBILE_NO || selected.MOBILE_NO)}</div>
+                  <div className="col-6"><small>Plot No.</small>{display(customer.PLOT_NO || selected.PLOT_NO)}</div>
+                  <div className="col-12"><small>Optional Contact No.</small>{display(customer.OPTION_CONTACT_NO || selected.OPTION_CONTACT_NO)}</div>
+                </div></div>
+                {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+                
+                {permission.canEdit ? <form onSubmit={submitFollowUp}>
+                  <div className="mb-3"><label className="form-label" htmlFor="fu-remark">Remark <span className="text-danger">*</span></label>
+                    <textarea ref={remarkRef} id="fu-remark" className="form-control" rows={3} maxLength={1000} placeholder="Enter discussion or follow-up notes…" value={remark} onChange={event => setRemark(event.target.value)} disabled={saving} required />
+                    <div className="text-end fu-subtitle mt-1">{remark.length}/1000</div>
+                  </div>
+                  <div className="mb-3"><label className="form-label" htmlFor="fu-date-text">Next Follow-Up Date <span className="text-danger">*</span></label>
+                    <div className="input-group"><input id="fu-date-text" type="text" inputMode="numeric" placeholder="DD/MM/YYYY" maxLength={10} className={`form-control${followDateText.length === 10 && !validIsoDate(followDate) ? ' is-invalid' : ''}`} value={followDateText} onChange={event => { const value = event.target.value; setFollowDateText(value); setFollowDate(/^\d{2}\/\d{2}\/\d{4}$/.test(value) ? iso(value) : ''); }} onBlur={() => { if (validIsoDate(followDate)) setFollowDateText(date(followDate)); }} disabled={saving} required />
+                      <span className="input-group-text fu-calendar" title="Open calendar"><i className="ri-calendar-line" aria-hidden="true" /><input type="date" aria-label="Calendar for Follow-Up Date" value={followDate} onClick={event => { try { event.currentTarget.showPicker?.(); } catch {} }} onChange={event => { setFollowDate(event.target.value); setFollowDateText(date(event.target.value)); }} disabled={saving} /></span>
+                    </div><div className="fu-subtitle mt-1">DD/MM/YYYY</div>
+                  </div>
+                  <button type="submit" className="btn btn-primary w-100" disabled={saving || detailsLoading || Boolean(detailsError)}>{saving ? <><span className="spinner-border spinner-border-sm me-2" />Submitting…</> : <><i className="ri-save-line me-1" aria-hidden="true" />Save Follow-Up</>}</button>
+                </form> : <div className="alert alert-info py-2 mb-0">View only: You do not have permission to add follow-ups.</div>}
+              </>}
+              <div className="fu-history-panel mt-3 pt-3 border-top" aria-busy={detailsLoading}>
+                <div className="d-flex align-items-center justify-content-between gap-2 mb-2"><h3 className="fu-title">Follow-Up History ({detailsLoading || detailsError ? '—' : details.history.length})</h3></div>
+                {!selected ? <div className="fu-empty">Select a customer to load history.</div> : detailsLoading ? <div className="fu-empty" role="status"><span className="spinner-border spinner-border-sm me-2" />Loading history…</div> : detailsError ? <div className="text-muted small">History could not be loaded. Retry from the statement panel.</div> : details.history.length ? <div className="fu-history-scroll" tabIndex={0} aria-label="Scrollable follow-up history">{details.history.map((item, index) => <article key={`${fmt(item.TDATE)}-${index}`} className="fu-history-item"><div className="fu-subtitle"><i className="ri-calendar-event-line me-1" aria-hidden="true" />{display(date(item.TDATE))}</div><p title={fmt(item.REMARK)}>{display(item.REMARK)}</p></article>)}</div> : <div className="fu-empty">No follow-up history found.</div>}
               </div>
-            </section>
-            <section className="card fu-card fu-history-panel" aria-busy={detailsLoading}>
-              <div className="card-header"><h2 className="fu-title">Follow-Up History</h2><span className="fu-subtitle">{detailsLoading || detailsError ? '—' : `${details.history.length} records`}</span></div>
-              <div className="card-body">
-                {!selected ? <div className="fu-empty">Select a customer to load history.</div> : detailsLoading ? <div className="fu-empty" role="status"><span className="spinner-border spinner-border-sm me-2" />Loading history…</div> : detailsError ? <div className="text-muted small">History could not be loaded. Retry from the statement panel.</div> : details.history.length ? <div className="fu-history-scroll" tabIndex={0} aria-label="Scrollable follow-up history">{details.history.map((item, index) => <article key={`${fmt(item.TDATE)}-${index}`} className="fu-history-item"><div className="fu-subtitle"><i className="ri-calendar-event-line me-1" aria-hidden="true" />{display(date(item.TDATE))}</div><p>{display(item.REMARK)}</p></article>)}</div> : <div className="fu-empty">No follow-up history found.</div>}
-              </div>
-            </section>
+            </div>
+          </section>
         </div>
       </div>
-      <PaymentReceiptModal open={Boolean(receiptSrno)} cpCode={cp} srno={receiptSrno} statement={customer} plot={selected || {}} logoUrl={companySelection?.selected?.logo || ''} companyName={companySelection?.selected?.name || companySelection?.selected?.label || ''} companyAddress={companySelection?.selected?.address || ''} onClose={() => setReceiptSrno('')} />
+      <PaymentReceiptModal open={Boolean(receiptSrno)} cpCode={cp} srno={receiptSrno} statement={customer} plot={selected || {}} logoUrl={companySelection?.selected?.LOGO || companySelection?.selected?.logo || ''} companyName={statementCompanyName} companyAddress={statementCompanyAddress} onClose={() => setReceiptSrno('')} />
     </div>
   );
 }

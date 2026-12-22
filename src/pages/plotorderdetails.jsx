@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { createPortal } from 'react-dom';
-import AggrementFormat from '../components/AggrementFormat.jsx';
+import AggrementFormat from '../sacchiAggrement/AggrementFormat.jsx';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { getPlotOrderDetailsPageData } from '../services/sacchidanandApi.js';
@@ -38,9 +39,40 @@ const initialFilters = () => { const d = today(); return { projectCode: '0', typ
 const apiFilters = filters => ({ ...filters, fdate: dateIso(filters.fdate), tdate: dateIso(filters.tdate) });
 const headers = ['Sr/No', 'Entry Date', 'Customer', 'Mobile No', 'Project', 'Plot No [Project Code]', 'Type'];
 const reportRow = (row, index) => [text(row.SRNOXT) || String(index + 1), dateDisplay(row.REG_DATE), text(row.NAME_DTL), text(row.MOBILE_NO), text(row.PROJECT_NAME), text(row.PLOT_NO), typeParts(row.TTYPE).label];
-const safeCell = value => /^[\s\u0000-\u001f]*[=+@-]/.test(text(value)) ? "'" + text(value) : text(value);
-const escapeHtml = value => text(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const download = (blob, filename) => { const href = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = href; link.download = filename; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(href), 1000); };
+const str = v => String(v ?? '');
+const html = v => str(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe = v => typeof v === 'number' ? String(v) : (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(str(v)) ? "'" : '') + str(v);
+function companyName(selection, code) {
+  const selected = selection?.selected || {};
+  const name = code === '0' ? import.meta.env.VITE_PROJECT_NAME : [selected.name, selected.companyName, selected.COMPANY_NAME, selected.CPNAME, selected.cpName, selected.label, selected.NAME].find(v => str(v).trim() && !/^all\s+compan/i.test(str(v).trim()));
+  if (!str(name).trim() || /^all\s+compan/i.test(str(name).trim())) throw new Error('Company name is unavailable in the current selection.');
+  return str(name).trim();
+}
+function brandedDownload(data, filename, type) {
+  const href=URL.createObjectURL(new Blob([data],{type})); const a=document.createElement('a'); a.href=href;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
+}
+async function exportBranded(type, {company,title,filters,headers,records,totals,numeric=[]}) {
+  const date=new Date().toLocaleDateString('en-GB');
+  const meta=[[company],[title],[`Filters: ${filters}`],[`Generated: ${date} | Records: ${records.length}`]];
+  const data=[...meta,headers,...records,...(totals?[totals]:[])];
+  const widths=headers.map((h,i)=>Math.min(38,Math.max(10,str(h).length+2,...records.slice(0,200).map(r=>str(r[i]).length+2))));
+  const landscape=widths.reduce((a,b)=>a+b,0)>105;
+  const filename=`${company}-${title}`.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_');
+  if(type==='Copy') return navigator.clipboard.writeText(data.map(r=>r.map(v=>safe(v).replace(/[\t\r\n]/g,' ')).join('\t')).join('\n'));
+  if(type==='Export CSV') return brandedDownload('\uFEFF'+data.map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),filename+'.csv','text/csv;charset=utf-8');
+  if(type==='Excel') {
+    const {default: ExcelJS}=await import('exceljs'); const book=new ExcelJS.Workbook();const sheet=book.addWorksheet('Report',{pageSetup:{paperSize:9,orientation:landscape?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'5:5'}});
+    sheet.addRows(data); widths.forEach((w,i)=>sheet.getColumn(i+1).width=w);
+    for(let i=1;i<=4;i++){sheet.mergeCells(i,1,i,headers.length);sheet.getRow(i).font={bold:i<=2,size:i===1?18:12};}
+    sheet.getRow(5).font={bold:true,color:{argb:'FFFFFFFF'}};sheet.getRow(5).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF405189'}};
+    for(let i=5;i<=sheet.rowCount;i++) for(let j=1;j<=headers.length;j++){const c=sheet.getCell(i,j);c.border={top:{style:'thin',color:{argb:'FFDDE2E8'}},bottom:{style:'thin',color:{argb:'FFDDE2E8'}},left:{style:'thin',color:{argb:'FFDDE2E8'}},right:{style:'thin',color:{argb:'FFDDE2E8'}}};if(i>5&&numeric.includes(j-1)&&typeof c.value==='number')c.numFmt='#,##0.######';}
+    if(totals)sheet.getRow(sheet.rowCount).font={bold:true};sheet.views=[{state:'frozen',ySplit:5}];return brandedDownload(await book.xlsx.writeBuffer(),filename+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+  const win=window.open('','_blank');if(!win)throw new Error('Allow pop-ups to print the report.');win.opener=null;
+  const font=Math.min(44,Math.max(5,(landscape?650:440)/Math.max(1,company.length)));
+  const row=(r,tag='td')=>'<tr>'+r.map((v,i)=>`<${tag} ${numeric.includes(i)?'class="num"':''}>${html(typeof v==='number'?v.toLocaleString('en-IN',{maximumFractionDigits:6}):v)}</${tag}>`).join('')+'</tr>';
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${html(title)}</title><style>@page{size:A4 ${landscape?'landscape':'portrait'};margin:12mm}body{font:11px Arial;margin:0;color:#222}h1{font-size:20px;margin:0}h2{font-size:15px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #bbb;padding:4px;overflow-wrap:anywhere}th{background:#eef1f5}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.num{text-align:right}.marks{display:none}@media print{.marks{display:block;position:fixed;inset:0;pointer-events:none;z-index:10}.mark{position:absolute;left:50%;transform:translate(-50%,-50%) rotate(-30deg);white-space:nowrap;color:#000;opacity:.07;font:bold ${font}px Arial;print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><div class="marks">${[20,50,80].map(y=>`<div class="mark" style="top:${y}%">${html(company)}</div>`).join('')}</div><h1>${html(company)}</h1><h2>${html(title)}</h2><p>${html(meta[2][0])}<br>${html(meta[3][0])}</p><table><thead>${row(headers,'th')}</thead><tbody>${records.map(r=>row(r)).join('')}${totals?row(totals,'th'):''}</tbody></table></body></html>`);win.document.close();win.focus();win.print();
+}
 
 function EditableDate({ id, value, onChange }) {
   return <div className="input-group input-group-sm sor-date"><input id={id} className={`form-control${value.length >= 10 && !dateIso(value) ? ' is-invalid' : ''}`} type="text" inputMode="numeric" autoComplete="off" placeholder="DD/MM/YYYY" maxLength={10} value={value} onChange={event => onChange(event.target.value)} onBlur={() => { if (dateIso(value)) onChange(dateDisplay(value)); }}/><span className="input-group-text sor-calendar position-relative" title="Open calendar"><i className="ri-calendar-line" aria-hidden="true"/><input type="date" aria-label={`Calendar for ${id.includes('from') ? 'From Date' : 'To Date'}`} value={dateIso(value)} onClick={event => { try { event.currentTarget.showPicker?.(); } catch {} }} onChange={event => onChange(dateDisplay(event.target.value))}/></span></div>;
@@ -57,48 +89,59 @@ const styles = `
 `;
 
 export default function PlotorderdetailsPage({ companySelection, menuList = [] }) {
-  const cpCode = Number(companySelection?.selected?.code) > 0 ? text(companySelection.selected.code) : '';
+  const selectedCompanyCode = text(companySelection?.selected?.code);
+  const cpCode = selectedCompanyCode === '0' ? '0' : Number(selectedCompanyCode) > 0 ? selectedCompanyCode : '';
   const permission = getPagePermission(menuList, menuId);
   const [projects, setProjects] = useState([]);
-  const [rows, setRows] = useState([]);
+  const [loaded, setLoaded] = useState(null);
+  const [sort, setSort] = useState(null);
   const [filters, setFilters] = useState(initialFilters);
   const [applied, setApplied] = useState(() => apiFilters(initialFilters()));
   const [agreement, setAgreement] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
   const [tableSearch, setTableSearch] = useState('');
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
 
+  const requestKey = JSON.stringify([cpCode, applied, permission.canView]);
+  const rows = loaded?.key === requestKey && permission.canView ? loaded.rows : [];
   useEffect(() => {
-    if (!cpCode || !permission.canView) { setRows([]); setProjects([]); setLoading(false); return undefined; }
+    if (!cpCode || !permission.canView) { setLoaded(null); setProjects([]); setLoading(false); return undefined; }
     const controller = new AbortController();
-    setLoading(true); setError(''); setRows([]); setPage(1); setAgreement(null);
+    setLoading(true); setError(''); setLoaded(null); setPage(1); setAgreement(null);
     getPlotOrderDetailsPageData(cpCode, applied, controller.signal).then(result => {
       if (controller.signal.aborted) return;
       setProjects(result.projects.map(normalize));
-      setRows(result.rows.map(normalize));
-    }).catch(err => { if (!controller.signal.aborted) { setRows([]); setError(err.message); } })
+      setLoaded({key: requestKey, rows: result.rows.map(normalize).map((row, index) => ({...row, SRNOXT: text(row.SRNOXT) || String(index + 1)}))});
+    }).catch(err => { if (!controller.signal.aborted) { setLoaded(null); setError(err.message); } })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [cpCode, permission.canView, applied]);
+  }, [cpCode, permission.canView, applied, requestKey]);
 
   const projectOptions = useMemo(() => [{ value: '0', label: 'All Projects' }, ...projects.map(project => ({ value: text(project.PROJECT_CODE), label: text(project.NAME || project.PROJECT_NAME || project.PROJECT_CODE) }))], [projects]);
   const filteredRows = useMemo(() => {
     const terms = tableSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return terms.length ? rows.filter((row, index) => { const source = reportRow(row, index).join(' ').toLowerCase(); return terms.every(term => source.includes(term)); }) : rows;
-  }, [rows, tableSearch]);
-  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+    const matching = terms.length ? rows.filter((row, index) => { const source = reportRow(row, index).join(' ').toLowerCase(); return terms.every(term => source.includes(term)); }) : rows;
+    if (!sort) return matching;
+    return [...matching].sort((a,b) => {
+      let x = reportRow(a,0)[sort.index], y = reportRow(b,0)[sort.index];
+      if (sort.index === 1) { x = dateIso(x); y = dateIso(y); }
+      return sort.direction * x.localeCompare(y, 'en-IN', {numeric: true, sensitivity: 'base'});
+    });
+  }, [rows, tableSearch, sort]);
+  const effectiveSize = pageSize === 0 ? Math.max(1, filteredRows.length) : pageSize;
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / effectiveSize));
   const currentPage = Math.min(page, pageCount);
   const firstPage = Math.floor((currentPage - 1) / 10) * 10 + 1;
   const lastPage = Math.min(firstPage + 9, pageCount);
   const pageNumbers = Array.from({ length: lastPage - firstPage + 1 }, (_, index) => firstPage + index);
-  const start = (currentPage - 1) * pageSize;
-  const visibleRows = filteredRows.slice(start, start + pageSize);
-  const records = () => filteredRows.map(reportRow);
-  const exportDisabled = loading || exporting || !filteredRows.length;
+  const start = (currentPage - 1) * effectiveSize;
+  const visibleRows = filteredRows.slice(start, start + effectiveSize);
+  const exportDisabled = loading || exporting || !filteredRows.length || loaded?.key !== requestKey;
+  function changeSort(index) { setSort(previous => ({index, direction: previous?.index === index ? -previous.direction : 1})); setPage(1); }
   function search(event) {
     event.preventDefault(); setError(''); setNotice('');
     const next = apiFilters(filters);
@@ -107,50 +150,23 @@ export default function PlotorderdetailsPage({ companySelection, menuList = [] }
     setFilters(current => ({ ...current, fdate: dateDisplay(next.fdate), tdate: dateDisplay(next.tdate) }));
     setTableSearch(''); setPage(1); setApplied(next);
   }
-  function exportCsv() {
-    const csv = [headers, ...records()].map(line => line.map(value => `"${safeCell(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    download(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), 'sale-order-report.csv');
-  }
-  async function copyReport() {
-    setError(''); setNotice('');
-    const all = records();
-    const content = [headers, ...all].map(line => line.map(value => safeCell(value).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\r\n');
-    try {
-      try { if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable'); await navigator.clipboard.writeText(content); }
-      catch { const input = document.createElement('textarea'); input.value = content; input.style.cssText = 'position:fixed;left:-9999px;top:0'; input.readOnly = true; document.body.appendChild(input); try { input.select(); if (!document.execCommand('copy')) throw new Error('Clipboard access denied.'); } finally { input.remove(); } }
-      setNotice(`${all.length} records copied.`);
-    } catch (err) { setError(err.message || 'Unable to copy report.'); }
-  }
-  async function exportExcel() {
+  async function runExport(type) {
+    if (exportDisabled || !permission.canView) return;
     setError(''); setNotice(''); setExporting(true);
-    const all = records();
     try {
-      const { default: ExcelJS } = await import('exceljs');
-      const workbook = new ExcelJS.Workbook();
-      const sheet = workbook.addWorksheet('Sale Order Report', { views: [{ state: 'frozen', ySplit: 1 }] });
-      sheet.addRow(headers); sheet.addRows(all);
-      [9, 17, 44, 18, 28, 26, 26].forEach((width, index) => { sheet.getColumn(index + 1).width = width; });
-      sheet.getRow(1).eachCell(cell => { cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF405189' } }; });
-      sheet.getRow(1).height = 24; sheet.autoFilter = 'A1:G1'; sheet.getColumn(4).numFmt = '@';
-      sheet.eachRow(row => { row.alignment = { vertical: 'middle', wrapText: true }; });
-      const buffer = await workbook.xlsx.writeBuffer();
-      download(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'sale-order-report.xlsx');
-    } catch (err) { setError(err.message || 'Unable to export Excel.'); }
+      const company = companyName(companySelection, cpCode);
+      const project = projectOptions.find(option => option.value === applied.projectCode)?.label || applied.projectCode;
+      const exportHeaders = headers.filter((_, index) => index !== 3);
+      const records = filteredRows.map((row,index) => reportRow(row,index).filter((_, column) => column !== 3));
+      await exportBranded(type, {company, title:'Sale Order Report', headers:exportHeaders, records,
+        filters: `${dateDisplay(applied.fdate)} to ${dateDisplay(applied.tdate)} | Project: ${project} | Type: ${applied.type} | Table search: ${tableSearch.trim() ? 'Applied' : 'None'}`});
+      if (type === 'Copy') setNotice(`${records.length} records copied.`);
+    } catch (err) { setError(err.message || 'Unable to export report.'); }
     finally { setExporting(false); }
-  }
-  function printReport() {
-    setError('');
-    const all = records(); const printWindow = window.open('', '_blank');
-    if (!printWindow) return setError('Allow pop-ups to print the report.');
-    const heading = headers.map(value => `<th>${escapeHtml(value)}</th>`).join('');
-    const body = all.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('');
-    printWindow.document.open();
-    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Sale Order Report</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#fff;color:#222;font:11px Arial,sans-serif}h2{margin:0 0 6px;font-size:19px}p{margin:0 0 12px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #aeb6c1;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e8edf6}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th:nth-child(1){width:5%}th:nth-child(2){width:11%}th:nth-child(3){width:25%}th:nth-child(4){width:13%}th:nth-child(5){width:16%}th:nth-child(6){width:17%}th:nth-child(7){width:13%}</style></head><body><h2>Sale Order Report</h2><p>${escapeHtml(dateDisplay(applied.fdate))} to ${escapeHtml(dateDisplay(applied.tdate))} · ${all.length} records</p><table><thead><tr>${heading}</tr></thead><tbody>${body}</tbody></table></body></html>`);
-    printWindow.document.close(); printWindow.focus(); printWindow.print();
   }
   const pageLink = (label, target, disabled, active = false, ariaLabel = label) => <li key={ariaLabel} className={`page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}`}><button type="button" className="page-link" aria-label={ariaLabel} aria-current={active ? 'page' : undefined} disabled={disabled} onClick={() => setPage(target)}>{label}</button></li>;
 
-  if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a specific company to view plot orders.</div></div></div>;
+  if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to view plot orders.</div></div></div>;
   return <div className="page-content sor-page"><style>{styles}</style><div className="container-fluid">
     {!permission.canView && <div className="alert alert-warning">{permission.found ? 'You do not have permission to view Plot Order Details.' : `Plot Order Details (menu ID ${menuId}) is not present in your login menu.`}</div>}
     {permission.canView && <>
@@ -162,14 +178,14 @@ export default function PlotorderdetailsPage({ companySelection, menuList = [] }
         <div className="col-3 col-md-2 col-lg-1 d-grid"><button type="submit" className="btn btn-primary btn-sm sor-search-button" title="Search" aria-label="Search" disabled={loading}><i className={loading ? 'ri-loader-4-line' : 'ri-search-line'} aria-hidden="true"/></button></div>
       </form></div></section>
       {error && <div className="alert alert-danger d-flex align-items-center justify-content-between gap-2 py-2" role="alert"><span>{error}</span><button type="button" className="btn-close m-0 flex-shrink-0" aria-label="Dismiss" onClick={() => setError('')}/></div>}
-      {notice && <div className="alert alert-success d-flex align-items-center justify-content-between gap-2 py-2" role="status"><span>{notice}</span><button type="button" className="btn-close m-0 flex-shrink-0" aria-label="Dismiss" onClick={() => setNotice('')}/></div>}
-      <section className="card"><div className="card-header d-flex align-items-center flex-wrap gap-2"><h5 className="card-title mb-0 flex-grow-1"><i className="ri-file-list-3-line text-primary me-2" aria-hidden="true"/>Sale Order Report <span className="text-muted fs-12 fw-normal">({filteredRows.length} records)</span></h5><div className="d-flex gap-2 flex-wrap"><button type="button" className="btn btn-soft-secondary btn-sm" onClick={copyReport} disabled={exportDisabled}><i className="ri-file-copy-line me-1" aria-hidden="true"/>Copy</button><button type="button" className="btn btn-soft-success btn-sm" onClick={exportExcel} disabled={exportDisabled}><i className="ri-file-excel-2-line me-1" aria-hidden="true"/>Excel</button><button type="button" className="btn btn-soft-secondary btn-sm" onClick={exportCsv} disabled={exportDisabled}>Export CSV</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={printReport} disabled={exportDisabled}><i className="ri-printer-line me-1" aria-hidden="true"/>Print</button></div></div>
+      
+      <section className="card"><div className="card-header d-flex align-items-center flex-wrap gap-2"><h5 className="card-title mb-0 flex-grow-1"><i className="ri-file-list-3-line text-primary me-2" aria-hidden="true"/>Sale Order Report <span className="text-muted fs-12 fw-normal">({filteredRows.length} records)</span></h5><div className="d-flex gap-2 flex-wrap"><button type="button" className="btn btn-soft-secondary btn-sm" onClick={() => runExport('Copy')} disabled={exportDisabled}><i className="ri-file-copy-line me-1" aria-hidden="true"/>Copy</button><button type="button" className="btn btn-soft-success btn-sm" onClick={() => runExport('Excel')} disabled={exportDisabled}><i className="ri-file-excel-2-line me-1" aria-hidden="true"/>Excel</button><button type="button" className="btn btn-soft-secondary btn-sm" onClick={() => runExport('Export CSV')} disabled={exportDisabled}>Export CSV</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => runExport('Print')} disabled={exportDisabled}><i className="ri-printer-line me-1" aria-hidden="true"/>Print</button></div></div>
       <div className="card-body"><div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
         <div className="d-flex align-items-center flex-wrap gap-3">
           <div className="position-relative" style={{width:'260px',maxWidth:'100%'}}><i className="ri-search-line position-absolute text-muted" style={{left:10,top:'50%',transform:'translateY(-50%)',pointerEvents:'none'}} aria-hidden="true"/><input type="search" className="form-control form-control-sm" style={{paddingLeft:32}} aria-label="Search sale order table" placeholder="Search table..." value={tableSearch} onChange={event => { setTableSearch(event.target.value); setPage(1); }}/></div>
-          <div className="d-flex align-items-center gap-2 flex-shrink-0"><label className="small text-muted text-nowrap mb-0" htmlFor="sale-order-page-size">Rows per page</label><select id="sale-order-page-size" className="form-select form-select-sm w-auto" style={{minWidth:75}} value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}>{[10,25,50,100].map(size => <option key={size} value={size}>{size}</option>)}</select></div>
-        </div><span className="small text-muted text-nowrap">Showing {filteredRows.length ? start + 1 : 0}–{Math.min(start + pageSize, filteredRows.length)} of {filteredRows.length} entries{filteredRows.length !== rows.length ? ` (filtered from ${rows.length})` : ''}</span></div>
-        <div className="table-responsive"><table className="table table-sm table-bordered table-striped table-hover align-middle mb-0 sor-table"><thead className="table-light"><tr>{headers.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{visibleRows.map((row, index) => {
+          <div className="d-flex align-items-center gap-2 flex-shrink-0"><label className="small text-muted text-nowrap mb-0" htmlFor="sale-order-page-size">Rows per page</label><select id="sale-order-page-size" className="form-select form-select-sm w-auto" style={{minWidth:75}} value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}>{[10,25,50,100,0].map(size => <option key={size} value={size}>{size || 'All'}</option>)}</select></div>
+        </div><span className="small text-muted text-nowrap">Showing {filteredRows.length ? start + 1 : 0}–{Math.min(start + effectiveSize, filteredRows.length)} of {filteredRows.length} entries{filteredRows.length !== rows.length ? ` (filtered from ${rows.length})` : ''}</span></div>
+        <div className="table-responsive"><table className="table table-sm table-bordered table-striped table-hover align-middle mb-0 sor-table"><thead className="table-light"><tr>{headers.map((label,index) => <th key={label} scope="col" aria-sort={sort?.index === index ? (sort.direction === 1 ? 'ascending' : 'descending') : 'none'}><button type="button" className="btn btn-link text-reset p-0 text-decoration-none fw-semibold" style={{fontSize:'inherit'}} onClick={() => changeSort(index)}>{label} <i className={sort?.index === index ? (sort.direction === 1 ? 'ri-arrow-up-line' : 'ri-arrow-down-line') : 'ri-arrow-up-down-line'} aria-hidden="true"/></button></th>)}</tr></thead><tbody>{visibleRows.map((row, index) => {
           const status = typeParts(row.TTYPE);
           const cancelled = ['2', '3'].includes(text(row.PURCHASE_CODE)) || /^cancelled/i.test(status.label);
           return <tr key={`${text(row.SRNO)}-${start + index}`}>{reportRow(row, start + index).slice(0,6).map((value, i) => <td key={i}>{value}</td>)}<td>{cancelled ? <span className="badge bg-danger-subtle text-danger">{status.label}</span> : <div className="d-flex align-items-start flex-column gap-1"><button type="button" className={`btn btn-sm btn-soft-${status.style} text-nowrap`} title={`View ${status.formatType}`} disabled={!text(row.SRNO).trim()} onClick={() => setAgreement({ SRNO: text(row.SRNO).trim(), TTYPE: status.formatType })}><i className="ri-file-text-line me-1" aria-hidden="true"/>{status.formatType === 'Token/Agreement' ? 'Token' : status.formatType}</button>{status.label !== status.formatType && !/^token$/i.test(status.label) && <span className="small text-muted">{status.label}</span>}</div>}</td></tr>;
@@ -177,6 +193,6 @@ export default function PlotorderdetailsPage({ companySelection, menuList = [] }
         <nav className="d-flex justify-content-end mt-3" aria-label="Sale order report pages"><ul className="pagination pagination-sm flex-wrap mb-0">{pageLink('First', 1, currentPage === 1)}{pageLink('Prev', currentPage - 1, currentPage === 1)}{firstPage > 1 && pageLink('…', firstPage - 1, false, false, 'Previous 10 pages')}{pageNumbers.map(number => pageLink(number, number, false, currentPage === number, `Page ${number}`))}{lastPage < pageCount && pageLink('…', lastPage + 1, false, false, 'Next 10 pages')}{pageLink('Next', currentPage + 1, currentPage === pageCount)}{pageLink('Last', pageCount, currentPage === pageCount)}</ul></nav>
       </div></section>
     </>}
-    {agreement && permission.canView && cpCode && createPortal(<AggrementFormat key={`${cpCode}-${agreement.SRNO}-${agreement.TTYPE}`} cpCode={cpCode} srno={agreement.SRNO} formatType={agreement.TTYPE} onClose={() => setAgreement(null)}/>, document.body)}
+    {agreement && loaded?.key === requestKey && permission.canView && cpCode && createPortal(<AggrementFormat key={`${cpCode}-${agreement.SRNO}-${agreement.TTYPE}`} cpCode={cpCode} srno={agreement.SRNO} formatType={agreement.TTYPE} onClose={() => setAgreement(null)}/>, document.body)}
   </div></div>;
 }

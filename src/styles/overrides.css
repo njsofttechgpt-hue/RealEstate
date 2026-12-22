@@ -9,17 +9,151 @@ button, a { -webkit-tap-highlight-color: transparent; }
 /* VR01: show all original sidebar items in vertical mode; only horizontal mode uses More. */
 [data-layout="vertical"] .app-menu.navbar-menu .navbar-nav { display: flex; flex-direction: column; flex-wrap: nowrap; }
 [data-layout="vertical"] .app-menu.navbar-menu .nav-item { width: 100%; }
-[data-layout="vertical"] .app-menu.navbar-menu #scrollbar { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+[data-layout="vertical"] .app-menu.navbar-menu #scrollbar { height: calc(100vh - 70px); max-height: calc(100vh - 70px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+[data-layout="vertical"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 8px 16px !important; font-size: 13px; font-weight: 400; line-height: 1.35; }
+[data-layout="vertical"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > i:not(.vr03-parent-caret) { width: 18px; min-width: 18px; margin: 0; font-size: 16px; line-height: 1; }
+[data-layout="vertical"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > .vr03-parent-caret { margin-left: auto; font-size: 14px; }
+[data-layout="vertical"] .vr03-sacchi-menu #navbar-nav .vr03-submenu .nav-link { min-height: 34px; padding: 7px 14px 7px 43px; font-size: 12px; line-height: 1.35; }
 [data-layout="vertical"] .app-menu.navbar-menu .navbar-nav .menu-title { display: block; }
 [data-layout="horizontal"] .app-menu.navbar-menu .navbar-nav > .nav-item > .nav-link { white-space: nowrap; }
 [data-layout="horizontal"] .app-menu.navbar-menu .navbar-nav > .nav-item { flex-shrink: 0; }
+
+[data-layout="vertical"][data-sidebar-size="sm"] .sacchi-company-selector-small,
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .sacchi-company-selector-small { display: none !important; }
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link {
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0 !important;
+}
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > i:not(.vr03-parent-caret) {
+  flex: 0 0 22px;
+  width: 22px;
+  min-width: 22px;
+  font-size: 22px;
+}
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > .vr03-parent-caret,
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .menu-title { display: none !important; }
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item:hover > .menu-link {
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 8px 16px !important;
+}
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item:hover > .menu-link > i:not(.vr03-parent-caret) {
+  flex: 0 0 18px;
+  width: 18px;
+  min-width: 18px;
+  font-size: 18px;
+}
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item:hover > .menu-link > .vr03-parent-caret { display: inline-block; }
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .vr03-small-sidebar-flyout {
+  position: fixed !important;
+  min-width: 220px !important;
+  width: 220px !important;
+  padding: 5px 0;
+  background: var(--vz-secondary-bg, #fff) !important;
+  border: 1px solid var(--vz-border-color, #e9ebec);
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .14) !important;
+}
+[data-layout="vertical"][data-sidebar-size="sm"] .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .vr03-small-sidebar-flyout .nav-link {
+  min-height: 34px;
+  padding: 8px 14px !important;
+  font-size: 12px;
+}
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:not(:hover) .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link {
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0 !important;
+}
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:not(:hover) .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > i:not(.vr03-parent-caret) {
+  flex: 0 0 22px;
+  width: 22px;
+  min-width: 22px;
+  font-size: 22px;
+}
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:not(:hover) .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > .vr03-parent-caret,
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:not(:hover) .vr03-sacchi-menu #navbar-nav > .menu-title { display: none !important; }
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:hover .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link {
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 8px 16px !important;
+}
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:hover .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > i:not(.vr03-parent-caret) {
+  flex: 0 0 18px;
+  width: 18px;
+  min-width: 18px;
+  font-size: 18px;
+}
+[data-layout="vertical"][data-sidebar-size="sm-hover"] .app-menu:hover .vr03-sacchi-menu #navbar-nav > .vr03-nav-item > .menu-link > .vr03-parent-caret { display: inline-block; }
+
 #theme-settings-offcanvas input[name="data-layout"]:disabled + label { opacity: 0.5; cursor: not-allowed; }
+#theme-settings-offcanvas .col-4:has(> .form-check > #customizer-layout03),
+#theme-settings-offcanvas .col-4:has(> .form-check > #customizer-layout04),
+#theme-settings-offcanvas #sidebar-visibility,
+#theme-settings-offcanvas #layout-position,
+#theme-settings-offcanvas #sidebar-color,
+#theme-settings-offcanvas #sidebar-img,
+#theme-settings-offcanvas #preloader-menu,
+#theme-settings-offcanvas h6:has(+ p + .row input[name="data-topbar"]),
+#theme-settings-offcanvas h6:has(+ p + .row input[name="data-topbar"]) + p,
+#theme-settings-offcanvas .row:has(input[name="data-topbar"]),
+#theme-settings-offcanvas .offcanvas-footer { display: none !important; }
+
+html[data-page-topbar="hidden"] #page-topbar { display: none !important; }
+html[data-layout="horizontal"][data-page-topbar="hidden"] .app-menu.navbar-menu { margin-top: 0; }
+@media (min-width: 1024.1px) {
+  html[data-layout="horizontal"][data-page-topbar="hidden"] .page-content { margin-top: 0; }
+}
+html[data-layout="vertical"][data-page-topbar="hidden"] .main-content .page-content {
+  padding-top: 1.5rem;
+}
+#theme-settings-offcanvas .form-check:has(> #customizer-page-topbar) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--vz-border-color);
+  border-radius: 6px;
+  background: var(--vz-secondary-bg, #fff);
+}
+#theme-settings-offcanvas #customizer-page-topbar {
+  flex: 0 0 auto;
+  float: none;
+  width: 2em;
+  height: 1em;
+  margin: 0;
+  cursor: pointer;
+}
+#theme-settings-offcanvas label[for="customizer-page-topbar"] {
+  margin: 0;
+  color: var(--vz-body-color);
+  font-size: .8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#page-topbar .topbar-head-dropdown:has(> button > .bx-category-alt) { display: none !important; }
+#notificationDropdown .topbar-badge { display: none !important; }
+#notificationDropdown > .dropdown-menu > * { display: none !important; }
+#notificationDropdown > .dropdown-menu::after {
+  align-items: center;
+  color: var(--vz-secondary-color, #878a99);
+  content: "No notifications";
+  display: flex;
+  font-size: 13px;
+  justify-content: center;
+  min-height: 100px;
+  padding: 20px;
+  text-align: center;
+}
+
 @media (max-width: 1023.98px) {
   [data-layout="vertical"] body.react-nav-open .app-menu.navbar-menu { display: block !important; margin-left: 0 !important; }
   [data-layout="vertical"] body.react-nav-open .vertical-overlay { display: block !important; }
   [data-layout="horizontal"] body.react-nav-open .app-menu.navbar-menu { display: block !important; }
 }
-
 /* Sacchidanand branding in both Velzon layout types. */
 .navbar-brand-box .logo-lg img, .horizontal-logo .logo-lg img { max-width: 190px; width: auto; max-height: 48px; object-fit: contain; }
 .navbar-brand-box .logo-sm img, .horizontal-logo .logo-sm img { max-width: 40px; width: auto; max-height: 34px; object-fit: contain; }

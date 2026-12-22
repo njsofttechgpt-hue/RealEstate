@@ -1,8 +1,35 @@
-import TemporaryMenuPage from './TemporaryMenuPage.jsx';
-
-// Sacchidanand API menu ID 31; source MVC action: /Report/FranchiseCommission
-// This route is local React only. Replace this component's body when implementing this module.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
+import { ReportDateField, reportDateToIso, displayReportDate, todayReportIso } from '../components/ReportDateField.jsx';
+import { getPagePermission } from '../services/pagePermission.js';
+import { getFranchiseCommissionStatement } from '../services/sacchidanandApi.js';
+import { amount, companyMetadata, copyReport, exportCsv, exportExcel, money, normalizeRows, projectNameFromRows, sortReportRows, text } from './franchiseReportUtils.js';
+import FranchiseReportToolbar from './FranchiseReportToolbar.jsx';
+import ReportTableHeader from './ReportTableHeader.jsx';
+import { FranchiseSheet, printFranchiseSheet } from './FranchiseReportSheet.jsx';
 export const menuId = 31;
-export default function FranchisecommissionPage() {
-  return <TemporaryMenuPage menuId={menuId} />;
+export default function FranchisecommissionPage({ companySelection, menuList = [] }) {
+ const cpCode = text(companySelection?.selected?.code), {canView} = getPagePermission(menuList, menuId), allowed = Boolean(cpCode && canView), meta = companyMetadata(companySelection);
+ const [fdate,setFdate]=useState(todayReportIso),[tdate,setTdate]=useState(todayReportIso),[report,setReport]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useToastState('', 'error'),[actionError,setActionError]=useToastState('', 'error'),[exporting,setExporting]=useState(false),[tableSearch,setTableSearch]=useState(''),[sort,setSort]=useState({key:'',direction:''});
+ const request=useRef(0),active=useRef(null),sheetRef=useRef(null),rows=report?.rows||[],columns=report?.columns||[];
+ const filteredRows=useMemo(()=>{const term=tableSearch.trim().toLowerCase();return term?rows.filter(row=>columns.some(key=>text(row[key.toUpperCase()]).toLowerCase().includes(term))):rows;},[rows,columns,tableSearch]);
+ const sortedRows=useMemo(()=>sortReportRows(filteredRows,sort.key,sort.direction,row=>row[sort.key.toUpperCase()]),[filteredRows,sort]);
+ const projectName=projectNameFromRows(rows);
+ const totals=useMemo(()=>{const sums={};for(const key of columns)if(['commission','tds','oth','total'].includes(key.toLowerCase()))sums[key]=rows.reduce((sum,row)=>sum+amount(row[key.toUpperCase()]),0);return sums;},[columns,rows]);
+ const totalRow=columns.map((key,index)=>index<4?(index===3?'Total':''):Object.prototype.hasOwnProperty.call(totals,key)?money(totals[key]):'');
+ const values=items=>items.map(row=>columns.map(key=>text(row[key.toUpperCase()]))),recordValues=values(rows),filteredValues=values(sortedRows);
+ function toggleSort(key){setSort(current=>({key,direction:current.key===key&&current.direction==='asc'?'desc':'asc'}));}
+ function reset(){request.current++;active.current?.abort();setFdate(todayReportIso());setTdate(todayReportIso());setReport(null);setLoading(false);setError('');setActionError('');}
+ async function loadReport(fromValue,toValue){if(!allowed)return;const from=reportDateToIso(fromValue),to=reportDateToIso(toValue);if(!from||!to||from>to){setError('Enter valid From and To dates.');return;}active.current?.abort();const controller=new AbortController(),id=++request.current;active.current=controller;setLoading(true);setError('');setReport(null);try{const data=await getFranchiseCommissionStatement(cpCode,from,to,controller.signal);if(controller.signal.aborted||id!==request.current)return;if(!Array.isArray(data?.rows)||!Array.isArray(data?.columns))throw new Error('Invalid Franchise Commission API response.');setReport({rows:normalizeRows(data.rows),columns:data.columns.map(text),from,to});}catch(reason){if(!controller.signal.aborted&&id===request.current)setError(reason.message||'Unable to load report.');}finally{if(!controller.signal.aborted&&id===request.current)setLoading(false);}}
+ useEffect(()=>{if(allowed)void loadReport(todayReportIso(),todayReportIso());return()=>{request.current++;active.current?.abort();};},[cpCode,allowed]);
+ const period=report?`Franchise Commission statement Date from ${displayReportDate(report.from)} To ${displayReportDate(report.to)}`:'';
+ async function excel(){setExporting(true);setActionError('');try{await exportExcel('Franchise Commission',[meta.name,meta.address,period],columns,[...recordValues,totalRow],`franchise-commission-${report.from}-${report.to}.xlsx`,projectName);}catch(e){setActionError(e.message||'Excel export failed.');}finally{setExporting(false);}}
+ async function copy(){try{await copyReport(columns,[...filteredValues,...(!tableSearch.trim()?[totalRow]:[])],projectName);setActionError('');}catch(e){setActionError(e.message||'Copy failed.');}}
+ function csv(){exportCsv('franchise-commission.csv',columns,[...filteredValues,...(!tableSearch.trim()?[totalRow]:[])],projectName);}
+ function print(){try{printFranchiseSheet(sheetRef.current,'Franchise Commission');setActionError('');}catch(e){setActionError(e.message||'Print failed.');}}
+ if(!allowed)return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company and ensure you have permission to view this report.</div></div></div>;
+ return <div className="page-content"><div className="container-fluid"><div className="card"><div className="card-header"><h5 className="card-title mb-0">Franchise Commission</h5></div><form className="card-body" onSubmit={e=>{e.preventDefault();void loadReport(fdate,tdate);}}><div className="row g-2 align-items-end"><div className="col-6 col-lg-3"><ReportDateField label="From Date" value={fdate} onChange={setFdate}/></div><div className="col-6 col-lg-3"><ReportDateField label="To Date" value={tdate} onChange={setTdate}/></div><div className="col-lg-3 d-flex gap-2"><button className="btn btn-primary btn-sm flex-grow-1" disabled={loading}>Search</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={reset}>Reset</button></div></div></form></div>
+ {error&&<div className="alert alert-danger">{error}</div>}{loading&&<div className="card card-body text-center">Loading Franchise Commission...</div>}
+ {report&&<div className="card"><FranchiseReportToolbar title="Franchise Commission Report" count={filteredRows.length} searchValue={tableSearch} onSearch={setTableSearch}><button type="button" className="btn btn-soft-secondary btn-sm" onClick={copy} disabled={!filteredRows.length}>Copy</button><button type="button" className="btn btn-soft-success btn-sm" onClick={excel} disabled={exporting||!columns.length}>{exporting?'Exporting...':'Excel'}</button><button type="button" className="btn btn-soft-secondary btn-sm" onClick={csv} disabled={!filteredRows.length}>Export CSV</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={print} disabled={!columns.length}>Print</button></FranchiseReportToolbar><div className="card-body p-2">{actionError&&<div className="alert alert-danger">{actionError}</div>}<div className="table-responsive" ref={sheetRef}><FranchiseSheet companyName={meta.name} companyAddress={meta.address} title={period} watermark={projectName||meta.name}><table className="fr-report-table"><thead><tr>{columns.map((key,i)=><ReportTableHeader key={`${key}-${i}`} label={key} sortKey={key} sort={sort} onSort={toggleSort}/>)}</tr></thead><tbody>{sortedRows.map((row,i)=><tr key={text(row.SRNO||i)}>{columns.map((key,j)=><td key={`${key}-${j}`} className="text-nowrap">{text(row[key.toUpperCase()])}</td>)}</tr>)}{!filteredRows.length&&<tr><td colSpan={Math.max(columns.length,1)} className="text-center">{rows.length?'No matching records.':'No data found.'}</td></tr>}</tbody>{rows.length>0&&!tableSearch.trim()&&<tfoot><tr>{totalRow.map((v,i)=><td key={i} className="text-end">{v}</td>)}</tr></tfoot>}</table></FranchiseSheet></div></div></div>}
+ </div></div>;
 }

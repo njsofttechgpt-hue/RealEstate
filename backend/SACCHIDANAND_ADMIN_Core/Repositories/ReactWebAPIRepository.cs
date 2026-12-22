@@ -70,7 +70,7 @@ public class ReactWebAPIRepository
         dal.ClearParameters(); dal.AddParameter("@MEMB_CODE", memberCode, "IN"); dal.AddParameter("@MODE", "EXECTIVE_DETAILS_BY_CODE", "IN");
         return dal.GetTable("_REPORTS", ref message);
     }
-    public DataTable GetExecutiveCompanyDetails(string projectCode, string companyCode)
+    public DataTable GetCompanyDetails(string projectCode, string companyCode)
     {
         dal.ClearParameters(); dal.AddParameter("@PROJECT_CODE", projectCode, "IN"); dal.AddParameter("@CPCODE", companyCode, "IN"); dal.AddParameter("@MODE", "COMPANY_NAMELOGO", "IN");
         return dal.GetTable("_PROJECT_MASTER", ref message);

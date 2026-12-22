@@ -306,7 +306,7 @@ namespace SACCHIDANAND_ADMIN_Core.Controllers
         {
             try
             {
-                var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 12, true, out _); if (denied != null) return denied;
+                var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 12, false, out _, delete: true); if (denied != null) return denied;
                 string adcode = User.FindFirst("ADCODE")?.Value ?? ""; int changed = repo.DeleteTransaction(srno, type, adcode); if (changed <= 0) return BadRequest(new { success = false, message = "Transaction could not be deleted." });
                 return Ok(new { success = true, message = "Transaction deleted successfully" });
             } catch (Exception ex) { return ApiError(ex); }
@@ -389,7 +389,23 @@ namespace SACCHIDANAND_ADMIN_Core.Controllers
                 var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 10, false, out _);
                 if (denied != null) return denied;
                 DataTable executives = repo.GetExecutiveDetails();
-                return Content(JsonConvert.SerializeObject(new { success = true, data = JArray.Parse(DataTableToJSONWithJSONNet(executives)) }), "application/json");
+                DataTable companyDetails = repo.GetCompanyDetails("0", cpCode);
+                string companyName = companyDetails.Rows.Count > 0 && companyDetails.Columns.Contains("FULL_NAME")
+                    ? Convert.ToString(companyDetails.Rows[0]["FULL_NAME"]) ?? string.Empty
+                    : string.Empty;
+                return Content(JsonConvert.SerializeObject(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        executives = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(DataTableToJSONWithJSONNet(executives)),
+                        companyDetails = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(DataTableToJSONWithJSONNet(companyDetails)),
+                        companyName,
+                        companyAddress = companyDetails.Rows.Count > 0 && companyDetails.Columns.Contains("Address") ? Convert.ToString(companyDetails.Rows[0]["Address"]) ?? string.Empty : string.Empty,
+                        companyLogo = companyDetails.Rows.Count > 0 && companyDetails.Columns.Contains("LOGO") ? Convert.ToString(companyDetails.Rows[0]["LOGO"]) ?? string.Empty : string.Empty,
+                        companyCode = companyDetails.Rows.Count > 0 && companyDetails.Columns.Contains("CPCODE") ? Convert.ToString(companyDetails.Rows[0]["CPCODE"]) ?? cpCode : cpCode
+                    }
+                }), "application/json");
             }
             catch (Exception ex) { return ApiError(ex); }
         }
@@ -405,7 +421,27 @@ namespace SACCHIDANAND_ADMIN_Core.Controllers
         [Authorize(AuthenticationSchemes = "Bearer")]
         public IActionResult GetSaleAgentCommissionStatement([FromQuery] string cpCode, [FromQuery] string memberCode, [FromQuery] string fdate, [FromQuery] string tdate)
         {
-            try { var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 10, false, out _); if (denied != null) return denied; if (string.IsNullOrWhiteSpace(memberCode) || memberCode == "0") return BadRequest(new { success = false, message = "Please select an executive." }); DataSet ds = repo.GetExecutivePaymentStatement(fdate, tdate, memberCode, cpCode); if (ds.Tables.Count < 6) throw new InvalidOperationException("Executive payment report did not return all six expected result sets."); var tables = ds.Tables.Cast<DataTable>().Select(JArray.FromObject).ToArray(); return Ok(new { success = true, data = new { tables, companyDetails = JArray.FromObject(repo.GetExecutiveCompanyDetails("0", cpCode)), companyAddress = GlobalVariable.SAddress } }); }
+            try
+            {
+                var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 10, false, out _);
+                if (denied != null) return denied;
+                if (string.IsNullOrWhiteSpace(memberCode) || memberCode == "0") return BadRequest(new { success = false, message = "Please select an executive." });
+                DataSet ds = repo.GetExecutivePaymentStatement(fdate, tdate, memberCode, cpCode);
+                if (ds.Tables.Count < 6) throw new InvalidOperationException("Executive payment report did not return all six expected result sets.");
+                var tables = ds.Tables.Cast<DataTable>()
+                    .Select(table => JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(DataTableToJSONWithJSONNet(table)))
+                    .ToArray();
+                DataTable companyDetailsTable = repo.GetCompanyDetails("0", cpCode);
+                var companyDetails = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(DataTableToJSONWithJSONNet(companyDetailsTable));
+                string companyName = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("FULL_NAME")
+                    ? Convert.ToString(companyDetailsTable.Rows[0]["FULL_NAME"]) ?? string.Empty
+                    : string.Empty;
+                return Content(JsonConvert.SerializeObject(new
+                {
+                    success = true,
+                    data = new { tables, companyDetails, companyName, companyAddress = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("Address") ? Convert.ToString(companyDetailsTable.Rows[0]["Address"]) ?? string.Empty : string.Empty, companyLogo = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("LOGO") ? Convert.ToString(companyDetailsTable.Rows[0]["LOGO"]) ?? string.Empty : string.Empty, companyCode = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("CPCODE") ? Convert.ToString(companyDetailsTable.Rows[0]["CPCODE"]) ?? cpCode : cpCode }
+                }), "application/json");
+            }
             catch (Exception ex) { return ApiError(ex); }
         }
         [HttpGet("GetSaleAgentCommission2PageData")]
@@ -419,14 +455,14 @@ namespace SACCHIDANAND_ADMIN_Core.Controllers
         [Authorize(AuthenticationSchemes = "Bearer")]
         public IActionResult GetSaleAgentCommission2Details([FromQuery] string cpCode, [FromQuery] string memberCode)
         {
-            try { var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 25, false, out _); if (denied != null) return denied; if (string.IsNullOrWhiteSpace(memberCode) || memberCode == "0") return BadRequest(new { success = false, message = "Please select an executive." }); return Ok(new { success = true, data = new { details = JArray.FromObject(repo.GetExecutivePlotCommission(memberCode, cpCode)), executiveDetails = JArray.FromObject(repo.GetExecutiveDetailsByCode(memberCode)), companyDetails = JArray.FromObject(repo.GetExecutiveCompanyDetails("0", cpCode)), companyAddress = GlobalVariable.SAddress } }); }
+            try { var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 25, false, out _); if (denied != null) return denied; if (string.IsNullOrWhiteSpace(memberCode) || memberCode == "0") return BadRequest(new { success = false, message = "Please select an executive." }); DataTable companyDetailsTable = repo.GetCompanyDetails("0", cpCode); return Ok(new { success = true, data = new { details = JArray.FromObject(repo.GetExecutivePlotCommission(memberCode, cpCode)), executiveDetails = JArray.FromObject(repo.GetExecutiveDetailsByCode(memberCode)), companyDetails = JArray.FromObject(companyDetailsTable), companyName = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("FULL_NAME") ? Convert.ToString(companyDetailsTable.Rows[0]["FULL_NAME"]) ?? string.Empty : string.Empty, companyAddress = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("Address") ? Convert.ToString(companyDetailsTable.Rows[0]["Address"]) ?? string.Empty : string.Empty, companyLogo = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("LOGO") ? Convert.ToString(companyDetailsTable.Rows[0]["LOGO"]) ?? string.Empty : string.Empty, companyCode = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("CPCODE") ? Convert.ToString(companyDetailsTable.Rows[0]["CPCODE"]) ?? cpCode : cpCode } }); }
             catch (Exception ex) { return ApiError(ex); }
         }
         [HttpGet("GetExecutiveCommissionStatement")]
         [Authorize(AuthenticationSchemes = "Bearer")]
         public IActionResult GetExecutiveCommissionStatement([FromQuery] string cpCode, [FromQuery] string fdate, [FromQuery] string tdate)
         {
-            try { var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 5, false, out _); if (denied != null) return denied; DataTable rows = repo.GetExecutiveCommissionStatement(fdate, tdate, cpCode); return Ok(new { success = true, data = new { rows = JArray.FromObject(rows), columns = rows.Columns.Cast<DataColumn>().Select(column => column.ColumnName).ToArray(), companyDetails = JArray.FromObject(repo.GetExecutiveCompanyDetails("0", cpCode)), companyAddress = GlobalVariable.SAddress } }); }
+            try { var denied = ReactPermissionHelper.CheckMenu(this, cpCode, 5, false, out _); if (denied != null) return denied; DataTable rows = repo.GetExecutiveCommissionStatement(fdate, tdate, cpCode); DataTable companyDetailsTable = repo.GetCompanyDetails("0", cpCode); return Ok(new { success = true, data = new { rows = JArray.FromObject(rows), columns = rows.Columns.Cast<DataColumn>().Select(column => column.ColumnName).ToArray(), companyDetails = JArray.FromObject(companyDetailsTable), companyName = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("FULL_NAME") ? Convert.ToString(companyDetailsTable.Rows[0]["FULL_NAME"]) ?? string.Empty : string.Empty, companyAddress = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("Address") ? Convert.ToString(companyDetailsTable.Rows[0]["Address"]) ?? string.Empty : string.Empty, companyLogo = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("LOGO") ? Convert.ToString(companyDetailsTable.Rows[0]["LOGO"]) ?? string.Empty : string.Empty, companyCode = companyDetailsTable.Rows.Count > 0 && companyDetailsTable.Columns.Contains("CPCODE") ? Convert.ToString(companyDetailsTable.Rows[0]["CPCODE"]) ?? cpCode : cpCode } }); }
             catch (Exception ex) { return ApiError(ex); }
         }
         [HttpGet("GetExecutiveAdvancePageData")]

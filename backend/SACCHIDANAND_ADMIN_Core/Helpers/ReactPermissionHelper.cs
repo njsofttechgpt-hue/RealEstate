@@ -32,7 +32,7 @@ public static class ReactPermissionHelper
         bool allowed = menu.Any(m => Allowed(m.Page, m.CanView, m.CanEdit) || (m.SubmenuItems?.Any(x => Allowed(x.Page, x.CanView, x.CanEdit)) ?? false));
         return allowed ? null : controller.Forbid("Bearer");
     }
-    public static IActionResult? CheckMenu(ControllerBase controller, string cpCode, int menuId, bool edit, out bool master)
+    public static IActionResult? CheckMenu(ControllerBase controller, string cpCode, int menuId, bool edit, out bool master, bool delete = false)
     {
         master = false;
         string adcode = controller.User.FindFirst("ADCODE")?.Value ?? "";
@@ -40,10 +40,10 @@ public static class ReactPermissionHelper
         if (controller.User.Identity?.IsAuthenticated != true || !header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) || !LoginPermissions.TryGetValue(TokenKey(header.Substring(7).Trim()), out LoginAccess? access) || access == null || access.Adcode != adcode)
             return controller.Unauthorized(new { success = false, message = "Login expired. Please login again." });
         master = adcode == "0" || adcode == "0000" || adcode == "10000";
-        if (!int.TryParse(cpCode, out int company) || company < 0 || company == 0 && menuId != 4)
+        if (!int.TryParse(cpCode, out int company) || company < 0 || company == 0 && (menuId == 20 || edit && menuId != 12 && menuId != 55))
             return controller.BadRequest(new { success = false, message = "Select a specific company." });
         if (!access.CompanyMenus.TryGetValue(company.ToString(), out var menu)) return controller.Forbid("Bearer");
-        bool Allowed(int id, string? view, string? canEdit) => id == menuId && view == "Y" && (!edit || canEdit == "Y");
-        return menu.Any(m => Allowed(m.Id, m.CanView, m.CanEdit) || (m.SubmenuItems?.Any(x => Allowed(x.Id, x.CanView, x.CanEdit)) ?? false)) ? null : controller.Forbid("Bearer");
+        bool Allowed(int id, string? view, string? canEdit, string? canDelete) => id == menuId && view == "Y" && (!edit || canEdit == "Y") && (!delete || canDelete == "Y");
+        return menu.Any(m => Allowed(m.Id, m.CanView, m.CanEdit, m.CanDelete) || (m.SubmenuItems?.Any(x => Allowed(x.Id, x.CanView, x.CanEdit, x.CanDelete)) ?? false)) ? null : controller.Forbid("Bearer");
     }
 }

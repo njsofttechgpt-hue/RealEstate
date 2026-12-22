@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useToastState } from '../utils/toastState.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SearchableSelect from '../components/SearchableSelect.jsx';
+import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
 import { getPagePermission } from '../services/pagePermission.js';
 import {
   checkCustomerCreationMobile, getCustomerCreationCustomer, getCustomerCreationPageData,
@@ -122,7 +124,7 @@ function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onCl
   const [files, setFiles] = useState({ PANImg: null, AadharImg: null });
   const [loading, setLoading] = useState(Boolean(customerCode));
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastState('', 'error');
   const [warning, setWarning] = useState('');
   const canEdit = profilePermission.canEdit;
   useEffect(() => {
@@ -166,17 +168,18 @@ function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onCl
     if (!form.NOMINEE_NAME.trim() || !form.NOMINEE_AGE.trim() || !form.NOMINEE_RELATION.trim()) return setError('Enter nominee name, age and relation.');
     if (form.PAN_CARD_NO && form.PAN_CARD_NO.length !== 10) return setError('Enter valid PAN Card No.');
     if (form.EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.EMAIL)) return setError('Please Enter Valid Email.');
-    if (!window.confirm(`${form.CUST_CODESRNO ? 'Update' : 'Add'} details of ${form.FIRST_NAME} ${form.LAST_NAME}?`)) return;
+    if (!await confirmAction(`${form.CUST_CODESRNO ? 'Update' : 'Add'} details of ${form.FIRST_NAME} ${form.LAST_NAME}?`, { confirmButtonText: `Yes, ${form.CUST_CODESRNO ? 'Update' : 'Save'}` })) return;
     const body = new FormData();
     Object.entries(form).forEach(([key, value]) => body.append(key, key === 'DOB' || key === 'NOMINEE_DOB' ? dateForApi(value) : text(value)));
     if (files.PANImg) body.append('PANImg', files.PANImg);
     if (files.AadharImg) body.append('AadharImg', files.AadharImg);
     setSaving(true);
+    const closeLoading = showLoadingAlert('Saving customer details...', 'Please wait while customer details are being saved.');
     try {
       const result = await saveCustomerCreationCustomer(cpCode, body);
       onSaved(result.message || 'Customer saved successfully.');
     } catch (err) { setError(err.message); }
-    finally { setSaving(false); }
+    finally { closeLoading(); setSaving(false); }
   }
   const field = (key, label, required = false, type = 'text', props = {}) => <div className={`col-12 col-sm-6 ${['FIRST_NAME','MIDDLE_NAME','LAST_NAME'].includes(key) ? 'col-lg-3' : 'col-lg-4'}`} key={key}><label className="form-label" htmlFor={`cc-${key}`}>{label}{required && <span className="text-danger ms-1">*</span>}</label>{type === 'date' ? <EditableDate id={`cc-${key}`} value={form[key]} disabled={!canEdit || saving} onChange={value => update(key, value)}/> : <input id={`cc-${key}`} className="form-control form-control-sm" type={type} value={form[key] || ''} disabled={!canEdit || saving} maxLength={props.maxLength} inputMode={props.inputMode} onBlur={key === 'MOBILE_NO' ? checkMobile : undefined} onChange={event => update(key, props.numeric ? event.target.value.replace(/\D/g, '') : props.upper ? event.target.value.toUpperCase() : event.target.value)} />}</div>;
   const select = (key, label, options, required) => <div className={`col-12 col-sm-6 ${key === 'TITLE_CODE' ? 'col-lg-3' : 'col-lg-4'}`} key={key}><SearchableSelect id={`cc-${key}`} label={label} options={options} value={form[key]} onChange={value => update(key, value)} disabled={!canEdit || saving} required={required} placeholder={`Select ${label}`} /></div>;
@@ -213,7 +216,7 @@ function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onCl
 export default function CustomercreationPage({ companySelection, menuList = [] }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const cpCode = Number(companySelection?.selected?.code) > 0 ? text(companySelection.selected.code) : '';
+  const cpCode = text(companySelection?.selected?.code);
   const pagePermission = getPagePermission(menuList, menuId);
   const customerPermission = getPagePermission(menuList, 15);
   const editRequest = useMemo(() => requestedEdit(location), [location.key, location.state]);
@@ -225,8 +228,8 @@ export default function CustomercreationPage({ companySelection, menuList = [] }
   const [loading, setLoading] = useState(false);
   const [plotsLoading, setPlotsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useToastState('', 'error');
+  const [notice, setNotice] = useToastState('', 'success');
   const [dialog, setDialog] = useState(null);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [pageReady, setPageReady] = useState(false);
@@ -356,24 +359,25 @@ export default function CustomercreationPage({ companySelection, menuList = [] }
     const projectLabel = options.projects.find(item => item.value === form.PROJECT_CODE)?.label || form.PROJECT_CODE;
     const plotLabel = plotOptions.find(item => item.value === form.PLOT_NO)?.label || form.PLOT_NO;
     const customerLabel = options.customers.find(item => item.value === form.CUST_CODE)?.label || form.CUST_CODE;
-    if (!window.confirm(`Are you sure to ${editRequest?.srno ? 'update' : 'save'} ${plotLabel} [${projectLabel}] for ${customerLabel}?`)) return;
+    if (!await confirmAction(`Are you sure to ${editRequest?.srno ? 'update' : 'save'} ${plotLabel} [${projectLabel}] for ${customerLabel}?`, { confirmButtonText: `Yes, ${editRequest?.srno ? 'Update' : 'Save'}` })) return;
     const body = new FormData();
     Object.entries(form).forEach(([key, value]) => body.append(key, key === 'BOOKING_DATE' || key === 'AGREEMENT_DATE' || key === 'EMI_START_DATE' || key === 'TOKEN_EXPIRED_DATE' || key === 'CHEQUE_DATE' ? dateForApi(value) : text(value)));
     setSaving(true);
+    const closeLoading = showLoadingAlert('Saving customer entry...');
     try {
       const result = await saveCustomerCreationSaleOrder(cpCode, body);
       setNotice(result.message || 'Customer entry saved successfully.');
       try { sessionStorage.removeItem('customercreation-edit'); } catch { }
       navigate('/customerentrymodify', { replace: true, state: { notice: result.message || 'Customer entry saved successfully.' } });
     } catch (err) { setError(err.message); }
-    finally { setSaving(false); }
+    finally { closeLoading(); setSaving(false); }
   }
 
-  if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a specific company to create customer entries.</div></div></div>;
+  if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to create customer entries.</div></div></div>;
   return <div className="page-content cc-creation"><style>{creationStyles}</style><div className="container-fluid">
     <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 cc-page-heading"><div><h4 className="fs-17 fw-semibold mb-1">Customer Creation</h4><div className="text-muted small">{editRequest?.srno ? `Edit customer entry · ${options.customers.find(item => item.value === form.CUST_CODE)?.label || ''}` : 'Create a customer booking or agreement'}</div></div><div className="d-flex gap-2"><button type="button" className="btn btn-light btn-sm" onClick={() => navigate('/customerentrymodify')}><i className="ri-arrow-left-line me-1"/>Customer Entries</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => { setError(''); setNotice(''); setForm(initialSaleForm()); setPlotDetails(null); setPlots([]); try { sessionStorage.removeItem('customercreation-edit'); } catch { } navigate('/customercreation', { replace: true, state: null }); }} disabled={loading}><i className="ri-add-line me-1"/>New</button></div></div>
     {!pagePermission.canView && <div className="alert alert-warning">{pagePermission.found ? 'You do not have permission to view Customer Creation.' : `Customer Creation (menu ID ${menuId}) is not present in your login menu.`}</div>}
-    {notice && <div className="alert alert-success py-2" role="status">{notice}</div>}
+    
     {error && <div className="alert alert-danger py-2 d-flex align-items-center justify-content-between gap-2" role="alert"><span>{error}</span><button type="button" className="btn-close flex-shrink-0" aria-label="Dismiss" onClick={() => setError('')}/></div>}
     {loading && <div className="card"><div className="card-body text-center py-5"><span className="spinner-border spinner-border-sm text-primary me-2" role="status"/>Loading customer entry...</div></div>}
     {pagePermission.canView && !loading && pageReady && <form onSubmit={submit}>
