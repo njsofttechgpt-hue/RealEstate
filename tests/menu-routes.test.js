@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import manifest from '../src/pages/manifest.json';
 import { localRouteForMenu, menuPageBySlug, resolvePageSlug } from '../src/services/menuRoutes.js';
+import { normalizeMenus } from '../src/utils/menuAccess.js';
 
 const databasePages = [
   [3, 'collectionstatement', 'dailycollectionregister'],
@@ -8,6 +9,7 @@ const databasePages = [
   [5, 'execcutecommission', 'exectivecommission'],
   [10, 'exectivepaymentdetails', 'saleagentcommission'],
   [12, 'transactionentry', 'transaction'],
+  [64, 'transfertransaction', 'transfertransaction'],
   [13, 'createmember', 'createexecutive'],
   [14, 'saleorder', 'customercreation'],
   [15, 'customerdetails', 'customerdetails'],
@@ -65,5 +67,12 @@ describe('database React page routing', () => {
 
   test('normalizes casing, surrounding slashes and .jsx suffixes', () => {
     expect(resolvePageSlug('/RegistrationReport/TopLeader.jsx/')).toBe('topleaderdetails');
+  });
+
+  test('routes a database menu row using REACT_PAGE_NAME and its actual menu ID', () => {
+    const [item] = normalizeMenus([{ id: 64, name: 'Transfer Transaction', REACT_PAGE_NAME: 'transfertransaction', canView: 'Y' }]);
+    expect(item.page).toBe('transfertransaction');
+    expect(localRouteForMenu(item)).toBe('/transfertransaction');
+    expect(manifest.transfertransaction.sacchidanandMenuId).toBe(64);
   });
 });

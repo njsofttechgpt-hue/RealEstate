@@ -182,6 +182,10 @@ export function clearCompanyDisplayDetailsCache() { companyDisplayRequests.clear
 export function getTransactionPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetTransactionPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getTransactionDetails(cpCode, type, code, signal) { return projectRequest('/ReactWebAPI/GetTransactionDetails', { params: { cpCode, type, code }, signal }).then(projectData); }
 export function saveTransaction(form, signal) { const body = new URLSearchParams(form); return projectRequest('/ReactWebAPI/SaveTransaction', { method: 'POST', body, signal }); }
+export function transferTransactions(cpCode, soldSrnoFrom, soldSrnoTo, signal) {
+  const body = new URLSearchParams({ cpCode, SOLD_SRNO_FROM: soldSrnoFrom, SOLD_SRNO_TO: soldSrnoTo });
+  return projectRequest('/ReactWebAPI/TransferTransaction', { method: 'POST', body, signal });
+}
 export function deleteTransaction(cpCode, srno, type, signal) { const body = new URLSearchParams({ cpCode, srno, type }); return projectRequest('/ReactWebAPI/DeleteTransaction', { method: 'POST', body, signal }); }
 export function getCustomerStatementPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetCustomerStatementPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getCustomerStatement(cpCode, type, projectCode, srno = '0', signal) { return projectRequest('/ReactWebAPI/GetCustomerStatement', { params: { cpCode, type, projectCode, srno }, signal }).then(projectData); }

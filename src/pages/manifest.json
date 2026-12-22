@@ -1917,6 +1917,13 @@
     "js": [],
     "sacchidanandMenuId": 12
   },
+  "transfertransaction": {
+    "title": "Transaction Transfer | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": [],
+    "sacchidanandMenuId": 64
+  },
   "customerstatement": {
     "title": "Customer Statement | Sacchidanand",
     "special": false,

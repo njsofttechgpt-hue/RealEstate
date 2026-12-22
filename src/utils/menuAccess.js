@@ -1,4 +1,5 @@
-const field = (item, key) => item?.[key] ?? item?.[key[0].toUpperCase() + key.slice(1)]
+const field = (item, key) => item?.[key] ?? item?.[key[0].toUpperCase() + key.slice(1)] ??
+  (key === 'page' ? item?.reactPageName ?? item?.ReactPageName ?? item?.REACT_PAGE_NAME : undefined)
 const yes = value => String(value ?? '').toUpperCase() === 'Y'
 const normalizePage = value => String(value ?? '').trim().replace(/^\/+|\/+$/g, '').toLowerCase()
 export const getMenuPage = item => normalizePage(field(item, 'page'))

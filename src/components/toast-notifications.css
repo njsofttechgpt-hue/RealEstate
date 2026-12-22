@@ -16,6 +16,7 @@
 }
 
 .app-toast-success { border-left: 4px solid #12b76a; }
+.app-toast-warning { border-left: 4px solid #f79009; }
 .app-toast-error { border-left: 4px solid #f04438; }
 
 .app-toast-icon {
@@ -32,22 +33,28 @@
 }
 
 .app-toast-error .app-toast-icon { background: #f04438; }
+.app-toast-warning .app-toast-icon { background: #f79009; }
 .app-toast-message { flex: 1; overflow-wrap: anywhere; }
 
 .app-toast-dismiss {
   position: absolute;
-  top: 8px;
+  top: 50%;
   right: 10px;
+  display: grid;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   color: #667085;
   background: transparent;
-  font-size: 22px;
-  line-height: 1;
+  place-items: center;
+  transform: translateY(-50%);
   cursor: pointer;
 }
 
 .app-toast-dismiss:hover { color: #101828; }
+.app-toast-dismiss svg { display: block; width: 16px; height: 16px; }
+.app-toast-dismiss path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.6; }
 
 .app-toast-progress {
   position: absolute;
@@ -70,6 +77,7 @@
 }
 
 .app-toast-error .app-toast-progress > span { background: #f04438; }
+.app-toast-warning .app-toast-progress > span { background: #f79009; }
 
 @keyframes app-toast-countdown {
   to { transform: scaleX(0); }

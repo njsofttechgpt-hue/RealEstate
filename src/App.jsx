@@ -485,7 +485,7 @@ export default function App() {
   }, [auth?.uname]);
   const selectedMenu = visibleMenus(getCompanyMenu(auth, selectedCompany?.code));
   const menuList = selectedCompany?.code === '0' ? viewOnlyMenus(selectedMenu) : selectedMenu;
-  const pageMenuList = ['transaction', 'customerstatement', 'followupdetails', 'customerentrymodify'].includes(slug) && selectedCompany?.code === '0' ? selectedMenu : menuList;
+  const pageMenuList = ['transaction', 'transfertransaction', 'customerstatement', 'followupdetails', 'customerentrymodify'].includes(slug) && selectedCompany?.code === '0' ? selectedMenu : menuList;
   const activeUser = auth ? { ...auth, menuList } : null;
   if (!auth) return <SacchidanandLogin onSuccess={completeLogin} />;
   if (slug === 'logout') return <div className="page-content p-5">Signing out...</div>;

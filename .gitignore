@@ -12,9 +12,9 @@ obj/
 *.suo
 
 # Environment files
-.env
-.env.*
-!.env.example
+# .env
+# .env.*
+# !.env.example
 
 # Android
 .gradle/
@@ -25,9 +25,9 @@ local.properties
 *.keystore
 
 # Firebase private credentials
-*firebase-adminsdk*.json
-serviceAccountKey.json
-service-account.json
+# *firebase-adminsdk*.json
+# serviceAccountKey.json
+# service-account.json
 
 # Logs
 *.log

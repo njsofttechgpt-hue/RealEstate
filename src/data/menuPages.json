@@ -140,6 +140,13 @@
     "icon": "ri-arrow-up-down-fill"
   },
   {
+    "id": 64,
+    "name": "Transfer Transaction",
+    "slug": "transfertransaction",
+    "mvcUrl": "/Admin/transfertransaction",
+    "icon": "ri-dashboard-fill"
+  },
+  {
     "id": 54,
     "name": "Customer Statement",
     "slug": "customerstatement",

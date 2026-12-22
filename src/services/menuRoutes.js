@@ -12,6 +12,7 @@ const databasePageAliases = new Map(Object.entries({
   execcutecommission: 'exectivecommission',
   exectivepaymentdetails: 'saleagentcommission',
   transactionentry: 'transaction',
+  'admin/transfertransaction': 'transfertransaction',
   createmember: 'createexecutive',
   addupdateplot: 'plotdetails',
   addupdateproject: 'projectdetails',
