@@ -72,8 +72,13 @@ beforeEach(()=>{
   throw new Error('Unexpected request '+u.pathname);
  }));
 });
+<<<<<<< HEAD
 afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();delete window.Swal;});
 async function login(path='/') {
+=======
+afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();});
+async function login(path='/login') {
+>>>>>>> 8906d93 (Update Sacchidanand website)
  render(<MemoryRouter initialEntries={[path]}><><App/><RouteLocation/></></MemoryRouter>);
  fireEvent.change(screen.getByLabelText('Username'),{target:{value:'tester'}});
  fireEvent.change(screen.getByLabelText('Password'),{target:{value:'test-password'}});
@@ -112,7 +117,7 @@ test('page topbar visibility can be toggled and is restored from storage',async(
  expect(localStorage.getItem('vr01-page-topbar')).toBe('hidden');
 
  cleanup();setJwtToken(null);
- render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ render(<MemoryRouter initialEntries={['/login']}><><App/><RouteLocation/></></MemoryRouter>);
  await screen.findByText('Sacchidanand Dashboard',{}, {timeout:10000});
  const restoredToggle=screen.getByRole('switch',{name:'Show Page Topbar'});
  expect(restoredToggle.checked).toBe(false);
@@ -207,14 +212,14 @@ test('Project Details sorts columns and exports the filtered project rows',async
 test('restores a valid session after refresh and discards a session inactive for an hour',async()=>{
  await login();
  cleanup();setJwtToken(null);
- render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ render(<MemoryRouter initialEntries={['/login']}><><App/><RouteLocation/></></MemoryRouter>);
  await screen.findByText('Sacchidanand Dashboard',{}, {timeout:10000});
  expect(screen.queryByLabelText('Username')).toBeNull();
  expect(requests.some(r=>r.path.endsWith('/AppLogin'))).toBe(true);
 
  cleanup();setJwtToken(null);
  localStorage.setItem('sacchi-admin-last-activity',String(Date.now()-60*60*1000));
- render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ render(<MemoryRouter initialEntries={['/login']}><><App/><RouteLocation/></></MemoryRouter>);
  await screen.findByLabelText('Username');
  expect(localStorage.getItem('sacchi-admin-profile')).toBeNull();
  expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
@@ -224,7 +229,7 @@ test('restores a valid session after refresh and discards a session inactive for
  localStorage.setItem('sacchi-admin-expires-at',String(Date.now()-1));
  localStorage.setItem('sacchi-admin-last-activity',String(Date.now()));
  cleanup();setJwtToken(null);
- render(<MemoryRouter initialEntries={['/']}><><App/><RouteLocation/></></MemoryRouter>);
+ render(<MemoryRouter initialEntries={['/login']}><><App/><RouteLocation/></></MemoryRouter>);
  await screen.findByLabelText('Username');
  expect(localStorage.getItem('sacchi-admin-token')).toBeNull();
 });

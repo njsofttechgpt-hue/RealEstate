@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/mvc': {
-        target: 'https://localhost:7251',
+        target: 'https://test01.njsofttech.com',
         changeOrigin: true,
         secure: false,
         rewrite: path => path.replace(/^\/mvc(?=\/|$)/, '')
