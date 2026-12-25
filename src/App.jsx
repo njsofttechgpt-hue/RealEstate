@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout.jsx';
 import manifest from './pages/manifest.json';
 import SacchidanandLogin from './pages/SacchidanandLogin.jsx';
+import HomePage from './homepage/HomePage.jsx';
 import { appLogout, clearCompanyDisplayDetailsCache, getCompanyDisplayDetails, getUserCompaniesDetails, setJwtToken } from './services/sacchidanandApi.js';
 import { allowedMenuItem, resolvePageSlug } from './services/menuRoutes.js';
 import { getCompanyMenu, visibleMenus } from './utils/menuAccess.js';
@@ -487,7 +488,7 @@ export default function App() {
   const menuList = selectedCompany?.code === '0' ? viewOnlyMenus(selectedMenu) : selectedMenu;
   const pageMenuList = ['transaction', 'transfertransaction', 'customerstatement', 'followupdetails', 'customerentrymodify'].includes(slug) && selectedCompany?.code === '0' ? selectedMenu : menuList;
   const activeUser = auth ? { ...auth, menuList } : null;
-  if (!auth) return <SacchidanandLogin onSuccess={completeLogin} />;
+  if (!auth) return location.pathname === '/' ? <HomePage /> : <SacchidanandLogin onSuccess={completeLogin} />;
   if (slug === 'logout') return <div className="page-content p-5">Signing out...</div>;
   if (slug === 'login') return <Navigate to="/" replace />;
   // Menu IDs from AppLogin determine which generated React pages may appear.
