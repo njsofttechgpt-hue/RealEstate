@@ -14,7 +14,8 @@ export default function NotificationlistPage({ companySelection, menuList = [] }
   const cpCode = text(companySelection?.selected?.code);
   const companyName = text(companySelection?.selected?.FULL_NAME || companySelection?.selected?.fullName || companySelection?.selected?.label || companySelection?.selected?.name);
   const permission = getPagePermission(menuList, menuId);
-  const sendPermission = getPagePermission(menuList, 41);
+  const sendMenuPermission = getPagePermission(menuList, 41);
+  const sendPermission = sendMenuPermission.found ? sendMenuPermission : permission;
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const [fromDate, setFromDate] = useState(`${today.slice(0, 8)}01`);
@@ -41,7 +42,7 @@ export default function NotificationlistPage({ companySelection, menuList = [] }
 
   return <div className="page-content"><div className="container-fluid">
     <div className="d-flex align-items-center gap-3 flex-wrap mb-3"><div className="flex-grow-1"><h4 className="mb-1">Notification List</h4><p className="text-muted mb-0">Review notifications sent to app users.</p></div>
-      {sendPermission.canEdit && <button type="button" className="btn btn-primary" disabled={!cpCode || modalOpen} onClick={() => { setError(''); setModalOpen(true); }}><i className="ri-notification-3-line me-1"/>Send Notification</button>}
+      {sendPermission.canView && <button type="button" className="btn btn-primary btn-sm" disabled={!cpCode || modalOpen} onClick={() => { setError(''); setModalOpen(true); }}><i className="ri-notification-3-line me-1"/>Send Notification</button>}
     </div>
     {!cpCode && <div className="alert alert-warning">Select a company to view notifications.</div>}
     {cpCode && !permission.canView && <div className="alert alert-warning">You do not have permission to view Notification List.</div>}

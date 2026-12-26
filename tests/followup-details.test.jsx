@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import FollowupdetailsPage from '../src/pages/followupdetails.jsx';
+import FollowupdetailsPage from '../src/pages/followupcustomerdetails.jsx';
 import { getFollowUpDetails, getFollowUpPageData, getFollowUpRows, saveFollowUp } from '../src/services/sacchidanandApi.js';
 
 const originalScrollIntoView = window.HTMLElement.prototype.scrollIntoView;
@@ -46,9 +46,10 @@ test('loads follow-ups, shows customer history, and refreshes after saving a rem
   saveFollowUp.mockResolvedValue({ success: true, message: 'Remark updated successfully' });
   window.confirm = vi.fn(() => true);
 
-  render(<FollowupdetailsPage companySelection={{ selected: { code: '1', name: 'Test Company' } }} menuList={[{ id: 55, canView: 'Y', canEdit: 'Y' }]} />);
+  render(<FollowupdetailsPage companySelection={{ selected: { code: '1', name: 'Test Company' } }} menuList={[{ id: 55, name: 'Follow Up Customer Details', canView: 'Y', canEdit: 'Y' }]} />);
 
   expect(await screen.findByText('Alice Customer')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Follow Up Customer Details', level: 1 })).toBeTruthy();
   expect(getFollowUpRows).toHaveBeenCalledWith('1', '0', '0', 'Today', expect.any(AbortSignal));
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
   fireEvent.click(screen.getByRole('button', { name: /Show/ }));

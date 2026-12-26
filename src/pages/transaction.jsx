@@ -3,9 +3,10 @@ import { useToastState } from '../utils/toastState.js';
 import { getPagePermission } from '../services/pagePermission.js';
 import {
   getTransactionPageData, getTransactionDetails, saveTransaction,
-  deleteTransaction,
+  deleteTransaction, sendTransactionSms,
 } from '../services/sacchidanandApi.js';
 import PaymentReceiptModal from '../components/PaymentReceiptModal.jsx';
+import { showLoadingToast, showToast } from '../components/ToastNotifications.jsx';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
 
 export const menuId = 12;
@@ -502,7 +503,7 @@ function StatementTools({ rows, emi, plot, party, type, companyName, companyAddr
 }
 
 function Ledger({ rows, customer, loading, selected, manage = false, canEdit, canDelete, busy, onEdit, onDelete, onReceipt, tableRef }) {
-  const actionCount = manage ? Number(canEdit) + Number(canDelete) : 0;
+  const actionCount = manage && (canEdit || canDelete) ? 1 : 0;
   const baseCount = customer ? 8 : 7;
   const totals = rows.reduce((acc, row) => ({ dr: acc.dr + numeric(row.DR), cr: acc.cr + numeric(row.CR) }), { dr: 0, cr: 0 });
   return <div className="tx-table-wrap"><table ref={tableRef} className="table table-bordered table-hover align-middle tx-table tx-ledger mb-0">
@@ -510,9 +511,9 @@ function Ledger({ rows, customer, loading, selected, manage = false, canEdit, ca
       <col className="tx-col-sr" /><col className="tx-col-date" /><col className="tx-col-particular" />
       {customer && <col className="tx-col-receipt" />}<col className="tx-col-remark" />
       <col className="tx-col-money" /><col className="tx-col-money" /><col className="tx-col-balance" />
-      {manage && canEdit && <col className="tx-col-action" />}{manage && canDelete && <col className="tx-col-action" />}
+      {actionCount > 0 && <col className="tx-col-action" />}
     </colgroup>
-    <thead><tr><th>Sr.No.</th><th>Date</th><th>{customer ? 'Particular' : 'Transaction Type'}</th>{customer && <th>Rec.No.</th>}<th>Remark</th><th className="text-end">Debit</th><th className="text-end">Credit</th><th className="text-end">Balance</th>{manage && canEdit && <th>Edit</th>}{manage && canDelete && <th>Delete</th>}</tr></thead>
+    <thead><tr><th>Sr.No.</th><th>Date</th><th>{customer ? 'Particular' : 'Transaction Type'}</th>{customer && <th>Rec.No.</th>}<th>Remark</th><th className="text-end">Debit</th><th className="text-end">Credit</th><th className="text-end">Balance</th>{actionCount > 0 && <th className="text-center">Action</th>}</tr></thead>
     <tbody>{rows.map((row, i) => {
       const validId = idValid(row.SRNO);
       const debit = isDebit(row);
@@ -522,8 +523,10 @@ function Ledger({ rows, customer, loading, selected, manage = false, canEdit, ca
         {customer && <td data-label="Receipt No.">{!manage && validId && text(row.RECEIPT_NO) ? <button type="button" className="btn btn-link p-0 tx-receipt-link" onClick={() => onReceipt(row)} disabled={busy}>{text(row.RECEIPT_NO)}</button> : text(row.RECEIPT_NO)}</td>}
         <td data-label="Remark">{text(customer ? row.NARRATION : row.REMARK)}</td>
         <td data-label="Debit" className="text-end tx-money">{money(row.DR)}</td><td data-label="Credit" className="text-end tx-money">{money(row.CR)}</td><td data-label="Balance" className="text-end tx-money">{money(row.BALANCE)}</td>
-        {manage && canEdit && <td data-label="Edit" className="tx-action-cell" data-protected={debit ? "true" : undefined}>{!debit && <button type="button" className="btn btn-outline-warning btn-sm tx-action-btn" title="Edit transaction" aria-label={`Edit transaction ${text(row.SRNOXT ?? i + 1)}`} disabled={busy || !validId} onClick={() => onEdit(row)}><ActionIcon kind="edit" /><span>Edit</span></button>}</td>}
-        {manage && canDelete && <td data-label="Delete" className="tx-action-cell" data-protected={debit ? "true" : undefined}>{!debit && <button type="button" className="btn btn-outline-danger btn-sm tx-action-btn" title="Delete transaction" aria-label={`Delete transaction ${text(row.SRNOXT ?? i + 1)}`} disabled={busy || !validId} onClick={() => onDelete(row)}><ActionIcon kind="delete" /><span>Delete</span></button>}</td>}
+        {actionCount > 0 && <td data-label="Action" className="tx-action-cell" data-protected={debit ? "true" : undefined}>{!debit && <div className="tx-action-group">
+          {canEdit && <button type="button" className="btn btn-outline-warning btn-sm tx-action-btn" title="Edit transaction" aria-label={`Edit transaction ${text(row.SRNOXT ?? i + 1)}`} disabled={busy || !validId} onClick={() => onEdit(row)}><ActionIcon kind="edit" /></button>}
+          {canDelete && <button type="button" className="btn btn-outline-danger btn-sm tx-action-btn" title="Delete transaction" aria-label={`Delete transaction ${text(row.SRNOXT ?? i + 1)}`} disabled={busy || !validId} onClick={() => onDelete(row)}><ActionIcon kind="delete" /></button>}
+        </div>}</td>}
       </tr>;
     })}{rows.length === 0 && <tr><td colSpan={baseCount + actionCount} className="tx-empty text-center text-muted py-3">{loading ? 'Please wait, loading transactions...' : selected ? 'No transactions found.' : 'Select a customer, executive or franchise.'}</td></tr>}</tbody>
     {rows.length > 0 && <tfoot className="fw-bold text-danger"><tr><td colSpan={baseCount - 3} className="tx-total-label text-end">Total:</td><td data-label="Debit" className="text-end tx-money">{money(totals.dr)}</td><td data-label="Credit" className="text-end tx-money">{money(totals.cr)}</td><td className="tx-total-spacer" />{actionCount > 0 && <td className="tx-total-spacer" colSpan={actionCount} />}</tr></tfoot>}
@@ -539,6 +542,60 @@ function EmiSummary({ rows, plot, purchaseCode, loading, selected }) {
       {!rows.length && <tr><td colSpan={7} className="tx-empty text-center text-muted">{loading ? 'Loading...' : selected ? 'No EMI details found.' : 'Select Customer'}</td></tr>}</tbody>
     </table></div>
   </div>;
+}
+
+// Transaction-only confirmation; shared alerts and other pages remain unchanged.
+function TransactionConfirm({ data, onCancel, onConfirm }) {
+  const dialog = useRef(null), cancelButton = useRef(null);
+  useEffect(() => {
+    const el = dialog.current;
+    el.showModal();
+    cancelButton.current?.focus();
+    return () => { if (el.open) el.close(); };
+  }, []);
+  const close = confirmed => {
+    if (!dialog.current?.open) return;
+    dialog.current.close();
+    if (confirmed) onConfirm(); else onCancel();
+  };
+  const action = data.updating ? 'Update' : 'Save';
+  const amount = value => numeric(value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fields = data.customer ? [
+    ['Pay By', data.paymentMethod], ['Receipt No.', data.body.RECEIPT_NO], ['Commission', `₹${money(data.body.COM_AMT)}`]
+  ] : [['Type', data.body.TRANSACTION_TYPE], ['Date', displayDate(data.body.TRAN_DATE)]];
+  return <dialog ref={dialog} className="tx-confirm-dialog" aria-labelledby="tx-confirm-title" aria-describedby="tx-confirm-description" onCancel={event => { event.preventDefault(); close(false); }}>
+    <div className="tx-confirm-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3l2 2 2-2 3 2 3-2 2 2 2-2v18l-2-2-2 2-3-2-3 2-2-2-2 2z"/><path d="M9 8h6M9 11h6M9 8c5 0 5 6 0 6l5 4"/></svg></div>
+    <h2 id="tx-confirm-title" className="tx-confirm-title">{action} Transaction?</h2>
+    <p id="tx-confirm-description" className="tx-confirm-subtitle">You are about to {data.updating ? 'update' : 'record'} { /^[aeiou]/i.test(data.body.TRANSACTION_TYPE) ? 'an' : 'a'} {data.body.TRANSACTION_TYPE} {data.customer ? 'payment' : 'transaction'}.</p>
+    <div className="tx-confirm-amount" aria-label={`Amount: ${amount(data.body.PAY_AMOUNT)} rupees`}>₹{amount(data.body.PAY_AMOUNT)}</div>
+    <div className="tx-confirm-summary">
+      <div className="tx-confirm-party"><div className="tx-confirm-name">{data.name}</div>{data.meta && <div className="tx-confirm-meta">{data.meta}</div>}</div>
+      <div className={`tx-confirm-fields${data.customer ? '' : ' tx-confirm-fields-two'}`}>{fields.map(([label, value]) => <div key={label}><div className="tx-confirm-label">{label}</div><div className="tx-confirm-value">{value || '—'}</div></div>)}</div>
+    </div>
+    <div className="tx-confirm-actions"><button ref={cancelButton} type="button" className="btn tx-confirm-cancel" onClick={() => close(false)}>Cancel</button><button type="button" className="btn tx-confirm-save" onClick={() => close(true)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Yes, {action}</button></div>
+  </dialog>;
+}
+
+export function TransactionSavedDialog({ data, onClose, onSendSms }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => { if (element.open) element.close(); };
+  }, []);
+  function close(sendSms) {
+    if (!dialog.current?.open) return;
+    dialog.current.close();
+    if (sendSms) onSendSms(data);
+    else onClose();
+  }
+  return <dialog ref={dialog} className="tx-saved-dialog" aria-labelledby="tx-saved-title" onCancel={event => { event.preventDefault(); close(false); }}>
+    <h2 id="tx-saved-title">{data.message}</h2>
+    <div className="tx-saved-actions">
+      <button type="button" className="btn btn-outline-secondary" onClick={() => close(false)}>OK</button>
+      <button type="button" className="btn btn-danger" onClick={() => close(true)}>Send SMS?</button>
+    </div>
+  </dialog>;
 }
 
 export default function TransactionPage({ companySelection, menuList = [], statementLogoUrl, statementCompanyName, statementCompanyAddress, receiptAssetBaseUrl, receiptQrUrl }) {
@@ -561,6 +618,8 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
   const [detailLoading, setDetailLoading] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const [savedTransaction, setSavedTransaction] = useState(null);
   const [error, setError] = useToastState('', 'error');
   const [notice, setNotice] = useToastState('', 'success');
   const [refresh, setRefresh] = useState(0);
@@ -568,10 +627,10 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
   const [receiptRow, setReceiptRow] = useState(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
   const [masterRefresh, setMasterRefresh] = useState(0);
-  const active = useRef(true), operation = useRef(false), formRef = useRef(null);
+  const active = useRef(true), operation = useRef(false), smsOperation = useRef(false), formRef = useRef(null);
   const customer = type === 'Customer';
   const canEdit = Boolean(permission.canEdit), canDelete = Boolean(permission.canDelete);
-  const locked = busy || masterLoading || detailLoading || receiptLoading;
+  const locked = busy || Boolean(confirmation) || masterLoading || detailLoading || receiptLoading;
   const closeEdit = React.useCallback(() => setEditOpen(false), []);
   const closeReceipt = React.useCallback(() => setReceiptRow(null), []);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
@@ -665,17 +724,53 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
       if (!existing) return setError('Selected transaction is no longer available.');
       if (isDebit(existing)) return setError('Debit transactions cannot be edited.');
     }
-    if (!await confirmAction(`Are you sure you want to ${form.SRNO === '0' ? 'add' : 'update'} the transaction of Rs. ${money(form.PAY_AMOUNT)} for ${party.label}?`, { confirmButtonText: `Yes, ${form.SRNO === '0' ? 'Save' : 'Update'}` })) return;
     const body = { ...form, TRAN_DATE: iso(form.TRAN_DATE), CPCODE: cpCode, CUST_EXECTIVE: type, CUST_CODE: party.custCode, PLOT_SRNO: customer ? party.plotSrno : (party.plotSrno || '0'), SOLD_SRNO: customer ? party.soldSrno : (party.soldSrno || '0'), COM_AMT: customer ? commissionAmount.toFixed(2) : '0', PAY_BY: customer ? form.PAY_BY : 'Bank', CHQ_BANK: customer && form.PAY_BY !== 'Cash' ? form.CHQ_BANK.trim() : '', UTR_NO: customer && form.PAY_BY !== 'Cash' ? form.UTR_NO.trim() : '', RECEIPT_NO: customer ? form.RECEIPT_NO.trim() : '', CHEQUE_DATE: iso(customer ? form.CHEQUE_DATE : form.TRAN_DATE), REMARK: form.REMARK.trim() };
-    operation.current = true; setBusy(true);
-    const closeLoading = showLoadingAlert(`${form.SRNO === '0' ? 'Saving' : 'Updating'} transaction...`);
+    // Snapshot the validated payload so the displayed amount and submitted data match.
+    const project = text(plot.PROJECT_DTL || plot.PROJECT_NAME).trim();
+    const plotNo = party.plotLabel || text(plot.PLOT_NO).trim();
+    operation.current = true;
+    setConfirmation({ body, customer, updating: form.SRNO !== '0', name: party.name || party.label,
+      meta: customer ? [project, plotNo && `Plot: ${plotNo}`].filter(Boolean).join(' | ') : type,
+      paymentMethod: form.PAY_BY === 'Bank' ? 'State Bank of India' : form.PAY_BY });
+  }
+
+  function cancelConfirmation() {
+    setConfirmation(null); operation.current = false;
+  }
+
+  async function saveConfirmed(data) {
+    if (!data || !operation.current || !active.current) return;
+    const { body, customer: savedCustomer, updating } = data;
+    setConfirmation(null); setBusy(true);
+    let closeLoading = () => {};
     try {
+      closeLoading = showLoadingAlert(`${updating ? 'Updating' : 'Saving'} transaction...`);
       const result = await saveTransaction(body);
       if (result?.success === false) throw new Error(result.message || 'Transaction could not be saved.');
       if (!active.current) return;
-      setNotice(result?.message || 'Transaction saved successfully.'); setForm(freshForm(type)); setReady(false); setRefresh(n => n + 1);
+      const message = result?.message || (updating ? 'Transaction updated successfully' : 'Transaction added successfully');
+      const transactionSrno = updating ? text(body.SRNO) : text(result?.transactionSrno);
+      if (!updating && savedCustomer && idValid(transactionSrno)) setSavedTransaction({ message, srno: transactionSrno });
+      else setNotice(message);
+      setForm(freshForm(body.CUST_EXECTIVE)); setReady(false); setRefresh(n => n + 1);
     } catch (e) { if (active.current) setError(e.message || 'Transaction could not be saved.'); }
     finally { closeLoading(); operation.current = false; if (active.current) setBusy(false); }
+  }
+
+  async function sendSavedTransactionSms(data) {
+    setSavedTransaction(null);
+    if (!data || smsOperation.current) return;
+    smsOperation.current = true;
+    const closeLoading = showLoadingToast('Sending SMS...', 'top-right');
+    try {
+      const result = await sendTransactionSms(cpCode, data.srno);
+      if (result?.success === false) throw new Error(result.message || 'SMS sending failed.');
+      closeLoading();
+      showToast('success', result?.message || 'SMS sent successfully.', 'top-right');
+    } catch (e) {
+      closeLoading();
+      showToast('error', e.message || 'SMS sending failed. Please try again.', 'top-right');
+    } finally { smsOperation.current = false; }
   }
 
   async function remove(row) {
@@ -703,6 +798,34 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
   const ledgerProps = { rows: details.transactions, customer, loading: detailLoading, selected: !!party, canEdit, canDelete, busy: locked || !ready, onEdit: edit, onDelete: remove, onReceipt: openReceipt };
   return <div className="page-content tx-page"><div className="container-fluid">
     <style>{`
+/* Compact transaction confirmation: native modal keeps background controls inert. */
+.tx-page .tx-confirm-dialog{--tx-confirm-accent:#087f70;--tx-confirm-button:#087f70;--tx-confirm-icon-bg:#e1f4ef;--tx-confirm-muted:#687384;--tx-confirm-ink:#344054;--tx-confirm-bg:#fff;--tx-confirm-summary:#f5f6f8;--tx-confirm-line:#e0e3e8;--tx-confirm-cancel:#eff2f7;box-sizing:border-box;width:380px;max-width:calc(100% - 28px);max-height:calc(100% - 28px);margin:auto;padding:24px;border:0;border-radius:10px;background:var(--tx-confirm-bg);color:var(--tx-confirm-ink);font-family:inherit;text-align:center;box-shadow:0 14px 48px rgba(0,0,0,.2);overflow:auto;overscroll-behavior:contain}
+.tx-page .tx-confirm-dialog::backdrop{background:rgba(0,0,0,.42)}
+.tx-page .tx-confirm-icon{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:var(--tx-confirm-icon-bg);color:var(--tx-confirm-accent)}
+.tx-page .tx-confirm-title{margin:0 0 4px;font-size:20px;font-weight:600;line-height:1.3;color:var(--tx-confirm-ink)}
+.tx-page .tx-confirm-subtitle{margin:0;font-size:13px;line-height:1.4;color:var(--tx-confirm-muted)}
+.tx-page .tx-confirm-amount{margin:14px 0;font-size:32px;line-height:1.15;font-weight:650;color:var(--tx-confirm-accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tx-page .tx-confirm-summary{padding:12px;border-radius:8px;background:var(--tx-confirm-summary)}
+.tx-page .tx-confirm-party{display:flex;flex-direction:column;gap:2px;align-items:center}
+.tx-page .tx-confirm-name{margin:0;font-size:15px;line-height:1.2;font-weight:600;color:var(--tx-confirm-ink);overflow-wrap:anywhere;max-width:100%}
+.tx-page .tx-confirm-meta{margin:0;font-size:12px;line-height:1.2;color:var(--tx-confirm-muted);overflow-wrap:anywhere;max-width:100%}
+.tx-page .tx-confirm-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--tx-confirm-line)}
+.tx-page .tx-confirm-fields-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tx-page .tx-confirm-label{margin:0 0 2px;font-size:11px;line-height:1.25;color:var(--tx-confirm-muted);overflow-wrap:anywhere}
+.tx-page .tx-confirm-value{font-size:13px;line-height:1.3;font-weight:600;color:var(--tx-confirm-ink);overflow-wrap:anywhere}
+.tx-page .tx-confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.tx-page .tx-confirm-actions .btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:8px;font-family:inherit;font-size:13px;font-weight:600;border:1px solid transparent;border-radius:5px;line-height:1.3}
+.tx-page .tx-confirm-actions .tx-confirm-cancel{background:var(--tx-confirm-cancel);color:var(--tx-confirm-ink)}
+.tx-page .tx-confirm-actions .tx-confirm-save{background:var(--tx-confirm-button);color:#fff}
+.tx-page .tx-confirm-actions .btn:hover{filter:brightness(.94)}
+.tx-page .tx-confirm-actions .btn:focus-visible{outline:2px solid var(--tx-confirm-accent);outline-offset:2px;box-shadow:none}
+:is([data-bs-theme="dark"],[data-layout-mode="dark"],[data-theme="dark"],.dark-mode,.theme-dark,.dark) .tx-page .tx-confirm-dialog,.tx-page:is([data-bs-theme="dark"],[data-layout-mode="dark"],[data-theme="dark"],.dark-mode,.theme-dark,.dark) .tx-confirm-dialog{color-scheme:dark;--tx-confirm-accent:#70e0c8;--tx-confirm-button:#087f70;--tx-confirm-icon-bg:#23483e;--tx-confirm-muted:#aab7c8;--tx-confirm-ink:#e3eaf3;--tx-confirm-bg:#222830;--tx-confirm-summary:#2b333e;--tx-confirm-line:#414b59;--tx-confirm-cancel:#343e4d}
+@media(max-width:360px){.tx-page .tx-confirm-dialog{padding:16px}.tx-page .tx-confirm-amount{font-size:28px}.tx-page .tx-confirm-fields{gap:4px}}
+.tx-page .tx-saved-dialog{box-sizing:border-box;width:460px;max-width:calc(100% - 28px);margin:auto;padding:22px;border:0;border-radius:8px;background:#fff;color:#344054;text-align:center;box-shadow:0 14px 48px rgba(0,0,0,.2)}
+.tx-page .tx-saved-dialog::backdrop{background:rgba(0,0,0,.42)}
+.tx-page .tx-saved-dialog h2{font-size:18px;font-weight:500;line-height:1.4;margin:0 0 18px}
+.tx-page .tx-saved-actions{display:flex;justify-content:center;gap:8px}
+.tx-page .tx-saved-actions .btn{min-width:84px}
 .tx-page .tx-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 @media(min-width:1200px){.tx-page .tx-layout{grid-template-columns:minmax(280px,25%) minmax(0,1fr)}}
 .tx-page .tx-layout>div,.tx-page .card,.tx-page .card-body,.tx-page .tx-panel{min-width:0}
@@ -780,7 +903,9 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
 .tx-page .tx-summary .tx-emi thead th{background:var(--tx-status-head);color:var(--tx-status-ink);border-color:var(--tx-status-border)}
 .tx-page .tx-summary:not(.tx-status-neutral) .tx-emi tbody td{color:var(--tx-status-ink);border-color:var(--tx-status-border)}
 .tx-page .tx-action-cell{text-align:center}
-.tx-page .tx-modal-table .tx-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;flex-wrap:wrap}
+.tx-page .tx-modal-table .tx-action-group{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap}
+.tx-page .tx-modal-table .tx-action-group .tx-action-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;flex:0 0 28px;white-space:nowrap}
+.tx-page .tx-modal-table .tx-action-group .tx-action-btn svg{width:15px;height:15px}
 .tx-page .tx-action-btn svg{flex-shrink:0}
 
 .tx-page .tx-table-wrap{width:100%;min-width:0;container-type:inline-size}
@@ -793,7 +918,7 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
 .tx-page .tx-table .tx-col-remark{width:13%}
 .tx-page .tx-table .tx-col-money{width:10%}
 .tx-page .tx-table .tx-col-balance{width:11%}
-.tx-page .tx-table .tx-col-action{width:7%}
+.tx-page .tx-table .tx-col-action{width:76px}
 .tx-page .tx-receipt-link{font-size:inherit;line-height:inherit;display:inline;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;text-align:left;vertical-align:baseline}
 .tx-page .tx-money{font-variant-numeric:tabular-nums}
 .tx-page .tx-modal-table thead th{background:#98e776}
@@ -875,19 +1000,51 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
 /* A receipt is a white paper preview even when the surrounding modal is dark. */
 :is(:is([data-bs-theme="dark"],[data-layout-mode="dark"],[data-theme="dark"],.dark-mode,.theme-dark,.dark) .tx-page,.tx-page:is([data-bs-theme="dark"],[data-layout-mode="dark"],[data-theme="dark"],.dark-mode,.theme-dark,.dark)) .payment-receipt-sheet{color-scheme:light;background:#fff;color:#484d51;padding:12px;border-radius:4px}
 
-/* Very narrow panels use labelled records instead of hiding columns or scrolling sideways. */
+/* Keep native table rows and all columns visible in narrow transaction panels. */
 @container(max-width:620px){
-  .tx-page .tx-ledger,.tx-page .tx-emi,.tx-page .tx-ledger tbody,.tx-page .tx-emi tbody,.tx-page .tx-ledger tfoot{display:block;width:100%}
-  .tx-page .tx-ledger colgroup,.tx-page .tx-emi colgroup{display:none}
-  .tx-page .tx-ledger thead,.tx-page .tx-emi thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .tx-page .tx-ledger tr,.tx-page .tx-emi tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--bs-border-color,#cbd5e1);margin-bottom:5px}
-  .tx-page .tx-ledger td,.tx-page .tx-emi td{display:block;width:auto;text-align:left!important;padding:5px 6px}
-  .tx-page .tx-ledger td[data-label]::before,.tx-page .tx-emi td[data-label]::before{content:attr(data-label);display:block;font-weight:600;font-size:10px;color:var(--bs-secondary-color,#64748b);margin-bottom:2px}
-  .tx-page .tx-ledger td[data-label=Particular],.tx-page .tx-ledger td[data-label=Remark],.tx-page .tx-ledger td[data-label="Receipt No."],.tx-page .tx-table .tx-empty,.tx-page .tx-ledger .tx-total-label{grid-column:1/-1}
-  .tx-page .tx-ledger .tx-total-spacer,.tx-page .tx-ledger .tx-action-cell[data-protected=true]{display:none}
+  .tx-page .tx-table{font-size:10px;line-height:1.25;border-collapse:collapse}
+  .tx-page .tx-table th,.tx-page .tx-table td{padding:3px 2px;overflow-wrap:anywhere;word-break:normal;white-space:normal!important}
+  .tx-page .tx-table thead th{font-size:9.5px;line-height:1.2;font-weight:600}
+  .tx-page .tx-details .tx-ledger .tx-col-sr{width:5.5%}
+  .tx-page .tx-details .tx-ledger .tx-col-date{width:13%}
+  .tx-page .tx-details .tx-ledger .tx-col-receipt{width:9%}
+  .tx-page .tx-details .tx-ledger .tx-col-remark{width:10%}
+  .tx-page .tx-details .tx-ledger .tx-col-money{width:13%}
+  .tx-page .tx-details .tx-ledger .tx-col-balance{width:14.5%}
+  .tx-page .tx-details .tx-ledger th:first-child,.tx-page .tx-details .tx-ledger td[data-label="Sr.No."]{text-align:center}
+  .tx-page .tx-details .tx-emi th:nth-child(1){width:13%}
+  .tx-page .tx-details .tx-emi th:nth-child(2){width:16%}
+  .tx-page .tx-details .tx-emi th:nth-child(3){width:15%}
+  .tx-page .tx-details .tx-emi th:nth-child(4){width:15%}
+  .tx-page .tx-details .tx-emi th:nth-child(5){width:11%}
+  .tx-page .tx-details .tx-emi th:nth-child(6){width:16%}
+  .tx-page .tx-details .tx-emi th:nth-child(7){width:14%}
+  .tx-page .tx-details .tx-emi th,.tx-page .tx-details .tx-emi td{text-align:center}
+  .tx-page .tx-receipt-link{font-size:inherit;line-height:inherit;font-weight:inherit}
+  /* The edit/delete modal has an action column: retain a usable scrollable table. */
+  .tx-page .tx-modal-table .tx-ledger{min-width:560px;max-width:none}
+}
+.tx-page .tx-modal-table .tx-table-wrap{overflow-x:auto;max-width:100%}
+@container(max-width:420px){
+  .tx-page .tx-details .tx-table{font-size:8.5px;line-height:1.25}
+  .tx-page .tx-details .tx-table th,.tx-page .tx-details .tx-table td{padding:3px 1px}
+  .tx-page .tx-details .tx-table thead th{font-size:8.5px;line-height:1.2}
+}
+@media(max-width:767.98px){
+  .tx-page .tx-details .card-body{padding:4px}
+  .tx-page .tx-details .tx-panel{padding:3px}
+  .tx-page .tx-details .tx-summary-title{font-size:13px;margin-bottom:5px!important}
+  .tx-page .tx-details .tx-details-header{padding:8px;gap:6px}
+  .tx-page .tx-details .tx-copy-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);width:100%;margin-left:0;gap:4px}
+  .tx-page .tx-details .tx-copy-status{grid-column:1/-1;overflow-wrap:anywhere}
+  .tx-page .tx-details .tx-copy-btn{padding:4px 2px;min-width:0;min-height:28px;gap:3px;font-size:10px;line-height:1.2;white-space:normal}
+  .tx-page .tx-details .tx-copy-btn svg{width:11px;height:11px;flex-shrink:0}
+  .tx-page .tx-details .tx-copy-btn span{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:575.98px){
+  .tx-page>.container-fluid{padding-left:6px;padding-right:6px}
 }
 `}</style>
-    {error && <div className="alert alert-danger" role="alert">{error}{!page && !masterLoading && <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => setMasterRefresh(n => n + 1)}>Retry</button>}{party && !ready && !detailLoading && <button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => setRefresh(n => n + 1)}>Retry details</button>}</div>}
     
     <div className="tx-layout">
       <div className="tx-entry"><div className="card">
@@ -915,6 +1072,7 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
                 <span role="status">{masterLoading ? `Loading ${type.toLowerCase()}s...` : `Unable to load ${type.toLowerCase()} list`}</span>
                 <svg className="tx-party-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
+              {error && !masterLoading && !page && <button type="button" className="btn btn-sm btn-outline-secondary mt-1" onClick={() => setMasterRefresh(n => n + 1)}>Retry</button>}
             </> : <PartySelect key={type} type={type} options={partyOptions}
               value={partyKey} disabled={busy || receiptLoading}
               onChange={value => { const key = text(value); if (!operation.current && !busy && !masterLoading && !receiptLoading && key !== partyKey) resetSelection(type, key); }} />}
@@ -946,18 +1104,21 @@ function TransactionContent({ cpCode, permission, companyName, companyAddress, l
             {customer && <><Field label="Receipt No." name="RECEIPT_NO" half required><input {...bind('RECEIPT_NO')} required placeholder="Enter Receipt No." /></Field><Field label={`Commission (${commission}%)`} name="COM_AMT" half><input id="tx-COM_AMT" className="form-control form-control-sm" value={money(commissionAmount)} readOnly /></Field></>}
             <Field label="Remark" name="REMARK" half={customer}><input {...bind('REMARK')} placeholder="Enter Remark" /></Field>
           </div>
-          <button type="submit" className="btn btn-primary btn-sm w-100 mt-2" disabled={locked || !ready}>{busy ? 'Please Wait...' : form.SRNO === '0' ? 'Submit' : 'Update'}</button>
+          <button type="submit" className={`btn ${form.SRNO === '0' ? 'btn-primary' : 'btn-success'} btn-sm w-100 mt-2`} disabled={locked || !ready}>{busy ? 'Please Wait...' : form.SRNO === '0' ? 'Submit' : 'Update Transaction'}</button>
           {form.SRNO !== '0' && <button type="button" className="btn btn-light btn-sm w-100 mt-2" onClick={() => { setForm(freshForm(type)); setError(''); }}>Cancel Edit</button>}
         </fieldset></form> : <div className="alert alert-info mb-0">{canDelete ? 'You can view and delete transactions, but cannot add or update them.' : 'View Only Access — you cannot add, update or delete transactions.'}</div>}
       </div></div></div>
-      <div className="tx-details"><div className="card"><div className="card-header tx-details-header"><h4 className="card-title mb-0">Transaction Details</h4><StatementTools rows={details.transactions} emi={details.emi} plot={plot} party={party} type={type} companyName={companyName} companyAddress={companyAddress} statementDetails={details.statementDetails} statementLogoUrl={details.statementLogoUrl} logoUrl={logoUrl} disabled={locked || !ready || !party} /></div><div className="card-body">
+      <div className="tx-details"><div className="card"><div className="card-header tx-details-header"><div className="d-flex align-items-center gap-2"><h4 className="card-title mb-0">Transaction Details</h4><button type="button" className="btn btn-soft-primary btn-sm" title="Refresh transaction details" aria-label="Refresh transaction details" disabled={locked || detailLoading || !party} onClick={() => setRefresh(n => n + 1)}><i className="ri-refresh-line" aria-hidden="true" /></button></div><StatementTools rows={details.transactions} emi={details.emi} plot={plot} party={party} type={type} companyName={companyName} companyAddress={companyAddress} statementDetails={details.statementDetails} statementLogoUrl={details.statementLogoUrl} logoUrl={logoUrl} disabled={locked || !ready || !party} /></div><div className="card-body">
         {customer && <EmiSummary rows={details.emi} plot={plot} purchaseCode={party?.purchaseCode} loading={detailLoading} selected={!!party} />}
         <div className="tx-panel"><Ledger {...ledgerProps} />
           {(canEdit || canDelete) && ready && details.transactions.some(row => idValid(row.SRNO) && !isDebit(row)) && <div className="text-end mt-2"><button type="button" className="btn btn-success btn-sm" disabled={locked} onClick={() => setEditOpen(true)}><ActionIcon kind={canEdit ? "edit" : "delete"} /> <span>{canEdit ? 'Edit Transaction' : 'Manage Transactions'}</span></button></div>}
+          {error && party && !ready && !detailLoading && !busy && <div className="text-end mt-2"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setRefresh(n => n + 1)}>Retry details</button></div>}
           {receiptLoading && <p className="text-muted mt-2 mb-0">Loading receipt...</p>}
         </div>
       </div></div></div>
     </div>
+    {confirmation && <TransactionConfirm data={confirmation} onCancel={cancelConfirmation} onConfirm={() => saveConfirmed(confirmation)} />}
+    {savedTransaction && <TransactionSavedDialog data={savedTransaction} onClose={() => setSavedTransaction(null)} onSendSms={sendSavedTransactionSms} />}
     {editOpen && <Modal title="Edit Transaction" onClose={closeEdit} large><div className="tx-modal-table"><Ledger {...ledgerProps} manage /></div></Modal>}
     <PaymentReceiptModal open={!!receiptRow} cpCode={cpCode} srno={receiptRow?.SRNO} onClose={closeReceipt} onLoadingChange={setReceiptLoading} statement={details.statementDetails} plot={plot} logoUrl={logoUrl || details.statementLogoUrl} companyName={companyName} companyAddress={companyAddress} assetBaseUrl={receiptAssetBaseUrl || details.statementLogoUrl} configuredQrUrl={receiptQrUrl} />
   </div></div>;

@@ -156,7 +156,7 @@
   {
     "id": 55,
     "name": "Follow Up Details",
-    "slug": "followupdetails",
+    "slug": "followupcustomerdetails",
     "mvcUrl": "/Admin/FollowUpCustomerDetails",
     "icon": "ri-file-copy-fill"
   },
@@ -275,7 +275,7 @@
   {
     "id": 52,
     "name": "Followup Details",
-    "slug": "followupdetails52",
+    "slug": "followupdetails",
     "mvcUrl": "/Report/FollowUpReport",
     "icon": "ri-building-2-line"
   },

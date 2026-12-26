@@ -119,14 +119,23 @@ function Dialog({ title, onClose, children, size = 'modal-xl' }) {
   return <><div className="modal-backdrop fade show" onClick={onClose} /><div className="modal show d-block cc-customer-dialog" role="dialog" aria-modal="true" aria-label={title} tabIndex="-1" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}><div className={`modal-dialog modal-dialog-centered modal-dialog-scrollable ${size}`}><div className="modal-content border-0 shadow"><div className="modal-header bg-soft-primary"><h5 className="modal-title">{title}</h5><button type="button" className="btn-close" aria-label="Close" onClick={onClose} /></div>{children}</div></div></div></>;
 }
 
-function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onClose, onSaved }) {
+export function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onClose, onSaved }) {
   const [form, setForm] = useState(initialCustomer);
   const [files, setFiles] = useState({ PANImg: null, AadharImg: null });
   const [loading, setLoading] = useState(Boolean(customerCode));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useToastState('', 'error');
   const [warning, setWarning] = useState('');
+  const [loadedMasters, setLoadedMasters] = useState(masters || null);
   const canEdit = profilePermission.canEdit;
+  useEffect(() => {
+    if (masters || !cpCode) return undefined;
+    const controller = new AbortController();
+    getCustomerCreationPageData(cpCode, controller.signal).then(data => {
+      if (!controller.signal.aborted) setLoadedMasters(data);
+    }).catch(err => { if (!controller.signal.aborted) setError(err.message); });
+    return () => controller.abort();
+  }, [cpCode, masters]);
   useEffect(() => {
     if (!customerCode) { setForm(initialCustomer()); setLoading(false); return undefined; }
     const controller = new AbortController();
@@ -137,8 +146,9 @@ function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onCl
     }).catch(err => { if (!controller.signal.aborted) setError(err.message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [cpCode, customerCode]);
-  const titles = useMemo(() => itemOptions(masters?.titles, 'SRNO', 'NAME'), [masters?.titles]);
-  const occupations = useMemo(() => itemOptions(masters?.occupations, 'SRNO', 'NAME'), [masters?.occupations]);
+  const effectiveMasters = masters || loadedMasters;
+  const titles = useMemo(() => itemOptions(effectiveMasters?.titles, 'SRNO', 'NAME'), [effectiveMasters?.titles]);
+  const occupations = useMemo(() => itemOptions(effectiveMasters?.occupations, 'SRNO', 'NAME'), [effectiveMasters?.occupations]);
   const update = (key, value) => setForm(current => ({ ...current, [key]: value }));
   function pickFile(field, file) {
     setError('');
@@ -184,7 +194,7 @@ function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onCl
   const field = (key, label, required = false, type = 'text', props = {}) => <div className={`col-12 col-sm-6 ${['FIRST_NAME','MIDDLE_NAME','LAST_NAME'].includes(key) ? 'col-lg-3' : 'col-lg-4'}`} key={key}><label className="form-label" htmlFor={`cc-${key}`}>{label}{required && <span className="text-danger ms-1">*</span>}</label>{type === 'date' ? <EditableDate id={`cc-${key}`} value={form[key]} disabled={!canEdit || saving} onChange={value => update(key, value)}/> : <input id={`cc-${key}`} className="form-control form-control-sm" type={type} value={form[key] || ''} disabled={!canEdit || saving} maxLength={props.maxLength} inputMode={props.inputMode} onBlur={key === 'MOBILE_NO' ? checkMobile : undefined} onChange={event => update(key, props.numeric ? event.target.value.replace(/\D/g, '') : props.upper ? event.target.value.toUpperCase() : event.target.value)} />}</div>;
   const select = (key, label, options, required) => <div className={`col-12 col-sm-6 ${key === 'TITLE_CODE' ? 'col-lg-3' : 'col-lg-4'}`} key={key}><SearchableSelect id={`cc-${key}`} label={label} options={options} value={form[key]} onChange={value => update(key, value)} disabled={!canEdit || saving} required={required} placeholder={`Select ${label}`} /></div>;
   if (!profilePermission.canView) return <Dialog title="Customer Details" onClose={onClose} size="modal-lg"><div className="modal-body"><div className="alert alert-warning mb-0">You do not have permission to access customer details.</div></div></Dialog>;
-  return <Dialog title={`${customerCode ? (canEdit ? 'Update' : 'Customer') : 'Add'} Customer Details`} onClose={onClose}>
+  return <><style>{creationStyles}</style><Dialog title={`${customerCode ? (canEdit ? 'Update' : 'Customer') : 'Add'} Customer Details`} onClose={onClose}>
     <form onSubmit={submit} className="cc-dialog-form"><div className="modal-body"><input type="hidden" name="CUST_CODESRNO" value={form.CUST_CODESRNO} readOnly/>
       {loading && <div className="text-center py-4"><span className="spinner-border spinner-border-sm text-primary me-2" role="status" />Loading customer details...</div>}
       {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}{warning && <div className="alert alert-warning py-2" role="status">{warning}</div>}
@@ -210,7 +220,7 @@ function CustomerDialog({ cpCode, profilePermission, masters, customerCode, onCl
         </CustomerSection>
       </>}
     </div><div className="modal-footer"><button type="button" className="btn btn-light" onClick={onClose}>Close</button>{canEdit && !loading && <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving...' : customerCode ? 'Update Customer' : 'Add Customer'}</button>}</div></form>
-  </Dialog>;
+  </Dialog></>;
 }
 
 export default function CustomercreationPage({ companySelection, menuList = [] }) {
@@ -233,6 +243,7 @@ export default function CustomercreationPage({ companySelection, menuList = [] }
   const [dialog, setDialog] = useState(null);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [pageReady, setPageReady] = useState(false);
+  const [pageRefresh, setPageRefresh] = useState(0);
 
   useEffect(() => {
     if (editRequest?.srno) {
@@ -269,7 +280,7 @@ export default function CustomercreationPage({ companySelection, menuList = [] }
     })().catch(err => { if (!controller.signal.aborted) setError(err.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [cpCode, pagePermission.canView, editRequest?.srno, editRequest?.saleType]);
+  }, [cpCode, pagePermission.canView, editRequest?.srno, editRequest?.saleType, pageRefresh]);
 
   useEffect(() => {
     if (!cpCode || !form.PROJECT_CODE || !pageReady) { setPlots([]); return undefined; }
@@ -330,6 +341,12 @@ export default function CustomercreationPage({ companySelection, menuList = [] }
     if (!customerPermission.canView) return setError('You do not have permission to access customer details.');
     setDialog({ customerCode: code });
   }
+  function resetPage() {
+    setError(''); setNotice(''); setMasters(null); setForm(initialSaleForm()); setPlots([]); setPlotDetails(null); setProjectInfo(null); setPaymentOpen(false); setDialog(null); setPageReady(false);
+    try { sessionStorage.removeItem('customercreation-edit'); } catch { }
+    navigate('/customercreation', { replace: true, state: null });
+    setPageRefresh(value => value + 1);
+  }
   async function customerSaved(message) {
     setNotice(message); setError(''); setDialog(null);
     try {
@@ -375,7 +392,7 @@ export default function CustomercreationPage({ companySelection, menuList = [] }
 
   if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to create customer entries.</div></div></div>;
   return <div className="page-content cc-creation"><style>{creationStyles}</style><div className="container-fluid">
-    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 cc-page-heading"><div><h4 className="fs-17 fw-semibold mb-1">Customer Creation</h4><div className="text-muted small">{editRequest?.srno ? `Edit customer entry · ${options.customers.find(item => item.value === form.CUST_CODE)?.label || ''}` : 'Create a customer booking or agreement'}</div></div><div className="d-flex gap-2"><button type="button" className="btn btn-light btn-sm" onClick={() => navigate('/customerentrymodify')}><i className="ri-arrow-left-line me-1"/>Customer Entries</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => { setError(''); setNotice(''); setForm(initialSaleForm()); setPlotDetails(null); setPlots([]); try { sessionStorage.removeItem('customercreation-edit'); } catch { } navigate('/customercreation', { replace: true, state: null }); }} disabled={loading}><i className="ri-add-line me-1"/>New</button></div></div>
+    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 cc-page-heading"><div><h4 className="fs-17 fw-semibold mb-1">Customer Creation</h4><div className="text-muted small">{editRequest?.srno ? `Edit customer entry · ${options.customers.find(item => item.value === form.CUST_CODE)?.label || ''}` : 'Create a customer booking or agreement'}</div></div><div className="d-flex gap-2"><button type="button" className="btn btn-light btn-sm" onClick={() => navigate('/customerentrymodify')}><i className="ri-arrow-left-line me-1"/>Customer Entries</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={resetPage} disabled={loading}><i className="ri-refresh-line me-1"/>Refresh</button><button type="button" className="btn btn-soft-primary btn-sm" onClick={resetPage} disabled={loading}><i className="ri-add-line me-1"/>New</button></div></div>
     {!pagePermission.canView && <div className="alert alert-warning">{pagePermission.found ? 'You do not have permission to view Customer Creation.' : `Customer Creation (menu ID ${menuId}) is not present in your login menu.`}</div>}
     
     {error && <div className="alert alert-danger py-2 d-flex align-items-center justify-content-between gap-2" role="alert"><span>{error}</span><button type="button" className="btn-close flex-shrink-0" aria-label="Dismiss" onClick={() => setError('')}/></div>}

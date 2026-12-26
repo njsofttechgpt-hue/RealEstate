@@ -207,16 +207,16 @@ export default function UploadbannerPage({ companySelection, menuList = [] }) {
   return <div className="page-content banner-gallery">
     <style>{styles}</style>
     <div className="container-fluid">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <div>
           <h4 className="mb-1">Upload Banner</h4>
           <p className="text-muted mb-0">Manage your application banner images.</p>
         </div>
         {cpCode && permission.canView && <div className="d-flex gap-2">
-          <button type="button" className="btn btn-soft-secondary" disabled={busy || loading} onClick={() => { setError(''); void loadBanners(); }}>
+          <button type="button" className="btn btn-soft-secondary btn-sm" disabled={busy || loading} onClick={() => { setError(''); void loadBanners(); }}>
             <i className="ri-refresh-line me-1"/>Refresh
           </button>
-          {canEdit && <button type="button" className="btn btn-primary" disabled={busy || loading} onClick={openFileSelector}>
+          {canEdit && <button type="button" className="btn btn-primary btn-sm" disabled={busy || loading} onClick={openFileSelector}>
             <i className="ri-add-line me-1"/>Add Images
           </button>}
         </div>}

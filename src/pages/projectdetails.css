@@ -1,23 +1,75 @@
-.sacchi-project-page .sacchi-project-company{display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid var(--vz-border-color,#e9ebec);border-radius:6px;background:var(--vz-card-bg,#fff)}
-.sacchi-project-company>i{color:var(--vz-primary,#405189)}
-.sacchi-project-company strong,.sacchi-project-company small{display:block}
-.sacchi-project-company strong{font-size:13px;font-weight:600}
-[data-bs-theme="dark"] .sacchi-project-page .sacchi-project-company{background:var(--bs-secondary-bg,#2b3035);color:var(--bs-body-color,#dee2e6)}
-.sacchi-project-page .project-panel{overflow:hidden;margin-bottom:12px}
-.sacchi-project-page .project-panel .card-header{min-height:52px}
-.sacchi-project-page .project-panel .card-body{padding:16px}
-.sacchi-project-page .form-label{font-size:12px;font-weight:500;margin-bottom:5px}
+.sacchi-project-page .sacchi-project-company{display:flex;align-items:center;gap:12px;padding:10px 15px;border:1px solid var(--vz-border-color,#e9ebec);border-radius:6px;background:var(--vz-card-bg,#fff)}
+.sacchi-project-page .sacchi-project-company strong{display:block;font-size:13px;font-weight:600}
+.sacchi-project-page .sacchi-project-company>i{color:var(--vz-primary,#405189)}
+.sacchi-project-page .project-panel{margin-bottom:12px}
+.sacchi-project-page .project-form-dialog{position:fixed;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);border:0;border-radius:8px;padding:0;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#212529)}
+.sacchi-project-page .project-form-dialog::backdrop{background:rgba(0,0,0,.45)}
+.sacchi-project-page .project-form-dialog .card-header,.sacchi-project-page .project-form-dialog .card-body{padding:12px 16px}
+.sacchi-project-page .form-label{font-size:12px;font-weight:500;margin-bottom:3px}
 .sacchi-project-page .form-control-sm,.sacchi-project-page .form-select-sm{min-height:33px;font-size:12px}
-.sacchi-project-page .form-text{font-size:10px}
-.sacchi-project-page .project-image-preview{display:flex;align-items:center;gap:12px;background:var(--vz-light,#f3f6f9);padding:8px 10px;border-radius:6px;border:1px dashed var(--vz-border-color,#dbe2e9)}
-.sacchi-project-page .project-image-preview img{width:75px;height:57px;object-fit:cover;border-radius:4px;background:#fff}
-.sacchi-project-page .project-image-preview span{font-size:11px;color:var(--vz-secondary-color,#878a99);overflow-wrap:anywhere}
-.sacchi-project-page .project-page-size{width:68px;min-width:68px}
-.sacchi-project-page .project-search{width:215px;max-width:100%}
-.sacchi-project-page .project-table-wrap{border:1px solid var(--vz-border-color,#e9ebec);border-radius:4px;overflow-x:auto;max-width:100%}
-.sacchi-project-page .project-table{font-size:11.5px;white-space:nowrap;width:max-content;min-width:100%}
-.sacchi-project-page .project-table th{background:var(--vz-light,#f3f6f9);font-weight:600;color:var(--vz-heading-color,#495057);padding:9px 10px}
-.sacchi-project-page .project-table td{padding:8px 10px;white-space:normal;min-width:60px;max-width:180px}
-.sacchi-project-page .project-table .project-sort{border:0;background:transparent;font:inherit;font-weight:inherit;color:inherit;padding:0;white-space:nowrap;text-align:left}
-.sacchi-project-page .project-table .project-sort:hover{color:var(--vz-primary,#405189)}
-@media(max-width:575px){.sacchi-project-page .project-panel .card-body{padding:12px}.sacchi-project-page .project-search{width:100%}.sacchi-project-page .sacchi-project-company{flex-wrap:wrap}.sacchi-project-page .sacchi-project-company .btn{margin-left:auto}}
+.sacchi-project-page .project-image-preview{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px dashed var(--vz-border-color,#dbe2e9);border-radius:6px}
+.sacchi-project-page .project-image-preview img{width:75px;height:57px;object-fit:cover;border-radius:4px}
+.sacchi-project-page .project-image-preview span{font-size:11px;overflow-wrap:anywhere}
+.sacchi-project-page .project-page-size{width:75px}
+.sacchi-project-page .project-search{width:250px;max-width:100%}
+.sacchi-project-page .project-table-wrap{overflow-x:auto;max-width:100%}
+.sacchi-project-page .project-table{white-space:nowrap;width:100%;font-size:12px}
+.sacchi-project-page .project-table th{background:var(--vz-light,#f3f6f9);padding:.4rem;font-weight:600}
+.sacchi-project-page .project-table td{padding:.3rem .4rem}
+.sacchi-project-page .project-sort{border:0;background:transparent;font:inherit;font-weight:600;color:inherit;padding:0;white-space:nowrap}
+.sacchi-project-page .project-table th:last-child,.sacchi-project-page .project-table td:last-child{position:sticky;right:0;background:var(--bs-body-bg,#fff);z-index:2}
+[data-bs-theme="dark"] .sacchi-project-page .sacchi-project-company{background:var(--bs-secondary-bg,#2b3035);color:var(--bs-body-color,#dee2e6)}
+
+@media(max-width:575px){.sacchi-project-page .project-search{width:100%}.sacchi-project-page .sacchi-project-company{flex-wrap:wrap}}
+
+/* Compact Add / Edit Project modal */
+.sacchi-project-page .project-form-dialog{width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 32px)}
+.sacchi-project-page .project-form-dialog .project-panel{margin:0}
+.sacchi-project-page .project-form-dialog .card-header{position:sticky;top:0;z-index:5;background:var(--vz-card-bg,var(--bs-body-bg,#fff));padding:10px 16px}
+.sacchi-project-page .project-form-dialog .card-body{padding:10px 16px}
+.sacchi-project-page .project-form-grid{--bs-gutter-x:10px;--bs-gutter-y:8px;align-items:start}
+.sacchi-project-page .project-form-grid .project-bv .col-12{width:100%}
+.sacchi-project-page .project-form-grid .form-text{font-size:10px;margin-top:2px}
+.sacchi-project-page .project-form-grid .project-image-preview{min-height:76px;margin-top:0;padding:6px 8px}
+.sacchi-project-page .project-form-grid .project-image-preview img{width:65px;height:52px;flex-shrink:0}
+.sacchi-project-page .project-form-grid .project-form-actions{position:sticky;bottom:0;z-index:5;background:var(--vz-card-bg,var(--bs-body-bg,#fff));padding-top:8px;padding-bottom:4px;border-top:1px solid var(--vz-border-color,#e9ebec);justify-content:flex-end}
+.sacchi-project-page .project-form-actions .btn{flex-grow:0!important;min-width:90px}
+.sacchi-project-page .project-form-actions .btn[type=submit]{order:2;min-width:135px}
+@media(min-width:768px){.sacchi-project-page .project-form-grid .project-bank,.sacchi-project-page .project-form-grid .project-remark{width:66.6667%}}
+@media(max-width:575px){.sacchi-project-page .project-form-dialog .card-body{padding:10px}.sacchi-project-page .project-form-grid .project-preview-col{width:100%}.sacchi-project-page .project-form-grid .project-bv{width:100%}}
+
+/* Consistent modal field and searchable dropdown alignment */
+.sacchi-project-page .project-form-grid .form-label,.sacchi-project-page .project-select-field label{display:block;font-size:12px;font-weight:500;line-height:18px;margin:0 0 4px}
+.sacchi-project-page .project-form-grid input.form-control-sm,.sacchi-project-page .project-form-grid select.form-select-sm,.sacchi-project-page .project-select-field :is(button, input, select)[id^="pr-"],.sacchi-project-page .project-select-field :is(button, input, select)[role="combobox"],.sacchi-project-page .project-select-field > div > button{height:34px;min-height:34px;width:100%;box-sizing:border-box;font-size:12px;line-height:18px;border-radius:4px}
+.sacchi-project-page .project-select-field{min-width:0}
+.sacchi-project-page .project-select-field > div{width:100%;min-width:0;margin-bottom:0!important}
+.sacchi-project-page .project-select-field :is(button[aria-expanded],button[role="combobox"],button[id^="pr-"]){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;text-align:left;border:1px solid var(--vz-input-border-custom,var(--bs-border-color,#ced4da));background:var(--vz-input-bg-custom,var(--bs-body-bg,#fff));color:var(--vz-body-color,var(--bs-body-color,#212529))}
+.sacchi-project-page .project-select-field button[aria-expanded] > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sacchi-project-page .project-select-field button[aria-expanded] > i{flex-shrink:0;margin-left:auto}
+.sacchi-project-page .project-select-field :is(button,input,select):focus-visible{outline:2px solid var(--vz-primary,#405189);outline-offset:1px}
+
+/* Final modal grid: equal columns and consistent control alignment. */
+.sacchi-project-page .project-form-dialog{width:min(960px,calc(100% - 24px))}
+.sacchi-project-page .project-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;align-items:start}
+.sacchi-project-page .project-form-grid > *{width:100%;min-width:0;margin:0;padding:0}
+.sacchi-project-page .project-form-grid > .project-bank,.sacchi-project-page .project-form-grid > .project-remark{grid-column:span 2;width:100%}
+.sacchi-project-page .project-form-grid > .project-form-actions{grid-column:1/-1;width:100%}
+.sacchi-project-page .project-form-grid .project-bv > div{padding:0;margin:0}
+.sacchi-project-page .project-form-grid .form-label,.sacchi-project-page .project-select-field label{display:block;line-height:18px;min-height:18px;margin:0 0 4px;padding:0;font-size:12px;font-weight:500}
+.sacchi-project-page .project-form-grid input.form-control,.sacchi-project-page .project-form-grid select.form-select,.sacchi-project-page .project-select-field button[aria-expanded],.sacchi-project-page .project-select-field [role="combobox"],.sacchi-project-page .project-select-field button[id^="pr-"]{height:36px;min-height:36px;box-sizing:border-box;width:100%;font-size:12px;line-height:20px;border-radius:4px}
+.sacchi-project-page .project-select-field button[aria-expanded],.sacchi-project-page .project-select-field button[id^="pr-"]{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;white-space:nowrap;overflow:hidden}
+.sacchi-project-page .project-select-field button[aria-expanded] > span{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;text-align:left}
+.sacchi-project-page .project-select-field button[aria-expanded] > :is(i,svg){flex:none;margin-left:auto}
+.sacchi-project-page .project-select-field > div{margin:0!important;min-width:0;width:100%}
+.sacchi-project-page .project-form-grid .project-image-preview{min-height:94px;justify-content:center;flex-direction:column;gap:4px;background:var(--vz-light,var(--bs-tertiary-bg,#f3f6f9))}
+.sacchi-project-page .project-form-grid .project-image-preview img{width:100px;height:58px}
+.sacchi-project-page .project-form-grid .project-remark textarea{min-height:72px;resize:vertical}
+@media(max-width:767px){.sacchi-project-page .project-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sacchi-project-page .project-form-grid > .project-bank,.sacchi-project-page .project-form-grid > .project-remark,.sacchi-project-page .project-form-grid > .project-preview-col{grid-column:1/-1;width:100%}}
+@media(max-width:420px){.sacchi-project-page .project-form-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Grid owns column sizing; Bootstrap widths must not shrink grid items. */
+.sacchi-project-page .project-form-dialog .project-form-grid > *{width:100%;max-width:100%;min-width:0;box-sizing:border-box;justify-self:stretch}
+.sacchi-project-page .project-form-dialog .project-form-grid .project-bv > div{width:100%;max-width:100%}
+.sacchi-project-page .project-form-grid .project-image-preview{width:100%;box-sizing:border-box}
+.sacchi-project-page .project-form-grid .project-remark textarea{width:100%}
+.sacchi-project-page .project-form-grid .project-select-field > div{max-width:100%}

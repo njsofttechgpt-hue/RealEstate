@@ -7,6 +7,7 @@ import { toExecutiveOptions } from '../utils/executiveOptions.js';
 import { companyMetadata } from './franchiseReportUtils.js';
 import { showToast } from '../components/ToastNotifications.jsx';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 48;
 const text = value => value == null ? '' : String(value);
@@ -61,6 +62,7 @@ const styles = `
 export default function CustomerDueSummaryPage({ companySelection, menuList = [] }) {
   const cpCode = text(companySelection?.selected?.code);
   const permission = getPagePermission(menuList, menuId);
+  const pageTitle = permission.name || 'Customer Due Summary';
   const cachedCompany = companyMetadata(companySelection);
   const selectedCompanyFullName = text(companySelection?.selected?.FULL_NAME || companySelection?.selected?.fullName).trim();
   const [projects, setProjects] = useState([]);
@@ -322,7 +324,8 @@ export default function CustomerDueSummaryPage({ companySelection, menuList = []
   if (!cpCode || !permission.canView) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">{!cpCode ? 'Select a company to view Customer Due Summary.' : 'You do not have permission to view Customer Due Summary.'}</div></div></div>;
 
   return <div className="page-content cds-page"><style>{styles}</style><div className="container-fluid">
-    <section className="card"><div className="card-header"><h5 className="card-title mb-0"><i className="ri-map-pin-user-fill text-primary me-2" aria-hidden="true"/>Customer Due Summary</h5></div><div className="card-body"><form className="row align-items-end g-2" onSubmit={searchReport}>
+    <PageHeading title={pageTitle} subtitle="Review customer EMI dues and pending balances."/>
+    <section className="card"><div className="card-body"><form className="row align-items-end g-2" onSubmit={searchReport}>
       <div className="col-12 col-md-5 col-lg-4"><SearchableSelect id="customer-due-project" label="Project" options={projectOptions} value={projectCode} onChange={setProjectCode} disabled={loadingPage || loading} placeholder="All Projects"/></div>
       <div className="col-12 col-md-5 col-lg-4"><SearchableSelect id="customer-due-executive" label="Executive" options={executiveOptions} value={memberCode} onChange={setMemberCode} disabled={loadingPage || loading} placeholder="All"/></div>
       <div className="col-6 col-md-2 d-grid"><button type="submit" className="btn btn-primary btn-sm" disabled={loading || loadingPage}><i className={loading ? 'ri-loader-4-line me-1' : 'ri-search-line me-1'} aria-hidden="true"/>{loading ? 'Loading...' : 'Search'}</button></div>

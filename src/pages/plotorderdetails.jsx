@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useToastState } from '../utils/toastState.js';
 import { createPortal } from 'react-dom';
 import AggrementFormat from '../sacchiAggrement/AggrementFormat.jsx';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { getPlotOrderDetailsPageData } from '../services/sacchidanandApi.js';
+import PageHeading from '../components/PageHeading.jsx';
+import { CustomerDialog } from './customercreation.jsx';
 
 export const menuId = 19;
 const text = value => value == null ? '' : String(value);
@@ -79,7 +82,7 @@ function EditableDate({ id, value, onChange }) {
 }
 const styles = `
 .sor-page .card{margin-bottom:12px;border:1px solid var(--bs-border-color,#e9ebec);border-radius:6px}
-.sor-page .sor-filter-card{margin-top:-8px}.sor-page .card-body{padding:12px 15px}.sor-page .card-header{padding:12px 15px;background:var(--vz-card-bg,var(--bs-body-bg,#fff))}
+.sor-page .sor-filter-card{margin-top:0}.sor-page .card-body{padding:12px 15px}.sor-page .card-header{padding:12px 15px;background:var(--vz-card-bg,var(--bs-body-bg,#fff))}
 .sor-page .form-label,.sor-page .sor-filters label{font-size:12px;font-weight:500;margin-bottom:4px;line-height:1.4}
 .sor-page .sor-filters .form-control,.sor-page .sor-filters .form-select,.sor-page .sor-filters button[aria-haspopup]{min-height:34px;font-size:13px}
 .sor-page .sor-date{flex-wrap:nowrap}.sor-page .sor-date>.form-control{min-width:0}.sor-calendar{min-width:34px;padding:0 9px;display:flex;align-items:center;justify-content:center;overflow:hidden}.sor-calendar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.sor-calendar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.sor-calendar:focus-within{outline:2px solid #8091c9;outline-offset:-2px}
@@ -89,15 +92,19 @@ const styles = `
 `;
 
 export default function PlotorderdetailsPage({ companySelection, menuList = [] }) {
+  const navigate = useNavigate();
   const selectedCompanyCode = text(companySelection?.selected?.code);
   const cpCode = selectedCompanyCode === '0' ? '0' : Number(selectedCompanyCode) > 0 ? selectedCompanyCode : '';
   const permission = getPagePermission(menuList, menuId);
+  const pageTitle = permission.name || 'Plot Order Details';
+  const customerPermission = getPagePermission(menuList, 15);
   const [projects, setProjects] = useState([]);
   const [loaded, setLoaded] = useState(null);
   const [sort, setSort] = useState(null);
   const [filters, setFilters] = useState(initialFilters);
   const [applied, setApplied] = useState(() => apiFilters(initialFilters()));
   const [agreement, setAgreement] = useState(null);
+  const [customerDialog, setCustomerDialog] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useToastState('', 'error');
   const [notice, setNotice] = useToastState('', 'success');
@@ -168,6 +175,7 @@ export default function PlotorderdetailsPage({ companySelection, menuList = [] }
 
   if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to view plot orders.</div></div></div>;
   return <div className="page-content sor-page"><style>{styles}</style><div className="container-fluid">
+    <PageHeading title={pageTitle} subtitle="Review plot orders by date, project and order type." onRefresh={() => setApplied(current => ({ ...current }))} refreshing={loading} actions={permission.canEdit && <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/customercreation')}><i className="ri-add-line me-1"/>Add Entry</button>}/>
     {!permission.canView && <div className="alert alert-warning">{permission.found ? 'You do not have permission to view Plot Order Details.' : `Plot Order Details (menu ID ${menuId}) is not present in your login menu.`}</div>}
     {permission.canView && <>
       <section className="card sor-filter-card"><div className="card-body"><form className="row align-items-end g-2 sor-filters" onSubmit={search}>
@@ -188,11 +196,12 @@ export default function PlotorderdetailsPage({ companySelection, menuList = [] }
         <div className="table-responsive"><table className="table table-sm table-bordered table-striped table-hover align-middle mb-0 sor-table"><thead className="table-light"><tr>{headers.map((label,index) => <th key={label} scope="col" aria-sort={sort?.index === index ? (sort.direction === 1 ? 'ascending' : 'descending') : 'none'}><button type="button" className="btn btn-link text-reset p-0 text-decoration-none fw-semibold" style={{fontSize:'inherit'}} onClick={() => changeSort(index)}>{label} <i className={sort?.index === index ? (sort.direction === 1 ? 'ri-arrow-up-line' : 'ri-arrow-down-line') : 'ri-arrow-up-down-line'} aria-hidden="true"/></button></th>)}</tr></thead><tbody>{visibleRows.map((row, index) => {
           const status = typeParts(row.TTYPE);
           const cancelled = ['2', '3'].includes(text(row.PURCHASE_CODE)) || /^cancelled/i.test(status.label);
-          return <tr key={`${text(row.SRNO)}-${start + index}`}>{reportRow(row, start + index).slice(0,6).map((value, i) => <td key={i}>{value}</td>)}<td>{cancelled ? <span className="badge bg-danger-subtle text-danger">{status.label}</span> : <div className="d-flex align-items-start flex-column gap-1"><button type="button" className={`btn btn-sm btn-soft-${status.style} text-nowrap`} title={`View ${status.formatType}`} disabled={!text(row.SRNO).trim()} onClick={() => setAgreement({ SRNO: text(row.SRNO).trim(), TTYPE: status.formatType })}><i className="ri-file-text-line me-1" aria-hidden="true"/>{status.formatType === 'Token/Agreement' ? 'Token' : status.formatType}</button>{status.label !== status.formatType && !/^token$/i.test(status.label) && <span className="small text-muted">{status.label}</span>}</div>}</td></tr>;
+          return <tr key={`${text(row.SRNO)}-${start + index}`}>{reportRow(row, start + index).slice(0,6).map((value, i) => <td key={i}>{i === 2 && customerPermission.canView && text(row.CUST_CODE) ? <div className="d-flex align-items-center justify-content-between gap-2"><span>{value}</span><button type="button" className="btn btn-soft-success btn-sm" title="View customer" aria-label="View customer" onClick={() => setCustomerDialog({ customerCode: text(row.CUST_CODE) })}><i className="ri-user-3-line" aria-hidden="true"/></button></div> : value}</td>)}<td>{cancelled ? <span className="badge bg-danger-subtle text-danger">{status.label}</span> : <div className="d-flex align-items-start flex-column gap-1"><button type="button" className={`btn btn-sm btn-soft-${status.style} text-nowrap`} title={`View ${status.formatType}`} disabled={!text(row.SRNO).trim()} onClick={() => setAgreement({ SRNO: text(row.SRNO).trim(), TTYPE: status.formatType })}><i className="ri-file-text-line me-1" aria-hidden="true"/>{status.formatType === 'Token/Agreement' ? 'Token' : status.formatType}</button>{status.label !== status.formatType && !/^token$/i.test(status.label) && <span className="small text-muted">{status.label}</span>}</div>}</td></tr>;
         })}{!visibleRows.length && <tr><td colSpan="7" className="text-center text-muted py-4">{loading ? 'Loading plot orders...' : tableSearch.trim() && rows.length ? 'No matching plot orders found.' : 'No plot orders returned for the selected date range, project and type.'}</td></tr>}</tbody></table></div>
         <nav className="d-flex justify-content-end mt-3" aria-label="Sale order report pages"><ul className="pagination pagination-sm flex-wrap mb-0">{pageLink('First', 1, currentPage === 1)}{pageLink('Prev', currentPage - 1, currentPage === 1)}{firstPage > 1 && pageLink('…', firstPage - 1, false, false, 'Previous 10 pages')}{pageNumbers.map(number => pageLink(number, number, false, currentPage === number, `Page ${number}`))}{lastPage < pageCount && pageLink('…', lastPage + 1, false, false, 'Next 10 pages')}{pageLink('Next', currentPage + 1, currentPage === pageCount)}{pageLink('Last', pageCount, currentPage === pageCount)}</ul></nav>
       </div></section>
     </>}
     {agreement && loaded?.key === requestKey && permission.canView && cpCode && createPortal(<AggrementFormat key={`${cpCode}-${agreement.SRNO}-${agreement.TTYPE}`} cpCode={cpCode} srno={agreement.SRNO} formatType={agreement.TTYPE} onClose={() => setAgreement(null)}/>, document.body)}
+    {customerDialog && <CustomerDialog cpCode={cpCode} profilePermission={customerPermission} masters={null} customerCode={customerDialog.customerCode} onClose={() => setCustomerDialog(null)} onSaved={message => { setCustomerDialog(null); setNotice(message); setApplied(current => ({ ...current })); }} />}
   </div></div>;
 }

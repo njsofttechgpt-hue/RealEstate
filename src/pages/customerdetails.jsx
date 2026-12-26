@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useToastState } from '../utils/toastState.js';
-import { CustomerDetailsModal } from './customerentrymodify.jsx';
+import { CustomerDialog } from './customercreation.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { getCustomerDetailsReport } from '../services/sacchidanandApi.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 15;
 const text = value => value == null ? '' : String(value);
@@ -139,6 +140,7 @@ export default function CustomerdetailsPage({ companySelection, menuList = [] })
   const cpCode = selectedCompanyCode === '0' ? '0' : Number(selectedCompanyCode) > 0 ? selectedCompanyCode : '';
   const pagePermission = getPagePermission(menuList, menuId);
   const permission = cpCode === '0' ? { ...pagePermission, canEdit: false, canDelete: false } : pagePermission;
+  const pageTitle = pagePermission.name || 'Customer Details';
   const [filters, setFilters] = useState(initialFilters);
   const [applied, setApplied] = useState(initialFilters);
   const [loaded, setLoaded] = useState(null);
@@ -237,6 +239,7 @@ export default function CustomerdetailsPage({ companySelection, menuList = [] })
 
   if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to view customer details.</div></div></div>;
   return <div className="page-content cud-page"><style>{styles}</style><div className="container-fluid">
+    <PageHeading title={pageTitle} subtitle="Review customer registration records and details." onRefresh={() => setApplied(current => ({ ...current }))} refreshing={loading} actions={permission.canEdit && <button type="button" className="btn btn-primary btn-sm" onClick={() => setCustomerEntry({ CUST_CODE: '', source: 'customerdetails', startEditing: true })}><i className="ri-user-add-line me-1"/>Add Customer</button>}/>
     {!permission.canView && <div className="alert alert-warning">{permission.found ? 'You do not have permission to view Customer Details.' : `Customer Details (menu ID ${menuId}) is not present in your login menu.`}</div>}
     {permission.canView && <>
       <section className="card">
@@ -269,6 +272,6 @@ export default function CustomerdetailsPage({ companySelection, menuList = [] })
           {!loading && <nav className="d-flex justify-content-end align-items-center flex-wrap gap-2 mt-3" aria-label="Customer details pagination"><ul className="pagination pagination-sm flex-wrap mb-0">{pageLink('First',1,currentPage===1,false,'First page')}{pageLink('Prev',currentPage-1,currentPage===1,false,'Previous page')}{firstPage>1 && pageLink("…",firstPage-1,false,false,"Previous 10 pages")}{pageNumbers.map(n=>pageLink(n,n,false,currentPage===n,`Page ${n}`))}{lastPage<pageCount && pageLink("…",lastPage+1,false,false,"Next 10 pages")}{pageLink('Next',currentPage+1,currentPage===pageCount,false,'Next page')}{pageLink('Last',pageCount,currentPage===pageCount,false,'Last page')}</ul></nav>}
         </div></section>
     </>}
-    <CustomerDetailsModal key={`${cpCode}-${customerEntry?.CUST_CODE || ""}-${customerEntry?.SRNO || ""}-${Boolean(customerEntry?.startEditing)}`} cpCode={cpCode} entry={permission.canView ? customerEntry : null} permission={permission} startEditing={Boolean(customerEntry?.startEditing)} onClose={()=>setCustomerEntry(null)} onUpdated={message=>{setCustomerEntry(null);setNotice(message);setLoading(true);setApplied(current=>({...current}));}} />
+    {customerEntry && <CustomerDialog key={`${cpCode}-${customerEntry.CUST_CODE || ''}-${customerEntry.SRNO || ''}`} cpCode={cpCode} profilePermission={permission} masters={null} customerCode={customerEntry.CUST_CODE} onClose={()=>setCustomerEntry(null)} onSaved={message=>{setCustomerEntry(null);setNotice(message);setLoading(true);setApplied(current=>({...current}));}} />}
   </div></div>;
 }

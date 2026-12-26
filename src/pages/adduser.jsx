@@ -4,8 +4,10 @@ import ExcelJS from 'exceljs';
 import { getAddUserPageData, getAdminUserList, saveAdminUser } from '../services/sacchidanandApi.js';
 import { getPagePermission } from '../services/pagePermission.js';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 35;
+const dashboardMenuId = '4';
 const text = value => value == null ? '' : String(value);
 const compareValue = value => {
   const normalized = text(value).trim();
@@ -18,10 +20,11 @@ const norm = row => Object.fromEntries(Object.entries(row || {}).map(([key, valu
 const emptyUser = () => ({ ADCODE: '0', NAME: '', MOBILE_NO: '', USERNAME: '', MPWD: '', TTYPE: 'ADMIN', TEMPF: 'N' });
 const checked = value => ['Y', 'YES', 'TRUE', 'CHECKED', 'ON'].includes(text(value).trim().toUpperCase());
 
-export default function AdduserPage({ menuList = [] }) {
-  const cpCode = '0'; // Global user administration API context
+export default function AdduserPage({ companySelection, menuList = [] }) {
+  const cpCode = text(companySelection?.selected?.code);
   const permission = getPagePermission(menuList, menuId);
-  const canEdit = Boolean(permission.canEdit);
+  const pageTitle = permission.name || 'Add User';
+  const canEdit = Boolean(permission.canEdit && cpCode && cpCode !== '0');
   const modalRequest = useRef(null);
   const [user, setUser] = useState(emptyUser);
   const [menus, setMenus] = useState([]);
@@ -60,7 +63,7 @@ export default function AdduserPage({ menuList = [] }) {
       const matrix = {};
       for (const row of loadedMenus) {
         const idValue = text(row.M_ID);
-        matrix[idValue] = { view: idValue === '24' || checked(row.VIEW_CHECKED || row.CAN_VIEW), edit: checked(row.EDIT_CHECKED || row.CAN_EDIT), delete: checked(row.DELETE_CHECKED || row.CAN_DELETE) };
+        matrix[idValue] = { view: idValue === dashboardMenuId || checked(row.VIEW_CHECKED || row.CAN_VIEW), edit: checked(row.EDIT_CHECKED || row.CAN_EDIT), delete: checked(row.DELETE_CHECKED || row.CAN_DELETE) };
       }
       setPermissions(matrix);
       return true;
@@ -68,7 +71,7 @@ export default function AdduserPage({ menuList = [] }) {
       if (requestError?.name !== 'AbortError' && !signal?.aborted) setPageError(requestError.message || 'Unable to load the user form.');
       return false;
     } finally { if (!signal?.aborted) setPageLoading(false); }
-  }, []);
+  }, [cpCode]);
 
   const loadUsers = useCallback(async (signal) => {
     setListLoading(true);
@@ -136,7 +139,7 @@ export default function AdduserPage({ menuList = [] }) {
       const next = { ...state, [kind]: value };
       if (kind === 'view' && !value) { next.edit = false; next.delete = false; }
       if ((kind === 'edit' || kind === 'delete') && value) next.view = true;
-      if (id === '24') next.view = true;
+      if (id === dashboardMenuId) next.view = true;
       return [id, next];
     })));
   }
@@ -146,6 +149,7 @@ export default function AdduserPage({ menuList = [] }) {
   }
   async function openUserModal(id = '0') {
     if (!canEdit || saving) return;
+    if (!cpCode) return setPageError('Select a company before managing users.');
     modalRequest.current?.abort();
     const controller = new AbortController();
     modalRequest.current = controller;
@@ -177,6 +181,7 @@ export default function AdduserPage({ menuList = [] }) {
 
   async function submit(event) {
     event.preventDefault(); setPageError(''); setNotice('');
+    if (!cpCode) { setPageError('Select a company before saving users.'); return; }
     if (!canEdit) { setPageError('You do not have permission to save users.'); return; }
     if (!user.NAME.trim()) return setPageError('Please enter fullname');
     if (!user.USERNAME.trim()) return setPageError('Please enter Username');
@@ -212,6 +217,13 @@ export default function AdduserPage({ menuList = [] }) {
   if (!permission.canView) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">You do not have permission to view Add User.</div></div></div>;
   const heading = modalMode === 'edit' ? 'Update User' : 'Add User';
   return <div className="page-content"><div className="container-fluid">
+    <PageHeading
+      title={pageTitle}
+      subtitle="Manage administrator users, companies and page permissions."
+      onRefresh={() => void loadUsers()}
+      refreshing={listLoading}
+      actions={<button type="button" className="btn btn-primary btn-sm" onClick={() => { setNotice(''); void openUserModal(); }} disabled={!canEdit}><i className="ri-add-line me-1"/>Add User</button>}
+    />
     {pageError && !modalOpen && <div className="alert alert-danger" role="alert">{pageError}</div>}
     
     <div className="card">
@@ -220,7 +232,6 @@ export default function AdduserPage({ menuList = [] }) {
         <div className="d-flex align-items-center gap-2 flex-wrap">
           <select aria-label="User status" className="form-select form-select-sm w-auto" value={userFilter} onChange={event => { setUserFilter(event.target.value); setCurrentPage(1); }}><option value="All">All Users</option><option value="Active">Active Users</option><option value="Blocked">Blocked Users</option></select>
           <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => void loadUsers()} disabled={listLoading}>Refresh</button>
-          <button type="button" className="btn btn-primary text-nowrap" onClick={() => { setNotice(''); void openUserModal(); }} disabled={!canEdit}>Add User</button>
         </div>
         <div className="d-flex gap-2 flex-wrap justify-content-end">
           <button type="button" className="btn btn-soft-info btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(filteredUsers.map(row => [row.REG_DATE, row.USERNAME, row.NAME, row.MOBILE_NO, row.TTYPE, row.SSTATUS].map(text).join('\t')).join('\n')); } catch { setListError('Clipboard access is unavailable in this browser.'); } }} disabled={!filteredUsers.length}><i className="ri-file-copy-line me-1" aria-hidden="true" />Copy</button>
@@ -285,7 +296,7 @@ export default function AdduserPage({ menuList = [] }) {
                     {pagePermissionSearch.trim() && <span className="small text-muted text-nowrap" aria-live="polite">{filteredMenus.length} of {menus.length} pages</span>}
                   </div>
                   <div className="card-body p-0"><div className="table-responsive" style={{ maxHeight: 'min(54vh, 520px)', overflowY: 'auto' }}><table className="table table-sm table-hover align-middle mb-0"><thead className="table-light" style={{ position: 'sticky', top: 0, zIndex: 1 }}><tr><th>Page</th>{[['view', 'View'], ['edit', 'Edit'], ['delete', 'Delete']].map(([key, label]) => <th key={key} className="text-center"><div className="form-check d-inline-flex gap-2 align-items-center mb-0"><input type="checkbox" id={`chk${label}All`} className="form-check-input" aria-label={`${label} all pages`} checked={menus.length > 0 && menus.every(row => permissions[text(row.M_ID)]?.[key])} onChange={event => setAllPermissions(key, event.target.checked)} disabled={!canEdit} /><label htmlFor={`chk${label}All`} className="mb-0 text-nowrap">{label} <span className="text-muted fw-normal">({permissionCounts[key]})</span></label></div></th>)}</tr></thead>
-                    <tbody>{filteredMenus.length === 0 && <tr><td colSpan="4" className="text-center text-muted py-3">No matching pages found.</td></tr>}{filteredMenus.map((row, index) => { const id = text(row.M_ID); const state = permissions[id] || {}; return <tr key={id || index}><td><span className="fw-medium">{text(row.M_NAME)}</span><input type="hidden" name="MENU_ID" value={id} /></td>{['view', 'edit', 'delete'].map(key => <td key={key} className="text-center"><input type="checkbox" className={`form-check-input chk${key[0].toUpperCase()}${key.slice(1)}`} id={`${key}_${id}`} name={`${key.toUpperCase()}_${id}`} checked={Boolean(state[key])} onChange={event => updatePermission(id, key, event.target.checked)} disabled={!canEdit || id === '24' && key === 'view'} /></td>)}</tr>; })}</tbody>
+                    <tbody>{filteredMenus.length === 0 && <tr><td colSpan="4" className="text-center text-muted py-3">No matching pages found.</td></tr>}{filteredMenus.map((row, index) => { const id = text(row.M_ID); const state = permissions[id] || {}; return <tr key={id || index}><td><span className="fw-medium">{text(row.M_NAME)}</span><input type="hidden" name="MENU_ID" value={id} /></td>{['view', 'edit', 'delete'].map(key => <td key={key} className="text-center"><input type="checkbox" className={`form-check-input chk${key[0].toUpperCase()}${key.slice(1)}`} id={`${key}_${id}`} name={`${key.toUpperCase()}_${id}`} checked={Boolean(state[key])} onChange={event => updatePermission(id, key, event.target.checked)} disabled={!canEdit || id === dashboardMenuId && key === 'view'} /></td>)}</tr>; })}</tbody>
                   </table></div></div>
                 </div></div>
               </div>}

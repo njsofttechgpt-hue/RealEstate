@@ -19,10 +19,27 @@
 [data-layout="vertical"] .vr03-sacchi-menu .vr03-submenu { position: static; width: 100%; box-shadow: none; background: transparent; }
 [data-layout="vertical"] .vr03-sacchi-menu .vr03-submenu .nav-link { white-space: normal; }
 @media (max-width: 1023.98px) {
-  .vr03-sacchi-menu .vr03-submenu, [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .vr03-submenu { position: static; box-shadow: none; width: 100%; min-width: 0; }
-  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav { display: flex; flex-direction: column; align-items: stretch; }
-  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item { width: 100%; }
-  [data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown { max-height: none; overflow-y: visible; }
+  [data-layout="vertical"] .vr03-sacchi-menu .vr03-submenu { position: static; box-shadow: none; width: 100%; min-width: 0; }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+    flex-wrap: nowrap; width: 100%; min-width: 0;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item { flex: 0 1 auto; min-width: 0; }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .menu-link {
+    gap: clamp(2px, .6vw, 5px); padding: 0 clamp(3px, .75vw, 8px) !important;
+    font-size: clamp(10px, 1.25vw, 12px);
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .nav-item > .vr03-submenu:not(.vr03-more-dropdown) {
+    position: absolute; top: 100%; left: 0; width: max-content; min-width: min(185px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px); box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-more > .vr03-more-dropdown {
+    position: absolute; top: 100%; left: auto; right: 0; width: min(222px, calc(100vw - 16px));
+    min-width: 0; max-height: min(70vh, 580px); overflow-y: auto; z-index: 1085;
+  }
+  [data-layout="horizontal"] .vr03-sacchi-menu .vr03-more-dropdown .vr03-nested-submenu {
+    position: static !important; width: 100%; min-width: 0; max-width: none; box-shadow: none !important;
+  }
 }
 
 .vr03-sacchi-menu .vr03-parent-caret { margin-left: auto; font-size: 15px; opacity: .65; transition: transform .15s ease; }
@@ -107,6 +124,8 @@
    On a right-edge menu they open to the left so they remain inside the viewport. */
 @media (min-width: 1024px) {
   [data-layout="horizontal"] .vr03-sacchi-menu #navbar-nav > .vr03-more > .vr05-more-dropdown {
+    right: 0;
+    left: auto;
     max-height: none !important;
     overflow: visible !important;
     min-width: 222px !important;

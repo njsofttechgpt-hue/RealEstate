@@ -14,10 +14,15 @@ import {
   getExecutiveAdvanceReport
 } from '../services/sacchidanandApi.js';
 import { toExecutiveOptions } from '../utils/executiveOptions.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 62;
 
 const text = value => value == null ? '' : String(value);
+const companyNameValue = value => {
+  const name = text(value).trim();
+  return /^all(?:\s+compan(?:y|ies))?$/i.test(name) ? '' : name;
+};
 
 const norm = row =>
   Object.fromEntries(
@@ -48,7 +53,9 @@ export default function ExecutiveadvancedetailsPage({
   menuList = []
 }) {
   const cp = text(companySelection?.selected?.code);
+  const projectName = text(import.meta.env.VITE_PROJECT_NAME).trim();
   const permission = getPagePermission(menuList, menuId);
+  const pageTitle = permission.name || 'Executive Advance Details';
 
   const [executives, setExecutives] = useState([]);
   const [memberCode, setMemberCode] = useState('0');
@@ -203,21 +210,33 @@ export default function ExecutiveadvancedetailsPage({
         );
       }
 
-      const companyDetails = Array.isArray(data?.companyDetails)
-        ? norm(data.companyDetails[0])
-        : norm(data?.companyDetails);
+      const rawCompanyDetails = data?.companyDetails ?? data?.CompanyDetails ?? data?.COMPANYDETAILS;
+      const companyDetails = norm(
+        Array.isArray(rawCompanyDetails) ? rawCompanyDetails[0] : rawCompanyDetails
+      );
+      const responseCompanyName = companyNameValue(companyDetails.FULL_NAME)
+        || companyNameValue(data?.companyName)
+        || companyNameValue(data?.CompanyName)
+        || projectName
+        || text(companyDetails.FULL_NAME || data?.companyName || data?.CompanyName);
+      const responseCompanyAddress = text(
+        companyDetails.ADDRESS ||
+        data?.companyAddress ||
+        data?.CompanyAddress ||
+        data?.ADDRESS
+      );
 
       setReport({
         rows,
         from,
         to,
         memberCode: selectedMember,
-        companyName: text(
-          companySelection?.selected?.FULL_NAME || companySelection?.selected?.fullName || data?.companyName || companyDetails.FULL_NAME
-        ),
-        companyAddress: text(
-          companySelection?.selected?.Address || companySelection?.selected?.address || data?.companyAddress || companyDetails.ADDRESS
-        )
+        companyName: cp === '0'
+          ? responseCompanyName
+          : text(companySelection?.selected?.FULL_NAME || companySelection?.selected?.fullName || data?.companyName || data?.CompanyName || companyDetails.FULL_NAME),
+        companyAddress: cp === '0'
+          ? responseCompanyAddress
+          : text(companySelection?.selected?.Address || companySelection?.selected?.address || data?.companyAddress || data?.CompanyAddress || companyDetails.ADDRESS)
       });
 
     } catch (reason) {
@@ -277,22 +296,25 @@ export default function ExecutiveadvancedetailsPage({
 
   const selectedCompany = companySelection?.selected;
 
-  const companyName = text(
-    selectedCompany?.FULL_NAME ||
-    selectedCompany?.fullName ||
-    report?.companyName ||
-    selectedCompany?.name ||
-    selectedCompany?.label ||
-    (cp === '0' ? 'All Companies' : '')
-  );
+  const companyName = cp === '0'
+    ? companyNameValue(report?.companyName) || projectName || 'All Companies'
+    : text(
+      selectedCompany?.FULL_NAME ||
+      selectedCompany?.fullName ||
+      report?.companyName ||
+      selectedCompany?.name ||
+      selectedCompany?.label
+    );
 
-  const companyAddress = text(
-    selectedCompany?.Address ||
-    selectedCompany?.address ||
-    report?.companyAddress ||
-    selectedCompany?.ADDRESS ||
-    ''
-  );
+  const companyAddress = cp === '0'
+    ? text(report?.companyAddress || selectedCompany?.Address || selectedCompany?.address || selectedCompany?.ADDRESS)
+    : text(
+      selectedCompany?.Address ||
+      selectedCompany?.address ||
+      report?.companyAddress ||
+      selectedCompany?.ADDRESS ||
+      ''
+    );
 
   const subtitle = report
     ? `Advance Report from ${displayReportDate(report.from)} to ${displayReportDate(report.to)}`
@@ -318,21 +340,17 @@ export default function ExecutiveadvancedetailsPage({
     <div className="page-content">
       <div className="container-fluid">
 
+        <PageHeading title={pageTitle} subtitle="Review executive advance reports and balances." />
+
         {/* =====================================
             REPORT SEARCH FILTER
         ===================================== */}
 
         <section className="card">
 
-          <div className="card-header">
-            <h5 className="card-title mb-0">
-              Executive Advance Details
-            </h5>
-          </div>
-
           <form className="card-body" onSubmit={load}>
 
-            <div className="row g-3 align-items-end justify-content-center">
+            <div className="row g-2 align-items-end">
 
               {/* Executive */}
 
@@ -382,10 +400,10 @@ export default function ExecutiveadvancedetailsPage({
 
               {/* Search Button */}
 
-              <div className="col-lg-2">
+              <div className="col-lg-3">
 
                 <button
-                  className="btn btn-primary w-100"
+                  className="btn btn-primary btn-sm w-100"
                   type="submit"
                   disabled={loading}
                 >

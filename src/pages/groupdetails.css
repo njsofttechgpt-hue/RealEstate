@@ -1,0 +1,39 @@
+.group-details-page .group-form-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  background: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+}
+
+.group-details-page .group-form-dialog::backdrop {
+  background: rgba(0, 0, 0, .45);
+}
+
+.group-details-page .group-form-dialog .card {
+  margin: 0;
+}
+
+.group-details-page .group-form-dialog .card-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bs-body-bg, #fff);
+}
+
+.group-details-page .group-form-dialog .group-confirm-container {
+  overflow: hidden !important;
+}
+
+.group-details-page .group-form-dialog .group-confirm-popup {
+  max-width: calc(100% - 24px);
+  margin: 12px auto;
+}

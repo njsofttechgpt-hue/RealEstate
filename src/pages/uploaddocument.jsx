@@ -5,6 +5,7 @@ import ReportTable from '../components/ReportTable.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { deleteUploadDocument, getUploadDocumentPageData, getUploadDocumentReport, saveUploadDocument, vite_url } from '../services/sacchidanandApi.js';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 46;
 const text = value => value == null ? '' : String(value);
@@ -36,6 +37,7 @@ const makeNotice = name => `Dear ${name || 'Customer'},\n\nSubject: Notice Regar
 export default function UploaddocumentPage({ companySelection, menuList = [] }) {
   const cpCode = text(companySelection?.selected?.code);
   const permission = getPagePermission(menuList, menuId);
+  const pageTitle = permission.name || 'Upload Document';
   const [customers, setCustomers] = useState([]);
   const [rows, setRows] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -136,10 +138,10 @@ export default function UploaddocumentPage({ companySelection, menuList = [] }) 
     { label: 'Action', key: 'SRNO', render: row => permission.canDelete ? <button type="button" className="btn btn-sm btn-soft-danger" aria-label="Delete document" disabled={busy} onClick={() => removeDocument(row)}><i className="ri-delete-bin-line"/></button> : <span className="text-muted">View only</span> }
   ];
   return <div className="page-content sor-page"><style>{styles}</style><div className="container-fluid">
+    <PageHeading title={pageTitle} subtitle="Upload and review customer documents and notices." onRefresh={() => setApplied(current => ({ ...current }))} refreshing={loading} actions={permission.canEdit && <button type="button" className="btn btn-primary btn-sm" disabled={busy || loading} onClick={openUpload}><i className="ri-add-line me-1"/>Upload Document</button>}/>
     {!cpCode && <div className="alert alert-warning">Select a company to manage documents.</div>}
     {cpCode && !permission.canView && <div className="alert alert-warning">You do not have permission to view Upload Document.</div>}
     {cpCode && permission.canView && <>
-      {permission.canEdit && <div className="d-flex justify-content-end mb-2"><button type="button" className="btn btn-primary btn-sm" disabled={busy || loading} onClick={openUpload}><i className="ri-add-line me-1"/>Upload Document</button></div>}
       <section className="card"><div className="card-body"><form className="row align-items-end g-2" onSubmit={searchReport}>
         <div className="col-6 col-lg-2"><label className="form-label" htmlFor="document-from-date">From Date</label><EditableDate id="document-from-date" value={filters.fdate} onChange={date => setFilters(value => ({ ...value, fdate: date }))}/></div>
         <div className="col-6 col-lg-2"><label className="form-label" htmlFor="document-to-date">To Date</label><EditableDate id="document-to-date" value={filters.tdate} onChange={date => setFilters(value => ({ ...value, tdate: date }))}/></div>

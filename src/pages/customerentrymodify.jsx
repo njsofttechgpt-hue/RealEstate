@@ -8,6 +8,7 @@ import { getPagePermission } from '../services/pagePermission.js';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import AggrementFormat from '../sacchiAggrement/AggrementFormat.jsx';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 16;
 const text = value => value == null ? '' : String(value);
@@ -557,6 +558,7 @@ export default function CustomerentrymodifyPage({ companySelection, menuList = [
   const cpCode = selectedCompanyCode === '0' ? '0' : Number(selectedCompanyCode) > 0 ? selectedCompanyCode : '';
   const pagePermission = getPagePermission(menuList, menuId);
   const { canView, found } = pagePermission;
+  const pageTitle = pagePermission.name || 'Customer Entry Modify';
   const canEdit = cpCode !== '0' && pagePermission.canEdit;
   const canEditExecutive = pagePermission.canEdit;
   const customerPagePermission = getPagePermission(menuList, 15);
@@ -658,9 +660,16 @@ export default function CustomerentrymodifyPage({ companySelection, menuList = [
 
   if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to view customer entries.</div></div></div>;
   return <div className="page-content"><div className="container-fluid">
+    <PageHeading
+      title={pageTitle}
+      subtitle="Review customer entries and update executive assignments."
+      onRefresh={() => setRefresh(value => value + 1)}
+      refreshing={loading}
+      actions={canEdit && <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/customercreation')}><i className="ri-add-line me-1"/>Add Entry</button>}
+    />
     <div className="cem-report-page"><style>{`
       .cem-report-page > .card{margin-bottom:12px;border:1px solid var(--bs-border-color,#e9ebec);border-radius:6px}
-      .cem-report-page > .cem-filter-card{margin-top:-8px}
+      .cem-report-page > .cem-filter-card{margin-top:0}
       .cem-report-page > .card > .card-body{padding:12px 15px}
       .cem-report-page > .card > .card-header{padding:12px 15px;background:var(--vz-card-bg,var(--bs-body-bg,#fff))}
       .cem-report-page .customer-entry-filters .form-label,.cem-report-page .customer-entry-filters label{display:block;font-size:12px;font-weight:500;margin-bottom:4px;line-height:1.4}

@@ -7,6 +7,7 @@ import { getFranchiseList, getSaleFranchiseCommissionStatement } from '../servic
 import { companyMetadata, copyReport, exportCsv, projectNameFromRows, sortReportRows } from './franchiseReportUtils.js';
 import FranchiseReportToolbar from './FranchiseReportToolbar.jsx';
 import ReportTableHeader from './ReportTableHeader.jsx';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 29;
 const title = 'Sale Franchise Commission';
@@ -50,7 +51,9 @@ export function normalizeCommissionReport(data) {
 
 export default function SalefranchisecommissionPage({ companySelection, menuList = [] }) {
   const cpCode = text(companySelection?.selected?.code);
-  const { canView } = getPagePermission(menuList, menuId);
+  const permission = getPagePermission(menuList, menuId);
+  const { canView } = permission;
+  const pageTitle = permission.name || title;
   const allowed = Boolean(cpCode && canView);
   const [options, setOptions] = useState([]);
   const [branchCode, setBranchCode] = useState('');
@@ -114,8 +117,8 @@ export default function SalefranchisecommissionPage({ companySelection, menuList
   </div></div></div>;
 
   return <div className="page-content"><div className="container-fluid">
+    <PageHeading title={pageTitle} subtitle="Review franchise sales commission statements."/>
     <section className="card">
-      <div className="card-header"><h5 className="card-title mb-0">{title}</h5></div>
       <form className="card-body py-2" onSubmit={search}>
         <div className="row g-3 align-items-end">
           <div className="col-lg-4"><SearchableSelect id="sale-franchise-branch" label="Franchise/Branch" placeholder="Select Franchise/Branch" options={options} value={branchCode} onChange={setBranchCode} disabled={listLoading || loading} required /></div>

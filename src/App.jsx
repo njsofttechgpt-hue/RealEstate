@@ -4,7 +4,7 @@ import MainLayout from './layouts/MainLayout.jsx';
 import manifest from './pages/manifest.json';
 import SacchidanandLogin from './pages/SacchidanandLogin.jsx';
 import { appLogout, clearCompanyDisplayDetailsCache, getCompanyDisplayDetails, getUserCompaniesDetails, setJwtToken } from './services/sacchidanandApi.js';
-import { allowedMenuItem, resolvePageSlug } from './services/menuRoutes.js';
+import { allowedMenuItem, getPagePermission, resolvePageSlug } from './services/menuRoutes.js';
 import { getCompanyMenu, visibleMenus } from './utils/menuAccess.js';
 import { confirmAction } from './utils/confirmation.js';
 import TemporaryMenuPage from './pages/TemporaryMenuPage.jsx';
@@ -20,6 +20,20 @@ const AUTH_LOGOUT_KEY = 'sacchi-admin-logout';
 const INACTIVITY_TIMEOUT = 60 * 60 * 1000;
 function viewOnlyMenus(items) {
   return items.map(item => ({ ...item, canEdit: 'N', canDelete: 'N', submenuItems: viewOnlyMenus(item.submenuItems || []) }));
+}
+function getAllCompanyMenuPermission(companyMenus, menuId) {
+  let canView = false, canEdit = false;
+  function visit(items) {
+    for (const item of items || []) {
+      if (Number(item.id ?? item.Id) === menuId && String(item.canView ?? item.CanView).toUpperCase() === 'Y') {
+        canView = true;
+        canEdit ||= String(item.canEdit ?? item.CanEdit).toUpperCase() === 'Y';
+      }
+      visit(item.submenuItems ?? item.SubmenuItems);
+    }
+  }
+  Object.values(companyMenus || {}).forEach(visit);
+  return { canView, canEdit };
 }
 function clearStoredAuth() {
   [AUTH_PROFILE_KEY, AUTH_TOKEN_KEY, AUTH_EXPIRY_KEY, LAST_ACTIVITY_KEY].forEach(key => {
@@ -256,7 +270,7 @@ export default function App() {
   const slug = resolvePageSlug(requestedSlug);
   const meta = manifest[slug];
   const Page = useMemo(() => {
-    const loader = pageModules[`./pages/${slug}.jsx`];
+    const loader = pageModules[`./pages/${slug}.jsx`] || pageModules[`./pages/${slug}App.jsx`];
     return loader ? React.lazy(loader) : null;
   }, [slug]);
 
@@ -485,7 +499,19 @@ export default function App() {
   }, [auth?.uname]);
   const selectedMenu = visibleMenus(getCompanyMenu(auth, selectedCompany?.code));
   const menuList = selectedCompany?.code === '0' ? viewOnlyMenus(selectedMenu) : selectedMenu;
-  const pageMenuList = ['transaction', 'transfertransaction', 'customerstatement', 'followupdetails', 'customerentrymodify'].includes(slug) && selectedCompany?.code === '0' ? selectedMenu : menuList;
+  const plotHoldPermission = getAllCompanyMenuPermission(auth?.companyMenus, 61);
+  const sendSmsWhatsAppPermission = getAllCompanyMenuPermission(auth?.companyMenus, 63);
+  const registrationPages = ['executiveregisterlist', 'customerregisterlist', 'tokenreceiptreport'];
+  const allCompanyRegistrationPermission = registrationPages.includes(slug) ? getPagePermission(auth?.companyMenus && Object.values(auth.companyMenus), slug) : null;
+  const allCompanyPlotHold = slug === 'plotholdcontrolpanel' && plotHoldPermission.canView;
+  const allCompanySendSmsWhatsApp = slug === 'sendsmswhatsaap' && sendSmsWhatsAppPermission.canView;
+  const pageMenuList = slug === 'plotholdcontrolpanel'
+    ? [{ id: 61, name: 'Plot Hold Control Panel', page: 'plotholdcontrolpanel', canView: plotHoldPermission.canView ? 'Y' : 'N', canEdit: plotHoldPermission.canEdit ? 'Y' : 'N', canDelete: 'N', submenuItems: [] }]
+    : slug === 'sendsmswhatsaap'
+      ? [{ id: 63, name: 'Send SMS/Whatsaap', page: 'sendsmswhatsaap', canView: sendSmsWhatsAppPermission.canView ? 'Y' : 'N', canEdit: sendSmsWhatsAppPermission.canEdit ? 'Y' : 'N', canDelete: 'N', submenuItems: [] }]
+      : allCompanyRegistrationPermission
+        ? [{ id: 0, name: slug, page: slug, canView: allCompanyRegistrationPermission.canView ? 'Y' : 'N', canEdit: allCompanyRegistrationPermission.canEdit ? 'Y' : 'N', canDelete: 'N', submenuItems: [] }]
+        : ['transaction', 'transfertransaction', 'customerstatement', 'followupcustomerdetails', 'customerentrymodify'].includes(slug) && selectedCompany?.code === '0' ? selectedMenu : menuList;
   const activeUser = auth ? { ...auth, menuList } : null;
   if (!auth) return <SacchidanandLogin onSuccess={completeLogin} />;
   if (slug === 'logout') return <div className="page-content p-5">Signing out...</div>;
@@ -493,12 +519,12 @@ export default function App() {
   // Menu IDs from AppLogin determine which generated React pages may appear.
   // Actual API authorization still belongs to the ASP.NET Core backend.
   const allCompanyFranchiseDetails = slug === 'franchisecustomerdetails' && selectedCompany?.code === '0';
-  if (meta?.sacchidanandMenuId && !allowedMenuItem(menuList, meta.sacchidanandMenuId) && !allCompanyFranchiseDetails)
+  if (meta?.sacchidanandMenuId && !allowedMenuItem(menuList, meta.sacchidanandMenuId) && !allCompanyFranchiseDetails && !allCompanyPlotHold && !allCompanySendSmsWhatsApp)
     return <MainLayout layout={layout} user={activeUser} onLogout={completeLogout} companySelection={companySelection}><div className="page-content"><div className="container-fluid"><div className="alert alert-warning">This page is not included in your login menu permissions.</div></div></div></MainLayout>;
   const unknownMenu = /^menu\/\d+$/.test(slug) ? allowedMenuItem(menuList, Number(slug.split('/')[1])) : null;
   if (!meta && unknownMenu) return <MainLayout layout={layout} user={activeUser} onLogout={completeLogout} companySelection={companySelection}><TemporaryMenuPage menuId={unknownMenu.id} fallbackItem={unknownMenu} /></MainLayout>;
   if (!meta || !Page) return <MainLayout layout={layout} user={activeUser} onLogout={completeLogout} companySelection={companySelection}><div className="page-content"><div className="container-fluid"><h3>Page not found</h3><p>That React route does not exist in the provided template.</p></div></div></MainLayout>;
   // Effects are inside Suspense to ensure chart/plugin scripts execute only after the page DOM exists.
-  const content = <Suspense fallback={<div className="page-content p-5">Loading page...</div>}><Page key={`${slug}:${selectedCompany?.code || ''}`} companySelection={companySelection} menuList={pageMenuList} /><PageEffects slug={slug} /></Suspense>;
+  const content = <Suspense fallback={<div className="page-content p-5">Loading page...</div>}><Page key={`${slug}:${selectedCompany?.code || ''}`} companySelection={companySelection} menuList={pageMenuList} user={activeUser} /><PageEffects slug={slug} /></Suspense>;
   return meta.special ? content : <MainLayout layout={layout} user={activeUser} onLogout={completeLogout} companySelection={companySelection}>{content}</MainLayout>;
 }

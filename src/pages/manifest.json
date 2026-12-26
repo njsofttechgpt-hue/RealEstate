@@ -1847,12 +1847,36 @@
     "js": [],
     "sacchidanandMenuId": 22
   },
+  "executiveregisterlist": {
+    "title": "Executive Register List | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "customerregisterlist": {
+    "title": "Customer Register List | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": []
+  },
+  "tokenreceiptreport": {
+    "title": "Token Receipt Approval | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": []
+  },
   "tokendetails": {
     "title": "Token Details | Sacchidanand",
     "special": false,
     "css": [],
     "js": [],
     "sacchidanandMenuId": 21
+  },
+  "plotareadetails": {
+    "title": "Plot Area Details | Sacchidanand",
+    "special": false,
+    "css": [],
+    "js": []
   },
   "groupdetails": {
     "title": "Group Details | Sacchidanand",
@@ -1931,7 +1955,7 @@
     "js": [],
     "sacchidanandMenuId": 54
   },
-  "followupdetails": {
+  "followupcustomerdetails": {
     "title": "Follow Up Details | Sacchidanand",
     "special": false,
     "css": [],
@@ -2050,7 +2074,7 @@
     "js": [],
     "sacchidanandMenuId": 36
   },
-  "followupdetails52": {
+  "followupdetails": {
     "title": "Followup Details | Sacchidanand",
     "special": false,
     "css": [],

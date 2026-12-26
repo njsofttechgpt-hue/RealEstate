@@ -23,7 +23,7 @@ export const displayReportDate = value => {
   return iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : String(value ?? '');
 };
 
-export function ReportDateField({ label, value, onChange }) {
+export function ReportDateField({ label, value, onChange, disabled = false }) {
   const [text, setText] = useState(displayReportDate(value));
   useEffect(() => { const displayed = displayReportDate(value); if (displayed) setText(displayed); }, [value]);
 
@@ -41,10 +41,10 @@ export function ReportDateField({ label, value, onChange }) {
   return <div>
     <label className="form-label">{label}</label>
     <div className="input-group input-group-sm">
-      <input aria-label={label} type="text" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD/MM/YYYY" className="form-control" value={text} onChange={event => updateText(event.target.value)} onBlur={() => { const parsed = reportDateToIso(text); if (parsed) setText(displayReportDate(parsed)); }}/>
+      <input aria-label={label} type="text" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD/MM/YYYY" className="form-control" value={text} disabled={disabled} onChange={event => updateText(event.target.value)} onBlur={() => { const parsed = reportDateToIso(text); if (parsed) setText(displayReportDate(parsed)); }}/>
       <span className="input-group-text position-relative" title={`Choose ${label}`}>
         <i className="ri-calendar-line" aria-hidden="true"/>
-        <input aria-label={`${label} calendar`} type="date" value={reportDateToIso(value)} onClick={event => { try { event.currentTarget.showPicker?.(); } catch {} }} onChange={event => updatePicker(event.target.value)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}/>
+        <input aria-label={`${label} calendar`} type="date" value={reportDateToIso(value)} disabled={disabled} onClick={event => { try { event.currentTarget.showPicker?.(); } catch {} }} onChange={event => updatePicker(event.target.value)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}/>
       </span>
     </div>
   </div>;

@@ -22,6 +22,13 @@ const databasePageAliases = new Map(Object.entries({
   saleorder: 'customercreation',
   saleorderdetails: 'plotorderdetails',
   tokenorderdetails: 'tokendetails',
+  executiveregisterlist: 'executiveregisterlist',
+  executiveregisterlistapp: 'executiveregisterlist',
+  customerregisterlist: 'customerregisterlist',
+  customerregisterlistapp: 'customerregisterlist',
+  tokenreceiptreport: 'tokenreceiptreport',
+  tokenreceiptreportapp: 'tokenreceiptreport',
+  plotareadetails: 'plotareadetails',
   changepass: 'changepassword',
   execcutecustomerplotdetails: 'saleagentcommission2',
   popupimgupload: 'uploadbanner',
@@ -38,9 +45,9 @@ const databasePageAliases = new Map(Object.entries({
   lastmonthduesummary: 'lastmonthdue',
   plottempbookdetails: 'plotholdcontrolpanel',
   addupdatecompanybank: 'companybankmaster',
-  followupreport: 'followupdetails52',
+  followupreport: 'followupdetails',
   projectcustomerstatement: 'customerstatement',
-  followupcustomerdetails: 'followupdetails',
+  followupcustomerdetails: 'followupcustomerdetails',
   'registrationreport/topleader': 'topleaderdetails',
   'advancereport/executive': 'executiveadvancedetails',
   leaderstatement: 'leadercustomerstatement',
@@ -66,12 +73,36 @@ export function allowedMenuItem(menuList, id) {
   return menuLeafItems(menuList).find(item => Number(item.id) === Number(id)) || null;
 }
 
+export function getPagePermission(menuList, pageSlug) {
+  let canView = false;
+  let canEdit = false;
+  const visit = items => {
+    for (const item of items || []) {
+      if (Array.isArray(item)) {
+        visit(item);
+        continue;
+      }
+      const page = resolvePageSlug(item.page ?? item.Page);
+      const url = String(item.url ?? item.Url ?? '').split('?')[0].replace(/\/+$/, '');
+      const urlPage = resolvePageSlug(url.split('/').pop());
+      if ((page === pageSlug || urlPage === pageSlug) && String(item.canView ?? item.CanView).toUpperCase() === 'Y') {
+        canView = true;
+        canEdit ||= String(item.canEdit ?? item.CanEdit).toUpperCase() === 'Y';
+      }
+      visit(item.submenuItems ?? item.SubmenuItems);
+    }
+  };
+  visit(menuList);
+  return { canView, canEdit };
+}
+
 export function localRouteForMenu(item) {
   if (!item || (Array.isArray(item.submenuItems) && item.submenuItems.length)) return null;
   if (Number(item.id) === 24 || String(item.url).toLowerCase() === '/login/logout') return null;
   if (Number(item.id) === 4 || String(item.url).toLowerCase() === '/admin/dashboard') return '/';
   const page = menuPageById.get(Number(item.id));
   const slug = resolvePageSlug(item.page);
+  if (['plotareadetails', 'executiveregisterlist', 'customerregisterlist', 'tokenreceiptreport'].includes(slug)) return `/${slug}`;
   if (['dashboard', 'index', 'sacchidanand-dashboard'].includes(slug)) return '/';
   if (menuPageBySlug.has(slug)) return `/${slug}`;
   // An API-added menu without a generated component still receives a local placeholder.

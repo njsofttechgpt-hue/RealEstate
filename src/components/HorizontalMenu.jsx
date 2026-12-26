@@ -5,6 +5,7 @@ import './sacchidanand-menu.css';
 import CompanySelector from './CompanySelector.jsx';
 
 const MAX_MAIN = 7;
+const mainItemLimit = width => width <= 479 ? 2 : width <= 639 ? 3 : width <= 767 ? 4 : width <= 1023 ? 5 : width <= 1199 ? 6 : MAX_MAIN;
 const validPath = value => typeof value === 'string' && /^\/(?!\/)[a-zA-Z0-9/_?&=.%#-]*$/.test(value);
 const validIcon = value => /^ri-[a-z0-9-]+$/.test(value || '') ? value : 'ri-menu-line';
 const isLogout = item => item?.url?.toLowerCase() === '/login/logout';
@@ -22,14 +23,21 @@ export default function HorizontalMenu({ layout = 'horizontal', menuList = [], o
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreFlyoutLeft, setMoreFlyoutLeft] = useState(false);
   const [smallFlyoutTop, setSmallFlyoutTop] = useState(8);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const isHorizontal = layout === 'horizontal';
-  const main = isHorizontal ? items.slice(0, MAX_MAIN) : items;
-  const more = isHorizontal ? items.slice(MAX_MAIN) : [];
+  const visibleMainCount = mainItemLimit(viewportWidth);
+  const main = isHorizontal ? items.slice(0, visibleMainCount) : items;
+  const more = isHorizontal ? items.slice(visibleMainCount) : [];
   const toggle = key => setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
   const show = key => setExpanded(prev => ({ ...prev, [key]: true }));
   const hide = key => setExpanded(prev => ({ ...prev, [key]: false }));
 
   useEffect(() => { setExpanded({}); setMoreOpen(false); setMoreFlyoutLeft(false); }, [layout, location.pathname]);
+  useEffect(() => {
+    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', updateViewportWidth);
+    return () => window.removeEventListener('resize', updateViewportWidth);
+  }, []);
   const activateMore = (e, key) => {
     const panel = e.currentTarget.closest('.vr03-more-dropdown');
     if (panel) setMoreFlyoutLeft(panel.getBoundingClientRect().right + 236 > window.innerWidth - 12);

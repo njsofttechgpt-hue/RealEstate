@@ -10,6 +10,7 @@ import {
 } from '../services/sacchidanandApi.js';
 
 import { toExecutiveOptions } from '../utils/executiveOptions.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 25;
 
@@ -48,6 +49,7 @@ export default function Saleagentcommission2Page({
 }) {
   const cp = text(companySelection?.selected?.code);
   const permission = getPagePermission(menuList, menuId);
+  const pageTitle = permission.name || 'Sale Agent Commission 2';
 
   const [executives, setExecutives] = useState([]);
   const [memberCode, setMemberCode] = useState('0');
@@ -305,16 +307,11 @@ export default function Saleagentcommission2Page({
 
       <div className="container-fluid">
 
+        <PageHeading title={pageTitle} subtitle="Review sale agent commission details and transactions." />
+
         {/* Executive Filter */}
 
         <section className="card">
-
-          <div className="card-header">
-            <h5 className="card-title mb-0">
-              Sale Agent Commission 2
-              {cp === '0' ? ' (All Company)' : ''}
-            </h5>
-          </div>
 
           <div className="card-body">
 

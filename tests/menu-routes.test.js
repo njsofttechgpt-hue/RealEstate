@@ -44,10 +44,10 @@ const databasePages = [
   [49, 'lastmonthduesummary', 'lastmonthdue'],
   [50, 'bookingdetails', 'bookingdetails'],
   [51, 'addupdatecompanybank', 'companybankmaster'],
-  [52, 'followupreport', 'followupdetails52'],
+  [52, 'followupreport', 'followupdetails'],
   [53, 'bookingpaymentstatus', 'bookingpaymentstatus'],
   [54, 'projectcustomerstatement', 'customerstatement'],
-  [55, 'followupcustomerdetails', 'followupdetails'],
+  [55, 'followupcustomerdetails', 'followupcustomerdetails'],
   [56, 'registrationreport/topleader', 'topleaderdetails'],
   [58, 'leaderstatement', 'leadercustomerstatement'],
   [59, 'leadercustomerplotdetails', 'leadercommissionall'],
@@ -67,6 +67,43 @@ describe('database React page routing', () => {
 
   test('normalizes casing, surrounding slashes and .jsx suffixes', () => {
     expect(resolvePageSlug('/RegistrationReport/TopLeader.jsx/')).toBe('topleaderdetails');
+  });
+
+  test('routes Plot Area Details from its database page name', () => {
+    const [item] = normalizeMenus([{ id: 70, name: 'Plot Area Details', REACT_PAGE_NAME: 'PlotAreaDetails', canView: 'Y' }]);
+    expect(item.page).toBe('PlotAreaDetails');
+    expect(resolvePageSlug(item.page)).toBe('plotareadetails');
+    expect(localRouteForMenu(item)).toBe('/plotareadetails');
+    expect(manifest.plotareadetails).toBeDefined();
+  });
+
+  test.each([
+    ['executiveregisterlist', 'ExecutiveRegisterList'],
+    ['customerregisterlist', 'CustomerRegisterList'],
+    ['tokenreceiptreport', 'TokenReceiptReport']
+  ])('routes %s registration/receipt page', (slug, pageName) => {
+    expect(resolvePageSlug(pageName)).toBe(slug);
+    expect(localRouteForMenu({ id: 70, page: pageName })).toBe(`/${slug}`);
+    expect(manifest[slug]).toBeDefined();
+  });
+
+  test.each([
+    [67, 'executiveregisterlistApp', 'executiveregisterlist'],
+    [68, 'customerregisterlistApp', 'customerregisterlist'],
+    [69, 'tokenreceiptreportApp', 'tokenreceiptreport']
+  ])('routes API menu %i page %s to its report', (id, pageName, slug) => {
+    const [item] = normalizeMenus([{ id, name: pageName, url: `/Report/${pageName.replace(/App$/, '')}`, page: pageName, canView: 'Y', canEdit: 'Y' }]);
+    expect(resolvePageSlug(item.page)).toBe(slug);
+    expect(localRouteForMenu(item)).toBe(`/${slug}`);
+    expect(manifest[slug]).toBeDefined();
+  });
+
+  test('aggregates report permissions from App-suffixed menu pages and MVC URLs', async () => {
+    const { getPagePermission } = await import('../src/services/menuRoutes.js');
+    expect(getPagePermission([
+      [{ page: 'executiveregisterlistApp', canView: 'Y', canEdit: 'N' }],
+      [{ url: '/Report/ExecutiveRegisterList', canView: 'Y', canEdit: 'Y' }]
+    ], 'executiveregisterlist')).toEqual({ canView: true, canEdit: true });
   });
 
   test('routes a database menu row using REACT_PAGE_NAME and its actual menu ID', () => {

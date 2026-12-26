@@ -42,3 +42,33 @@ test('standalone Send Notification page shows the form and keeps send disabled w
   expect(getNotificationPageData).toHaveBeenCalledWith('1');
   expect(sendAdminNotification).not.toHaveBeenCalled();
 });
+
+test('Notification List shows the Send Notification button for view-only users but prevents sending', async () => {
+  getNotificationReport.mockResolvedValue([]);
+  getNotificationPageData.mockResolvedValue({ recipients: [{ MOBILE_NO: '9876543210', NDTL: 'Alex Customer' }] });
+  render(<NotificationlistPage companySelection={companySelection} menuList={[
+    { id: 41, canView: 'Y', canEdit: 'N' },
+    { id: 42, canView: 'Y', canEdit: 'N' }
+  ]}/>);
+
+  const sendButton = await screen.findByRole('button', { name: /Send Notification/ });
+  expect(sendButton.classList.contains('btn-sm')).toBe(true);
+  fireEvent.click(sendButton);
+  const dialog = await screen.findByRole('dialog', { name: 'Send Notification' });
+  expect(await screen.findByText('You have view-only access and cannot send notifications.')).toBeTruthy();
+  expect(dialog.querySelector('button[type="submit"]')).toBeNull();
+  expect(sendAdminNotification).not.toHaveBeenCalled();
+});
+
+test('Notification List falls back to its page permission when the send menu is absent', async () => {
+  getNotificationReport.mockResolvedValue([]);
+  getNotificationPageData.mockResolvedValue({ recipients: [] });
+  render(<NotificationlistPage companySelection={companySelection} menuList={[
+    { id: 42, canView: 'Y', canEdit: 'N' }
+  ]}/>);
+
+  fireEvent.click(await screen.findByRole('button', { name: /Send Notification/ }));
+  const dialog = await screen.findByRole('dialog', { name: 'Send Notification' });
+  expect(await screen.findByText('You have view-only access and cannot send notifications.')).toBeTruthy();
+  expect(dialog.querySelector('button[type="submit"]')).toBeNull();
+});

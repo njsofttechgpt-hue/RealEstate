@@ -59,7 +59,7 @@ test('Booking Payment Status matches the MVC report layout and applies project/d
   ] });
   render(<BookingpaymentstatusPage companySelection={companySelection} menuList={menuList(53)} />);
   expect(await screen.findByText('Mira Customer')).toBeTruthy();
-  expect(screen.getByText('Booking Payment Status (Test Company)')).toBeTruthy();
+  expect(screen.getAllByRole('heading', { name: /Booking Payment Status/ })).toHaveLength(2);
   expect(screen.queryByText('Sr/No')).toBeNull();
   expect(screen.getByRole('button', { name: 'Plot Details' })).toBeTruthy();
   expect(screen.getByText('Token paid')).toBeTruthy();
@@ -69,7 +69,8 @@ test('Booking Payment Status matches the MVC report layout and applies project/d
   expect(reportRows[1].cells[6].textContent).toContain('11/02/2026');
   fireEvent.change(screen.getByLabelText('From Booking Date'), { target: { value: '2026-02-01' } });
   fireEvent.change(screen.getByLabelText('To Booking Date'), { target: { value: '2026-02-28' } });
-  fireEvent.change(screen.getByLabelText('Select Project'), { target: { value: '12' } });
+  fireEvent.click(screen.getByLabelText('Select Project'));
+  fireEvent.click(screen.getByRole('option', { name: 'North Project' }));
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(getBookingPaymentStatusPageData).toHaveBeenLastCalledWith('1', { projectCode: '12', fdate: '2026-02-01', tdate: '2026-02-28' }, expect.any(AbortSignal)));
 });

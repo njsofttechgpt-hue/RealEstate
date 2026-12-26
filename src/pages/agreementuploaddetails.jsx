@@ -4,6 +4,7 @@ import ReportTable from '../components/ReportTable.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { deleteAgreementUploadImage, getAgreementUploadDetails, getAgreementUploadImages, getAgreementUploadPreview, saveAgreementUploadImage, vite_url } from '../services/sacchidanandApi.js';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 37;
 const text = value => value == null ? '' : String(value);
@@ -18,6 +19,7 @@ const styles = `.sor-page .card{margin-bottom:12px;border:1px solid var(--bs-bor
 export default function AgreementuploaddetailsPage({ companySelection, menuList = [] }) {
   const cpCode = text(companySelection?.selected?.code);
   const permission = getPagePermission(menuList, menuId);
+  const pageTitle = permission.name || 'Agreement Upload Details';
   const [status, setStatus] = useState('1');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -74,6 +76,7 @@ export default function AgreementuploaddetailsPage({ companySelection, menuList 
     { label: 'Update', key: 'SRNO', render: row => permission.canEdit ? <button type="button" className="btn btn-sm btn-soft-primary" onClick={() => showImages(row)}><i className="ri-upload-2-line me-1"/>Upload</button> : <span className="text-muted">View only</span> }
   ];
   return <div className="page-content sor-page"><style>{styles}</style><div className="container-fluid">
+    <PageHeading title={pageTitle} subtitle="Review agreement records and upload agreement page images." onRefresh={() => void loadRows()} refreshing={loading}/>
     {!cpCode && <div className="alert alert-warning">Select a company to view agreement uploads.</div>}
     {cpCode && !permission.canView && <div className="alert alert-warning">You do not have permission to view Agreement Upload Details.</div>}
     {cpCode && permission.canView && <>

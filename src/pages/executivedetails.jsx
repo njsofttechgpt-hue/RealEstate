@@ -87,8 +87,8 @@ export default function ExecutivedetailsPage({ companySelection, menuList = [], 
   const selectedCompanyCode = text(companySelection?.selected?.code);
   const cpCode = selectedCompanyCode === '0' ? '0' : Number(selectedCompanyCode) > 0 ? selectedCompanyCode : '';
   const pageMenuId = topLeader ? 56 : menuId;
-  const title = topLeader ? 'Top Leader Executive Details' : 'Executive Details';
   const pagePermission = getPagePermission(menuList, pageMenuId);
+  const title = pagePermission.name || (topLeader ? 'Top Leader Executive Details' : 'Executive Details');
   const { canView, found } = pagePermission;
   const canEdit = cpCode !== '0' && pagePermission.canEdit;
   const [fromDate, setFromDate] = useState('01/01/2021');
@@ -174,7 +174,7 @@ export default function ExecutivedetailsPage({ companySelection, menuList = [], 
 
   if (!cpCode) return <div className="page-content"><div className="container-fluid"><div className="alert alert-warning">Select a company to view executive details.</div></div></div>;
   return <div className="page-content"><div className="container-fluid">
-    <div className="row align-items-center mb-3"><div className="col"><h4 className="fs-17 fw-semibold mb-1">{title}</h4></div><div className="col-auto"><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => setRefresh(value => value + 1)} disabled={loading}><i className="ri-refresh-line me-1" />Refresh</button></div></div>
+    <div className="row align-items-center mb-3"><div className="col"><h4 className="fs-17 fw-semibold mb-1">{title}</h4><p className="text-muted mb-0">{topLeader ? 'Review top leader executive registration records and team details.' : 'Review executive registration records and team details.'}</p></div><div className="col-auto"><button type="button" className="btn btn-soft-primary btn-sm" onClick={() => setRefresh(value => value + 1)} disabled={loading}><i className="ri-refresh-line me-1" />Refresh</button></div></div>
     {!canView && <div className="alert alert-warning">{!found ? `${title} (menu ID ${pageMenuId}) is not present in your login menu.` : `You do not have permission to view ${title}.`}</div>}
     {error && <div className="alert alert-danger" role="alert">{error}<button type="button" className="btn btn-sm btn-outline-danger ms-2" onClick={() => setRefresh(value => value + 1)} disabled={loading}>Retry</button></div>}
     {canView && <><section className="card mb-3"><div className="card-body"><form onSubmit={searchReport}><div className="row align-items-end g-3">

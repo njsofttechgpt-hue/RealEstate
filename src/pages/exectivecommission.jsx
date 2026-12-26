@@ -5,15 +5,22 @@ import { ReportDateField, displayReportDate, reportDateToIso, todayReportIso } f
 import { getPagePermission } from '../services/pagePermission.js';
 import { getExecutiveCommissionStatement } from '../services/sacchidanandApi.js';
 import { companyMetadata } from './franchiseReportUtils.js';
+import PageHeading from '../components/PageHeading.jsx';
 export const menuId = 5;
 const text = v => String(v ?? '');
+const companyNameValue = value => {
+ const name=text(value).trim();
+ return /^all(?:\s+compan(?:y|ies))?$/i.test(name) ? '' : name;
+};
 const keyOf = v => text(v).trim().toUpperCase();
 const norm = r => Object.fromEntries(Object.entries(r || {}).map(([k,v]) => [keyOf(k),v]));
 const numeric = v => Number(text(v).replace(/[₹,\s]/g,'')) || 0;
 const moneyKeys = ['COMMISSION','TDS','OTH','TOTAL','ADVANCE','PENALTY','BALANCE'];
 export default function ExectivecommissionPage({companySelection, menuList=[]}) {
  const cp = text(companySelection?.selected?.code);
+ const projectName = text(import.meta.env.VITE_PROJECT_NAME).trim();
  const permission = getPagePermission(menuList, menuId);
+ const pageTitle = permission.name || 'Executive Commission';
  const [fdate,setFdate] = useState(todayReportIso), [tdate,setTdate] = useState(todayReportIso);
  const [report,setReport] = useState(null), [loading,setLoading] = useState(false), [error,setError] = useToastState('', 'error');
  const request = useRef(0);
@@ -41,7 +48,9 @@ export default function ExectivecommissionPage({companySelection, menuList=[]}) 
     return row;
    });
    const company=norm(Array.isArray(data.companyDetails)?data.companyDetails[0]:data.companyDetails), cached=companyMetadata(companySelection);
-   const name=cached.name || text(data.companyName || company.FULL_NAME || companySelection?.selected?.name || companySelection?.selected?.label);
+   const name=cp==='0'
+    ? companyNameValue(company.FULL_NAME) || companyNameValue(data.companyName) || projectName || text(company.FULL_NAME || data.companyName)
+    : cached.name || text(data.companyName || company.FULL_NAME || companySelection?.selected?.name || companySelection?.selected?.label);
    if(id===request.current) setReport({rows,keys,name,address:cached.address || text(data.companyAddress || company.ADDRESS),from,to});
   }catch(err){if(id===request.current)setError(err.message || 'Unable to load Executive Commission.');}
   finally{if(id===request.current)setLoading(false);}
@@ -50,7 +59,8 @@ export default function ExectivecommissionPage({companySelection, menuList=[]}) 
  const totals=useMemo(()=>Object.fromEntries(columns.filter(c=>moneyKeys.includes(c.key)).map(c=>[c.key,report.rows.reduce((s,r)=>s+numeric(r[c.key]),0)])),[columns,report]);
  if(!cp || !permission.canView)return <div className="page-content"><div className="alert alert-warning">{!cp?'Select a company to view Executive Commission.':'You do not have permission to view Executive Commission.'}</div></div>;
  return <div className="page-content"><div className="container-fluid">
- <section className="card"><div className="card-header"><h5 className="card-title mb-0">Executive Commission</h5></div><form className="card-body" onSubmit={load}><div className="row g-2 align-items-end"><div className="col-6 col-lg-3"><ReportDateField label="From Date" value={fdate} onChange={setFdate}/></div><div className="col-6 col-lg-3"><ReportDateField label="To Date" value={tdate} onChange={setTdate}/></div><div className="col-lg-2"><button className="btn btn-primary btn-sm w-100" disabled={loading} type="submit">{loading?'Loading...':'Search'}</button></div></div></form></section>
+ <PageHeading title={pageTitle} subtitle="Review executive commission statements and balances."/>
+ <section className="card"><form className="card-body" onSubmit={load}><div className="row g-2 align-items-end"><div className="col-6 col-lg-3"><ReportDateField label="From Date" value={fdate} onChange={setFdate}/></div><div className="col-6 col-lg-3"><ReportDateField label="To Date" value={tdate} onChange={setTdate}/></div><div className="col-lg-2"><button className="btn btn-primary btn-sm w-100" disabled={loading} type="submit">{loading?'Loading...':'Search'}</button></div></div></form></section>
  {error && <div className="alert alert-danger">{error}</div>}
  {report && <ExecutiveReportTable title="Executive Commission" company={report.name} address={report.address} subtitle={`Executive Commission Statement ${displayReportDate(report.from)} to ${displayReportDate(report.to)}`} columns={columns} rows={report.rows} totals={totals} printOrientation="landscape"/>}
  </div></div>;

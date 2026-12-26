@@ -84,6 +84,8 @@ export async function appLogin(username, mpwd, signal) {
   catch { throw new Error('The login endpoint did not return JSON. Confirm VITE_LOGIN_PATH points to AppLogin.'); }
   if (!data?.uname || !data?.adcode) throw new Error('Login response did not contain the expected administrator information.');
   if (!data?.token || typeof data.token !== 'string') throw new Error('ReactWebAPI/AppLogin did not return a JWT token.');
+  
+  console.log('Login response:', data); // Debugging: log the entire login response for inspection. 
   const serverExpiresAt = Date.parse(data.expiresUtc);
   const tokenExpiresAt = getJwtExpiry(data.token);
   const expiresAt = Number.isFinite(serverExpiresAt)
@@ -182,6 +184,10 @@ export function clearCompanyDisplayDetailsCache() { companyDisplayRequests.clear
 export function getTransactionPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetTransactionPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getTransactionDetails(cpCode, type, code, signal) { return projectRequest('/ReactWebAPI/GetTransactionDetails', { params: { cpCode, type, code }, signal }).then(projectData); }
 export function saveTransaction(form, signal) { const body = new URLSearchParams(form); return projectRequest('/ReactWebAPI/SaveTransaction', { method: 'POST', body, signal }); }
+export function sendTransactionSms(cpCode, srno, signal) {
+  const body = new URLSearchParams({ cpCode, srno });
+  return projectRequest('/ReactWebAPI/SendTransactionSms', { method: 'POST', body, signal });
+}
 export function transferTransactions(cpCode, soldSrnoFrom, soldSrnoTo, signal) {
   const body = new URLSearchParams({ cpCode, SOLD_SRNO_FROM: soldSrnoFrom, SOLD_SRNO_TO: soldSrnoTo });
   return projectRequest('/ReactWebAPI/TransferTransaction', { method: 'POST', body, signal });
@@ -250,6 +256,13 @@ export function getSaleAgentCommissionStatement(cpCode, memberCode, fdate, tdate
 export function getSaleAgentCommission2PageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetSaleAgentCommission2PageData', { params: { cpCode }, signal }).then(projectData); }
 export function getSaleAgentCommission2Details(cpCode, memberCode, signal) { return projectRequest('/ReactWebAPI/GetSaleAgentCommission2Details', { params: { cpCode, memberCode }, signal }).then(projectData); }
 export function getExecutiveCommissionStatement(cpCode, fdate, tdate, signal) { return projectRequest('/ReactWebAPI/GetExecutiveCommissionStatement', { params: { cpCode, fdate, tdate }, signal }).then(projectData); }
+export function getPlotHoldPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetPlotHoldPageData', { params: { cpCode }, signal }).then(projectData); }
+export function getPlotHoldProjectData(cpCode, projectCode, type, signal) { return projectRequest('/ReactWebAPI/GetPlotHoldProjectData', { params: { cpCode, projectCode, type }, signal }).then(projectData); }
+export function changePlotHoldStatus(cpCode, projectCode, srno, status, signal) { const body = new URLSearchParams({ cpCode, projectCode, srno, status }); return projectRequest('/ReactWebAPI/ChangePlotHoldStatus', { method: 'POST', body, signal }); }
+export function getReplaceChainPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetReplaceChainPageData', { params: { cpCode }, signal }).then(projectData); }
+export function lookupReplaceChainExecutive(cpCode, username, signal) { return projectRequest('/ReactWebAPI/LookupReplaceChainExecutive', { params: { cpCode, username }, signal }).then(projectData); }
+export function saveReplaceChain(cpCode, memberCode, replaceMemberCode, signal) { const body = new URLSearchParams({ cpCode, memberCode, replaceMemberCode }); return projectRequest('/ReactWebAPI/SaveReplaceChain', { method: 'POST', body, signal }); }
+export function inactiveReplaceChain(cpCode, srno, signal) { const body = new URLSearchParams({ cpCode, srno }); return projectRequest('/ReactWebAPI/InactiveReplaceChain', { method: 'POST', body, signal }); }
 export function getExecutiveAdvancePageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetExecutiveAdvancePageData', { params: { cpCode }, signal }).then(projectData); }
 export function getExecutiveAdvanceReport(cpCode, fdate, tdate, memberCode, signal) { return projectRequest('/ReactWebAPI/GetExecutiveAdvanceReport', { params: { cpCode, fdate, tdate, memberCode }, signal }).then(projectData); }
 export function getCustomerDueSummaryPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetCustomerDueSummaryPageData', { params: { cpCode }, signal }).then(projectData); }
@@ -266,6 +279,11 @@ export function sendCustomerDueReminder(cpCode, srno, projectCode, signal) { con
 export function getNotificationPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetNotificationPageData', { params: { cpCode }, signal }).then(projectData); }
 export function getNotificationReport(cpCode, fromDate, toDate, signal) { return projectRequest('/ReactWebAPI/GetNotificationReport', { params: { cpCode, fromDate, toDate }, signal }).then(value => { const rows = projectData(value); if (!Array.isArray(rows)) throw new Error('Notification report API did not return a list.'); return rows; }); }
 export function sendAdminNotification(form, signal) { return projectRequest('/ReactWebAPI/SendAdminNotification', { method: 'POST', body: form, signal }); }
+export function getSendSmsWhatsAppPageData(cpCode, signal) { return projectRequest('/ReactWebAPI/GetSendSmsWhatsAppPageData', { params: { cpCode }, signal }).then(projectData); }
+export function startWhatsAppBatch(form, signal) { return projectRequest('/ReactWebAPI/StartWhatsAppBatch', { method: 'POST', body: form, signal }); }
+export function getActiveWhatsAppBatch(cpCode, signal) { return projectRequest('/ReactWebAPI/GetActiveWhatsAppBatch', { params: { cpCode }, signal }).then(projectData); }
+export function getWhatsAppBatchStatus(cpCode, batchId, signal) { return projectRequest('/ReactWebAPI/GetWhatsAppBatchStatus', { params: { cpCode, batchId }, signal }).then(projectData); }
+export function processNextWhatsAppBatch(cpCode, batchId, signal) { const body = new FormData(); body.append('cpCode', cpCode); body.append('batchId', batchId); return projectRequest('/ReactWebAPI/ProcessNextWhatsAppBatch', { method: 'POST', body, signal }).then(projectData); }
 export function getProjectPageData(cpCode, signal) {
   return projectRequest('/ReactWebAPI/GetProjectPageData', { params: { cpCode }, signal }).then(projectData);
 }
@@ -310,6 +328,37 @@ export function getPlotOrderDetailsPageData(cpCode, { projectCode = '0', type = 
     if (!Array.isArray(data?.projects) || !Array.isArray(data?.rows)) throw new Error('Plot Order Details API returned incomplete data.');
     return data;
   });
+}
+export function getPlotAreaDetails(cpCode, signal) {
+  return projectRequest('/ReactWebAPI/GetPlotAreaDetails', { params: { cpCode }, signal }).then(value => {
+    const rows = projectData(value);
+    if (!Array.isArray(rows)) throw new Error('Plot Area Details API did not return a list.');
+    return rows;
+  });
+}
+export function getExecutiveRegisterReport(fdate = '', tdate = '', status = 'N', signal) {
+  return projectRequest('/ReactWebAPI/GetExecutiveRegisterReport', { params: { fdate, tdate, status }, signal }).then(projectData);
+}
+export function updateExecutiveRegisterStatus(srno, decision, signal) {
+  const body = new URLSearchParams({ srno: String(srno), decision });
+  return projectRequest('/ReactWebAPI/UpdateExecutiveRegisterStatus', { method: 'POST', body, signal });
+}
+export function getCustomerRegisterReport(fdate = '', tdate = '', status = 'N', signal) {
+  return projectRequest('/ReactWebAPI/GetCustomerRegisterReport', { params: { fdate, tdate, status }, signal }).then(projectData);
+}
+export function updateCustomerRegisterStatus(srno, decision, signal) {
+  const body = new URLSearchParams({ srno: String(srno), decision });
+  return projectRequest('/ReactWebAPI/UpdateCustomerRegisterStatus', { method: 'POST', body, signal });
+}
+export function getTokenReceiptReport(signal) {
+  return projectRequest('/ReactWebAPI/GetTokenReceiptReport', { signal }).then(projectData);
+}
+export function getTokenReceiptList(fdate = '', tdate = '', membCode = '', flag = '', signal) {
+  return projectRequest('/ReactWebAPI/GetTokenReceiptList', { params: { fdate, tdate, membCode, flag }, signal }).then(projectData);
+}
+export function updateTokenReceiptStatus(srno, flag, signal) {
+  const body = new URLSearchParams({ srno: String(srno), flag });
+  return projectRequest('/ReactWebAPI/UpdateTokenReceiptStatus', { method: 'POST', body, signal });
 }
 export function getTokenOrderDetailsPageData(cpCode, { projectCode = '0', type = 'N' } = {}, signal) {
   return projectRequest('/ReactWebAPI/GetTokenOrderDetailsPageData', { params: { cpCode, projectCode, type }, signal }).then(value => {

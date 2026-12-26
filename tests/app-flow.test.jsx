@@ -15,6 +15,8 @@ const customerEntries=[customerEntry,...Array.from({length:11},(_,index)=>({...c
 beforeEach(()=>{
  requests=[]; fail=false;expire=false;saved=false;savedPlot=null;savedBank=false;bankActive=true;savedExecutive=null;savedCustomer=null;savedAgreementExecutive=null;savedSaleOrder=null;savedCustomerProfile=null;localStorage.clear();sessionStorage.clear();setJwtToken(null);
  window.scrollTo=vi.fn();HTMLElement.prototype.scrollIntoView=vi.fn();window.confirm=vi.fn(()=>true);
+ if(!HTMLDialogElement.prototype.showModal)HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+ if(!HTMLDialogElement.prototype.close)HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
  window.ApexCharts=class {render(){}destroy(){}};
  vi.stubGlobal('fetch',vi.fn(async (address,options={})=>{
   const u=new URL(address,'https://idcard.njsofttech.in');requests.push({path:u.pathname,params:u.searchParams,options});
@@ -70,7 +72,7 @@ beforeEach(()=>{
   throw new Error('Unexpected request '+u.pathname);
  }));
 });
-afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();});
+afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();delete window.Swal;});
 async function login(path='/') {
  render(<MemoryRouter initialEntries={[path]}><><App/><RouteLocation/></></MemoryRouter>);
  fireEvent.change(screen.getByLabelText('Username'),{target:{value:'tester'}});
@@ -81,6 +83,7 @@ async function login(path='/') {
 }
 async function project() {
  fireEvent.click(screen.getAllByRole('link',{name:'Project Details'})[0]);
+ fireEvent.click(await screen.findByRole('button',{name:'Add Project',exact:true},{timeout:10000}));
  await screen.findByRole('button',{name:'Save Project',exact:true}, { timeout: 10000 });
  await screen.findByText('Existing project', {}, { timeout: 10000 });
 }
@@ -181,6 +184,7 @@ test('Project Details sorts columns and exports the filtered project rows',async
  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText}});
  try {
   await login();await project();
+  fireEvent.click(document.querySelector('.project-form-dialog [aria-label="Close"]'));
   const projectNameHeader=screen.getByRole('button',{name:/Project Name/}).closest('th');
   expect(projectNameHeader.getAttribute('aria-sort')).toBe('none');
   fireEvent.click(screen.getByRole('button',{name:/Project Name/}));
@@ -277,10 +281,11 @@ test('All Companies transaction permissions allow add and update when granted',a
  await waitFor(()=>expect(requests.some(request=>request.path.endsWith('/GetTransactionPageData'))).toBe(true));
  await screen.findByRole('heading',{name:'Transaction Entry'});
  await screen.findByLabelText(/Transaction Type/);
+ expect(screen.getByRole('button',{name:'Refresh transaction details'})).toBeTruthy();
  expect(screen.queryByText('View Only Access — you cannot add, update or delete transactions.')).toBeNull();
 });
 test('All Companies customer statement allows follow-ups when the follow-up menu grants edit',async()=>{
- const companyMenus=[...menus(),{id:54,name:'Customer Statement',page:'customerstatement',canView:'Y',canEdit:'N',canDelete:'N'},{id:55,name:'Follow-Up Details',page:'followupdetails',canView:'Y',canEdit:'Y',canDelete:'N'}];
+ const companyMenus=[...menus(),{id:54,name:'Customer Statement',page:'customerstatement',canView:'Y',canEdit:'N',canDelete:'N'},{id:55,name:'Follow-Up Details',page:'followupcustomerdetails',canView:'Y',canEdit:'Y',canDelete:'N'}];
  localStorage.setItem('sacchi-admin-profile',JSON.stringify({uname:'tester',name:'Test User',menuList:companyMenus,companyMenus:{0:companyMenus},defaultCompanyCode:'0',jwtRequired:true}));
  localStorage.setItem('sacchi-admin-token','test-token');
  localStorage.setItem('sacchi-admin-expires-at',String(Date.now()+60*60*1000));
@@ -300,11 +305,21 @@ test('All Companies customer statement allows follow-ups when the follow-up menu
  expect(savedFollowUp.options.body.get('remark')).toBe('Called customer');
 });
 test('project edits preserve ID, company and existing image; permission changes disable edits',async()=>{
- await login();await project();fireEvent.click(screen.getByRole('button',{name:'Edit',exact:true}));
+ await login();await project();fireEvent.click(document.querySelector('.project-form-dialog [aria-label="Close"]'));expect(document.querySelector('.project-form-dialog').open).toBe(false);fireEvent.click(screen.getByRole('button',{name:'Edit',exact:true}));
  await screen.findByRole('button',{name:'Update Project',exact:true});
  fireEvent.change(document.getElementById('pr-NAME'),{target:{value:'Updated project'}});
+ let confirmProject;
+ const fire=vi.fn(()=>fire.mock.calls.length === 1
+  ? new Promise(resolve=>{confirmProject=resolve;})
+  : Promise.resolve({isConfirmed:true}));
+ window.Swal={fire,close:vi.fn(),showLoading:vi.fn()};
  fireEvent.submit(document.getElementById('pr-NAME').closest('form'));
- await screen.findByText('Project updated successfully');
+ await waitFor(()=>expect(fire).toHaveBeenCalledTimes(1));
+ const projectDialog=document.querySelector('.project-form-dialog');
+ expect(projectDialog.open).toBe(true);
+ expect(fire.mock.calls[0][0].target).toBe(projectDialog);
+ confirmProject({isConfirmed:true});
+ await waitFor(()=>expect(saved).toBe(true));
  expect(requests.find(r=>r.path.endsWith('/SaveProject')).options.body.get('txtimage1')).toBe('old.png');
  await company('SR (Sacchidanand Realities)');await screen.findByText('View only');
  expect(screen.queryByRole('button',{name:'Save Project',exact:true})).toBeNull();
@@ -314,14 +329,18 @@ test('Plot Details reads company-scoped plot data and saves an edited plot throu
  await login();
  fireEvent.click(screen.getAllByRole('link',{name:'Plot Details'})[0]);
  await screen.findByRole('button',{name:'Add Plot',exact:true},{timeout:10000});
- expect(screen.getByRole('option',{name:'Existing project (24)'})).toBeTruthy();
+ expect(document.getElementById('plot-project')).toBeTruthy();
+ fireEvent.click(document.getElementById('plot-project'));
+ fireEvent.change(screen.getByLabelText('Search Select Project'),{target:{value:'Existing'}});
+ fireEvent.click(screen.getByRole('option',{name:'Existing project (24)'}));
  await screen.findByText('A-1');
  fireEvent.click(screen.getByRole('button',{name:'Edit',exact:true}));
  await screen.findByRole('button',{name:'Update Plot',exact:true});
  fireEvent.change(screen.getByLabelText(/Plot No\./),{target:{value:'A-2'}});
  fireEvent.click(screen.getByRole('button',{name:'Update Plot',exact:true}));
  await waitFor(()=>expect(requests.some(r=>r.path.endsWith('/SavePlot'))).toBe(true));
- await screen.findByText('Plot updated successfully');
+ await waitFor(()=>expect(savedPlot.PLOT_NO).toBe('A-2'));
+ expect(await screen.findByText('A-2')).toBeTruthy();
  expect(requests.some(r=>r.path.endsWith('/GetPlotPageData')&&r.params.get('cpCode')==='1')).toBe(true);
  expect(requests.some(r=>r.path.endsWith('/GetPlotData')&&r.params.get('projectCode')==='24')).toBe(true);
  expect(requests.some(r=>r.path.endsWith('/GetPlotBySrno')&&r.params.get('srno')==='81')).toBe(true);
@@ -399,6 +418,10 @@ test('Executive Details filters report rows and opens the JWT downline report',a
 });
 test('Customer Entry Modify loads company projects, filters the report and shows customer details through the JWT API',async()=>{
  await login();fireEvent.click(screen.getAllByRole('link',{name:'Customer Entry Modify'})[0]);
+ await screen.findByText('Alice Customer');
+ fireEvent.click(screen.getByRole('button',{name:'Add Entry'}));
+ expect(screen.getByTestId('route-location').textContent).toBe('/customercreation');
+ fireEvent.click(screen.getAllByRole('link',{name:'Customer Entry Modify'})[0]);
  await screen.findByText('Alice Customer');
  fireEvent.click(document.getElementById('customer-entry-project'));
  fireEvent.change(screen.getByLabelText('Search Select Project'),{target:{value:'Existing'}});
@@ -496,6 +519,7 @@ test('Customer Creation opens in Add mode and submits the selected customer, pro
  await login();fireEvent.click(screen.getAllByRole('link',{name:'Customer Creation'})[0]);
  await screen.findByText('Create a customer booking or agreement');
  expect(screen.getByTestId('route-location').textContent).toBe('/customercreation');
+ expect(screen.getByRole('button',{name:'Refresh'})).toBeTruthy();
  fireEvent.click(document.getElementById('cc-customer'));
  fireEvent.change(screen.getByLabelText('Search Select Customer'),{target:{value:'Alice'}});
  fireEvent.click(screen.getByRole('option',{name:'Alice Customer - 9876543210'}));

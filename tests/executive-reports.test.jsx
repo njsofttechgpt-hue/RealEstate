@@ -18,7 +18,7 @@ vi.mock('../src/services/sacchidanandApi.js', () => ({
   getExecutiveDetails: vi.fn(), getSaleAgentCommissionPageData: vi.fn(), getSaleAgentCommissionStatement: vi.fn()
 }));
 
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllEnvs(); });
 const companySelection = { selected: { code: '8', name: 'Selected Company' } };
 
  test('Sale Agent Commission loads the MVC payment statement and totals', async () => {
@@ -38,6 +38,38 @@ const companySelection = { selected: { code: '8', name: 'Selected Company' } };
   expect(screen.getByText('Global Company Address')).toBeTruthy();
   expect(screen.getAllByText('185.00').length).toBeGreaterThan(0);
   expect(getSaleAgentCommissionStatement).toHaveBeenCalledWith('8', '17', expect.any(String), expect.any(String));
+});
+
+test('Sale Agent Commission uses VITE_PROJECT_NAME for the all-company report heading', async () => {
+  vi.stubEnv('VITE_PROJECT_NAME', 'Configured Project Name');
+  getExecutiveDetails.mockResolvedValue({ executives: [{ MEMB_CODE: 17, USERDTL: 'Executive One' }], companyName: 'All' });
+  getSaleAgentCommissionStatement.mockResolvedValue({
+    tables: [[{ MEMB_NAME: 'Executive One' }], [], [{ AMT: 0 }], [{ AMT: 0 }], [{ AMT: 0 }], [{ AMT: 0 }]],
+    companyDetails: [{ FULL_NAME: 'All' }], companyName: 'All'
+  });
+  const { container } = render(<SaleagentcommissionPage companySelection={{ selected: { code: '0', name: 'All Company' } }} menuList={[{ id: 10, canView: 'Y' }]} />);
+  await screen.findByText('Executive');
+  fireEvent.click(document.getElementById('sale-agent-executive'));
+  fireEvent.click(screen.getByRole('option', { name: 'Executive One' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+  await waitFor(() => expect(container.querySelector('.sac-sheet .company')?.textContent).toBe('Configured Project Name'));
+  expect(getSaleAgentCommissionStatement).toHaveBeenCalledWith('0', '17', expect.any(String), expect.any(String));
+});
+
+test('Sale Agent Commission uses returned company names for the all-company report heading', async () => {
+  vi.stubEnv('VITE_PROJECT_NAME', 'Configured Project Name');
+  const allCompanyNames = 'Jai Sacchidanand Realities, Sacchidanand Realities, Mountain View Realities & Sacchidanand Spaces';
+  getExecutiveDetails.mockResolvedValue({ executives: [{ MEMB_CODE: 17, USERDTL: 'Executive One' }] });
+  getSaleAgentCommissionStatement.mockResolvedValue({
+    tables: [[{ MEMB_NAME: 'Executive One' }], [], [{ AMT: 0 }], [{ AMT: 0 }], [{ AMT: 0 }], [{ AMT: 0 }]],
+    companyDetails: [{ FULL_NAME: allCompanyNames }], companyName: 'All'
+  });
+  const { container } = render(<SaleagentcommissionPage companySelection={{ selected: { code: '0', name: 'All Company' } }} menuList={[{ id: 10, canView: 'Y' }]} />);
+  await screen.findByText('Executive');
+  fireEvent.click(document.getElementById('sale-agent-executive'));
+  fireEvent.click(screen.getByRole('option', { name: 'Executive One' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+  await waitFor(() => expect(container.querySelector('.sac-sheet .company')?.textContent).toBe(allCompanyNames));
 });
 
 test('Sale Agent Commission flattens nested executive API rows into selectable options', async () => {
@@ -69,11 +101,59 @@ test('Executive Commission searches and displays the dynamic statement columns',
   expect(getExecutiveCommissionStatement).toHaveBeenCalledWith('8', expect.any(String), expect.any(String));
 });
 
+test('Executive Commission uses returned company names for the all-company report heading', async () => {
+  vi.stubEnv('VITE_PROJECT_NAME', 'Configured Project Name');
+  const allCompanyNames = 'Jai Sacchidanand Realities, Sacchidanand Realities, Mountain View Realities & Sacchidanand Spaces';
+  getExecutiveCommissionStatement.mockResolvedValue({
+    rows: [], columns: ['COMMISSION'], companyDetails: [{ FULL_NAME: allCompanyNames }], companyName: 'All'
+  });
+  render(<ExectivecommissionPage companySelection={{ selected: { code: '0', name: 'All Company' } }} menuList={[{ id: 5, canView: 'Y' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+  await waitFor(() => expect(screen.getAllByText(allCompanyNames).length).toBeGreaterThan(0));
+  expect(getExecutiveCommissionStatement).toHaveBeenCalledWith('0', expect.any(String), expect.any(String));
+});
+
+test('Executive Commission falls back to VITE_PROJECT_NAME when all-company details only say All', async () => {
+  vi.stubEnv('VITE_PROJECT_NAME', 'Configured Project Name');
+  getExecutiveCommissionStatement.mockResolvedValue({
+    rows: [], columns: ['COMMISSION'], companyDetails: [{ FULL_NAME: 'All' }], companyName: 'All'
+  });
+  render(<ExectivecommissionPage companySelection={{ selected: { code: '0', name: 'All Company' } }} menuList={[{ id: 5, canView: 'Y' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+  await waitFor(() => expect(screen.getAllByText('Configured Project Name').length).toBeGreaterThan(0));
+});
+
 test('Executive Advance Details loads all executives by default and sums filtered advances', async () => {
-  getExecutiveAdvancePageData.mockResolvedValue({ executives: [{ MEMB_CODE: 17, USERDTL: 'Executive One' }] });
+  getExecutiveDetails.mockResolvedValue({ executives: [{ MEMB_CODE: 17, USERDTL: 'Executive One' }] });
   getExecutiveAdvanceReport.mockResolvedValue([{ SRNOXT: 1, ADV_DATE: '2026-12-01', USERNAME: 'user1', MEMB_NAME: 'Executive One', MOBILE_NO: '9876543210', TRANS_TYPE: 'Cash', REMARK: 'Advance', DR: 2500 }]);
   render(<ExecutiveadvancedetailsPage companySelection={companySelection} menuList={[{ id: 62, canView: 'Y' }]} />);
   expect(await screen.findByText('01/12/2026')).toBeTruthy();
   await waitFor(() => expect(getExecutiveAdvanceReport).toHaveBeenCalledWith('8', expect.any(String), expect.any(String), '0'));
-  expect(screen.getAllByText('2,500.00').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('2500').length).toBeGreaterThan(0);
+});
+
+test('Executive Advance Details shows all-company name and address from report metadata', async () => {
+  vi.stubEnv('VITE_PROJECT_NAME', 'Configured Project Name');
+  getExecutiveDetails.mockResolvedValue({ executives: [] });
+  getExecutiveAdvanceReport.mockResolvedValue({
+    rows: [],
+    CompanyDetails: [{ FULL_NAME: 'All Company Group', ADDRESS: 'Registered office address' }],
+    companyName: 'All'
+  });
+  render(<ExecutiveadvancedetailsPage companySelection={{ selected: { code: '0', name: 'All Companies' } }} menuList={[{ id: 62, canView: 'Y' }]} />);
+  await waitFor(() => expect(screen.getAllByText('All Company Group').length).toBeGreaterThan(0));
+  expect(screen.getAllByText('Registered office address').length).toBeGreaterThan(0);
+});
+
+test('Executive Advance Details falls back to VITE_PROJECT_NAME when report metadata only says All', async () => {
+  vi.stubEnv('VITE_PROJECT_NAME', 'Configured Project Name');
+  getExecutiveDetails.mockResolvedValue({ executives: [] });
+  getExecutiveAdvanceReport.mockResolvedValue({
+    rows: [],
+    companyDetails: [{ FULL_NAME: 'All', ADDRESS: 'Registered office address' }],
+    companyName: 'All'
+  });
+  render(<ExecutiveadvancedetailsPage companySelection={{ selected: { code: '0', name: 'All Companies' } }} menuList={[{ id: 62, canView: 'Y' }]} />);
+  await waitFor(() => expect(screen.getAllByText('Configured Project Name').length).toBeGreaterThan(0));
+  expect(screen.getAllByText('Registered office address').length).toBeGreaterThan(0);
 });

@@ -6,6 +6,7 @@ import PaymentReceiptModal from '../components/PaymentReceiptModal.jsx';
 import { getPagePermission } from '../services/pagePermission.js';
 import { getCustomerStatementPageData, getCustomerStatement, getCustomerStatementInitialSelection, saveFollowUp } from '../services/sacchidanandApi.js';
 import { confirmAction, showLoadingAlert } from '../utils/confirmation.js';
+import PageHeading from '../components/PageHeading.jsx';
 
 export const menuId = 54;
 const statementCss = ` .cs-legacy{font:12px Arial,sans-serif;color:#222;background:#fff}.cs-legacy table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 8px}.cs-legacy td,.cs-legacy th{border:1px solid #999;padding:3px 6px;vertical-align:top;overflow-wrap:anywhere;text-align:left;background:#fff}.cs-legacy .cs-info td{border-left:0;border-right:0}.cs-legacy .cs-info{border:2px solid #999}.cs-legacy .cs-info strong{font-weight:700}.cs-legacy .cs-name{text-align:center;font-size:18px;font-weight:bold}.cs-legacy .cs-address{text-align:center;font-weight:bold}.cs-legacy .cs-space{height:18px}.cs-legacy .cs-exec{color:#405189}.cs-legacy .cs-remark,.cs-legacy tfoot td{color:#c00}.cs-legacy thead th{background:#a4bac5;color:#fff;font-weight:bold}.cs-legacy .cs-num{text-align:right}.cs-legacy .cs-receipt{color:#405189}.cs-legacy button{font:inherit;white-space:normal;text-align:left}.cs-legacy .cs-info td:nth-child(even){font-weight:bold}`;
@@ -44,6 +45,7 @@ export default function CustomerstatementPage({ companySelection, menuList = [] 
   const selectedCompanyAddress = fmt(companySelection?.selected?.Address || companySelection?.selected?.address);
   const pagePermission = getPagePermission(menuList, menuId);
   const permission = cp === '0' ? { ...pagePermission, canEdit: false, canDelete: false } : pagePermission;
+  const pageTitle = pagePermission.name || 'Customer Statement';
   const canAddFollowUp = getPagePermission(menuList, 55).canEdit;
   const requestedSrno = useMemo(() => routeCustomerId(location), [location.pathname, location.search]);
   const [masters, setMasters] = useState({ statuses: [], projects: [], customers: [], company: {} });
@@ -56,6 +58,7 @@ export default function CustomerstatementPage({ companySelection, menuList = [] 
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ key: '', direction: 'asc' });
   const [exporting, setExporting] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,7 +129,7 @@ export default function CustomerstatementPage({ companySelection, menuList = [] 
       }
     })();
     return () => controller.abort();
-  }, [cp, permission.canView, requestedSrno, location.search]);
+  }, [cp, permission.canView, requestedSrno, location.search, refresh]);
 
   useEffect(() => {
     if (!cp || !permission.canView || !mastersReady) return undefined;
@@ -300,8 +303,9 @@ return <div className="page-content">
 @media(max-width:991.98px){.cs-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "select" "statement" "follow"}.cs-list-scroll{max-height:320px}.cs-statement-scroll{max-height:480px}}
 `}</style>
 <div className="container-fluid">
+<PageHeading title={pageTitle} subtitle="Review customer statements, payments and follow-up history." onRefresh={() => setRefresh(value => value + 1)} refreshing={loading}/>
 {!permission.canView ? <div className="alert alert-warning">You do not have permission to view Customer Statement.</div> : <>
-<section className="card cs-card"><div className="card-header d-flex align-items-center"><h5 className="card-title mb-0 flex-grow-1">Customer Statement</h5></div><div className="card-body"><div className="row g-2 align-items-end">
+<section className="card cs-card"><div className="card-body"><div className="row g-2 align-items-end">
 <div className="col-md-6"><SearchableSelect id="cs-type" label="Type" options={statusOptions} value={type} onChange={setType} /></div>
 <div className="col-md-6"><SearchableSelect id="cs-project" label="Project" options={projectOptions} value={project} onChange={setProject} /></div>
 </div></div></section>
